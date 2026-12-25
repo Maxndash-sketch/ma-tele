@@ -70,7 +70,8 @@ async function etape(n,K){
     await Promise.all(Object.entries(O).map(([k,m])=>K.put('cat:'+k,JSON.stringify({metas:m})))); return Object.fromEntries(Object.entries(O).map(([k,m])=>[k,m.length])) }
   const [pt,...S]=await Promise.all([K.get('cat:pour-toi','json'),...GENRES.map(g=>gh(`catalog/series/genre-${g}.json`).catch(()=>null))]), pp=new Set((pt?.metas||[]).map(m=>m.id)); await Promise.all(GENRES.map((g,i)=>S[i]&&K.put('cat:genre-'+g,JSON.stringify({metas:trier(S[i].metas,L,'autre').filter(m=>!pp.has(m.id))})))); await K.put('etat',JSON.stringify({ok:true,le:Date.now()})); return {genres:S.filter(Boolean).length} }
 
-const manifeste=()=>({id:'fr.maxndash.nika',version:'2.0.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false}))]});
+const CACHE_TOUT={extra:[{name:'genre',isRequired:true,options:['Tout']}]};      // réservé aux cases : voir masquer() dans commun.py
+const manifeste=()=>({id:'fr.maxndash.nika',version:'2.1.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h,...(h?{}:CACHE_TOUT)})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false,...CACHE_TOUT}))]});
 const egal=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&[...a].reduce((s,c,i)=>s|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const serveur={
   async fetch(q,env){ const K=env.K, u=new URL(q.url), [ ,c,...r]=u.pathname.split('/');

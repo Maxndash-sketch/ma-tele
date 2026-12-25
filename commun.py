@@ -32,9 +32,21 @@ def lire(p,defaut):
 def garder(p,o):
     os.makedirs(os.path.dirname(p),exist_ok=True)
     with open(p,'w',encoding='utf-8') as f: json.dump(o,f,ensure_ascii=False,indent=0,separators=(',',':'))
+def masquer(out):
+    """Listes réservées aux cases des collections. L'application mobile stable (1.0.1) ignore « showInHome » : un genre obligatoire les cache partout.
+    Les collections les appellent avec genre=Tout ; l'ancienne adresse reste valable."""
+    n=0
+    for d in('','kids/','nika/'):
+        p=os.path.join(out,d+'manifest.json'); m=lire(p,None)
+        for c in (m or {}).get('catalogs') or []:
+            if c.get('showInHome') is not False or any(e.get('isRequired') and e['name']!='genre' for e in c.get('extra',[])): continue
+            c['extra']=[{'name':'genre','isRequired':True,'options':['Tout']}]; b=os.path.join(out,f"{d}catalog/{c['type']}/{c['id']}")
+            x=lire(b+'.json',{'metas':[]}); os.makedirs(b,exist_ok=True); json.dump(x,open(b+'/genre=Tout.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':')); n+=1
+        if m: json.dump(m,open(p,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+    print('listes masquées :',n)
 def secours(w,dossier):
     """Une source est en panne : on republie la version en ligne au lieu de casser l'addon."""
     m=json.loads(http(SITE+dossier+'/manifest.json')); w(dossier+'/manifest.json',m)
     for c in m['catalogs']:
-        if any(e.get('isRequired') for e in c.get('extra',[])): continue
+        if any(e.get('isRequired') and e['name']=='search' for e in c.get('extra',[])): continue
         p=f"{dossier}/catalog/{c['type']}/{c['id']}.json"; w(p,json.loads(http(SITE+p)))

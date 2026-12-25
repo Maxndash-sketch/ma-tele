@@ -5,7 +5,7 @@ Aucune clé. Sortie : dossier public/ (manifest.json, catalog/…, semaine.json)
 import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
-from commun import SITE,http,norm,ecrivain,lire,garder,secours
+from commun import SITE,http,norm,ecrivain,lire,garder,secours,masquer
 import kids,nika,classements,chaines,nouveautes
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
@@ -215,7 +215,7 @@ def main():
     C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
     logos=habiller([m for c in cats.values() for m in c]+[m for k,c in C.items() if k not in NV or k=='movie/derniere-chance' for m in c[:15]])
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
-    man={'id':'fr.maxndash.matele','version':'1.5.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+    man={'id':'fr.maxndash.matele','version':'1.6.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':False}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':False}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':False}]*(len(cats['movie/chaines'])>=8)+[{'type':'series','id':'animes-moment','name':'Animés du moment','showInHome':False}]*bool(cats['series/animes-moment'])+[{'type':'movie','id':'pepites','name':'Pépites du jour','showInHome':False}]*bool(cats['movie/pepites'])+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
     w=ecrivain(OUT)
     w('manifest.json',man)
@@ -237,6 +237,6 @@ def main():
         pg.append({k:f[k] for k in('titre','annee','note','genres','realisateur','imdb','plateformes','diffusions')}|{'resume':r})
     open('page-semaine.json','w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in pg)+'\n]')
     print('page :',len(pg),'films')
-    json.dump(cache,open(CACHE,'w'),ensure_ascii=False)
+    json.dump(cache,open(CACHE,'w'),ensure_ascii=False); masquer(OUT)
     for k,v in cats.items(): print('\n##',k,len(v),'|',' ; '.join(f"{m['name']} [{m['releaseInfo']}]" for m in v))
 main()

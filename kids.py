@@ -195,7 +195,7 @@ def run(w,now,plats,NOM,note,habiller=lambda L:0):
     if min(len(v) for v in U.values())<3: raise RuntimeError('case Kids vide')
     n_logos=habiller([m for L in(*K.values(),*U.values()) for m in L])
     for k,L in U.items(): w(f'kids/catalog/movie/{k}.json',{'metas':L})
-    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.3.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.4.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in SAGAS+ATELIERS]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
     w('kids/index.json',{'maj':A['maj'],'titres':[compact(f) for f in I]})
     w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
