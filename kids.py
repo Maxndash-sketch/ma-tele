@@ -1,6 +1,6 @@
 """Accueil Kids : trois lignes et une recherche, uniquement dans une liste de titres jeunesse.
 Aucune requête vers l'extérieur au moment de la recherche : un titre absent de la liste ne peut pas apparaître."""
-import collections,re,time,json
+import collections,itertools,re,time,json
 from commun import *
 INDEX='donnees/kids-index.json'; IMG='https://images.justwatch.com'
 RETIRER={norm(l) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.strip() and l[0]!='#'}
@@ -28,17 +28,17 @@ def fiche(x,p=0): k=x['content']; return {'id':ident(k),'type':'movie' if x['obj
 def construire(an):
     V={}
     for ot in('MOVIE','SHOW'):
-        for a,b in((1900,1969),(1970,1984),(1985,1994),(1995,1999),(2000,2003),(2004,2006),(2007,2009),(2010,2011),(2012,2013),(2014,2015),(2016,2017),(2018,2019),(2020,2021),(2022,2023),(2024,2025),(2026,an+1)):
+        for a,b in((1900,1969),(1970,1984),(1985,1994),(1995,1999),(2000,2003),(2004,2006),(2007,2009),(2010,2011))+tuple((y,y) for y in range(2012,an+2)):
             cur=None
-            for _ in range(6):
+            for _ in range(15):
                 r=jw({'objectTypes':[ot],'genres':['fml'],'releaseYear':{'min':a,'max':b}},cur)
                 for e in r['edges']:
                     x=e['node']
                     if not enfant(x): continue
                     s=poids(x); ani='ani' in genres(x['content'])
-                    if s>=(1800 if ani else 9000) or (ani and (x['content']['originalReleaseYear'] or 0)>=an-1 and s>=150): V.setdefault(ident(x['content']),fiche(x,s))
+                    if ani or s>=9000: V.setdefault(ident(x['content']),fiche(x,s))
                 if not r['pageInfo']['hasNextPage']: break
-                cur=r['pageInfo']['endCursor']; time.sleep(.2)
+                cur=r['pageInfo']['endCursor']
     for l,bonus in((PETITS,400000),(GRANDS,300000)):
         for t in l:
             for e in jw({'searchQuery':t},n=8)['edges']:
@@ -72,11 +72,22 @@ def cles(t,alias=()):
     for q in T.split()[:6]:
         if norm(q) not in VIDE and len(q)>=4: out|={q,q.lower(),q[:1].upper()+q[1:],sans_accent(q)[:1].upper()+sans_accent(q)[1:].lower()}
     return {o for o in(re.sub(r'[\\/:*?"<>|\x00-\x1f]','',o).strip(' .') for o in out) if len(o)>=2}
+def sauts(t):
+    """Mots oubliés : « pat patrouille mission dino » pour « La Pat' Patrouille : Le film mission Dino »."""
+    w=[x for x in norm(t).split() if x not in VIDE and len(x)>=2][:7]; out=set()
+    for n in(2,3,4):
+        for c in itertools.combinations(w,n):
+            d=' '.join(c[:-1])+' '; out.add(d+c[-1])
+            if n<4: out|={d+c[-1][:j] for j in(3,4) if j<len(c[-1])}
+            if n>2: out.add((d+c[-1]).capitalize())
+    return out
+def compact(f): return [f['id'],'m' if f['type']=='movie' else 's',f['name'],f['an'],f['poster'],f['p']]+([ALIAS[f['id']]] if f['id'] in ALIAS else [])
+def ample(x): return {'id':x[0],'type':'movie' if x[1]=='m' else 'series','name':x[2],'an':x[3],'poster':x[4],'p':x[5]}
 def mini(f): return {'id':f['id'],'type':f['type'],'name':f['name'],'poster':IMG+f['poster'],'releaseInfo':str(f['an'] or '')}
 def recherche(I,w):
     S=collections.defaultdict(dict)
-    for f in I:
-        for k in cles(f['name'],ALIAS.get(f['id'],())):
+    for f in I[:2100]:
+        for k in cles(f['name'],ALIAS.get(f['id'],()))|sauts(f['name']):
             if len(S[k])<60: S[k][f['id']]=f
     for k,d in S.items():
         n=norm(k); l=sorted(d.values(),key=lambda f:(not norm(f['name']).startswith(n) and not re.sub(r'^(le|la|les|l|un|une|the) ','',norm(f['name'])).startswith(n),-f['p']))
@@ -116,13 +127,18 @@ def plein(x,pre,note):
     if bd: m['background']=IMG+bd
     return m
 def run(w,now,plats,NOM,note):
-    A=lire(INDEX,{}); age=99
-    if A.get('maj'): age=(now.date()-now.date().fromisoformat(A['maj'])).days
-    if age>=7:
+    A=lire(INDEX,{}); garde=A.get('maj') or '2000-01-01'
+    try:                                     # la liste publiée le matin même évite de tout refaire le soir
+        B=json.loads(http(SITE+'kids/index.json',essais=2))
+        if B['maj']>garde: A={'maj':B['maj'],'titres':[ample(x) for x in B['titres']]}
+    except Exception as e: print('liste publiée absente',repr(e)[:80])
+    age=(now.date()-now.date().fromisoformat(A.get('maj') or garde)).days
+    if age>=1 or len(A.get('titres') or [])<2400:
         try:
             I=construire(now.year)
-            if len(I)<1200: raise RuntimeError(f'index trop court : {len(I)}')
-            A={'maj':now.date().isoformat(),'titres':I}; garder(INDEX,A)
+            if len(I)<2000: raise RuntimeError(f'index trop court : {len(I)}')
+            A={'maj':now.date().isoformat(),'titres':I}
+            if (now.date()-now.date().fromisoformat(garde)).days>=7 or garde==A['maj']: garder(INDEX,A)
         except Exception as e:
             if not A.get('titres'): raise
             print('index enfants gardé tel quel :',e)
@@ -131,5 +147,6 @@ def run(w,now,plats,NOM,note):
     if min(len(v) for v in K.values())<8: raise RuntimeError('Kids trop maigre')
     w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.1.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants. La recherche ne trouve que des titres jeunesse.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True},{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]})
+    w('kids/index.json',{'maj':A['maj'],'titres':[compact(f) for f in I]})
     w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
     return {'titres':len(I),'recherches':n,'index':A['maj']}

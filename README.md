@@ -12,3 +12,5 @@ Trois addons Nuvio/Stremio statiques (catalogues seulement, aucune source vidéo
 - `donnees/` garde l'historique hebdomadaire des tops (il fait monter les nouveautés et descendre les titres installés) et la liste des titres enfants.
 - État du dernier calcul : `https://maxndash-sketch.github.io/ma-tele/etat.json`.
 - Commentaires (« Film le plus vu sur Netflix cette semaine ») : `classements.py`, d'après le top 10 hebdomadaire officiel de Netflix France, les tops du jour des autres plateformes et le classement hebdomadaire JustWatch France.
+- La liste Kids (environ 2 900 titres : dessins animés familiaux, films familiaux tous publics) est refaite chaque jour ; `kids/index.json` la publie en un seul fichier.
+- `controle.py` vérifie chaque calcul avant publication. S'il trouve un titre adulte dans la recherche Kids, rien n'est publié et GitHub envoie un courriel ; même chose si une source reste en panne deux calculs de suite.
