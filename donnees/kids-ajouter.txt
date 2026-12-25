@@ -1,0 +1,10 @@
+# Titres pour enfants à garder même si le filtre automatique les écarte. Un par ligne : identifiant IMDb, puis titre français.
+tt1646971 Dragons 2
+tt0120762 Mulan
+tt0307453 Gang de requins
+tt2224026 En route !
+tt1860353 Turbo
+tt4007502 La Reine des neiges : Une fête givrée
+tt0461770 Il était une fois
+tt0304141 Harry Potter et le Prisonnier d'Azkaban
+tt0417741 Harry Potter et le Prince de sang-mêlé
