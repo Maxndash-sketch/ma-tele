@@ -11,7 +11,7 @@ except Exception as e: print('état précédent illisible',repr(e)[:80])
 def cherche(q): return (lire(f'{D}/kids/catalog/movie/recherche/search={q}.json',{}) or {}).get('metas') or []
 P=[]
 for q in('saw','deadpool','south park','john wick','game of thrones','squid game','terrifier','american pie','fifty shades','the walking dead','breaking bad','conjuring','chucky','scream'):
-    r=cherche(q)
+    r=[m for m in cherche(q) if norm(m['name'])==q]   # titre exact : « Tom Sawyer » a le droit de sortir pour « saw »
     if r: P.append(f'« {q} » donne {r[0]["name"]}')
 for q in('pat patrouille','pat patrouille mission dino','mission dino','reine des neiges','peppa pig','bluey','mario','petit ours brun','miraculous'):
     if not cherche(q): P.append(f'« {q} » ne donne rien')
