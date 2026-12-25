@@ -29,7 +29,7 @@ for d in('','kids/','nika/'):
     for c in (lire(f'{D}/{d}manifest.json',{}).get('catalogs') or []):
         L=(lire(f"{D}/{d}catalog/{c['type']}/{c['id']}.json",{}) or {}).get('metas') or []
         if d=='kids/': P+=[f"hors liste Kids : {m['name']}" for m in L if m['id'] not in connus]
-        if not c.get('showInHome') and (not d or c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : une case montre tout ce qu'a la plateforme
+        if not c.get('showInHome') and (c['id'] not in('nouveau-films','nouveau-series','derniere-chance','tele-semaine','chaines','animes-moment','pepites') if not d else c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : lignes et cases « À découvrir » ; une case de plateforme montre tout ce qu'elle a
         for m in L: n+=m['id'] in vus; vus[m['id']]=c['id']
     print('doublons',d or 'ma télé',':',n)
 print('Contrôle :',P or 'tout est bon'); sys.exit(1 if P else 0)
