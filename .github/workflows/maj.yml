@@ -12,7 +12,7 @@ concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v6
@@ -20,9 +20,14 @@ jobs:
         with: {python-version: "3.13"}
       - uses: actions/cache@v5
         with: {path: cache.json, key: "films-${{ github.run_id }}", restore-keys: films-}
+      - uses: actions/cache/restore@v5
+        with: {path: base, key: base-sortie-, restore-keys: base-sortie-}
       - run: |
           python generer.py public
           python controle.py public
+          mkdir -p public/base
+          if [ -s base/base.bin ]; then cp base/* public/base/; else for f in base.bin base.json; do curl -sf -o public/base/$f https://maxndash-sketch.github.io/ma-tele/base/$f || true; done; fi
+          cp installer.html public/installer.html || true
           cp modele.html public/index.html
           cp page-semaine.json public/semaine.json
           cp -r images public/images

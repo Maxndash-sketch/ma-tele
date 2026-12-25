@@ -1,0 +1,27 @@
+name: Base de ressemblances (chaque semaine)
+on:
+  schedule:
+    - cron: "41 1 * * 1"    # lundi, vers 2 h 41 ou 3 h 41 à Paris
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [base.py]
+permissions: {contents: read, actions: write}
+concurrency: {group: base, cancel-in-progress: true}
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - uses: actions/cache@v5
+        with: {path: base-cache, key: "base-travail-${{ github.run_id }}", restore-keys: base-travail-}
+      - run: pip install -q numpy onnxruntime "tokenizers<0.23"
+      - run: python -u base.py
+      - uses: actions/cache/save@v5
+        with: {path: base, key: "base-sortie-${{ github.run_id }}"}
+      - name: Publier la nouvelle base
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run maj.yml --repo "$GITHUB_REPOSITORY"
