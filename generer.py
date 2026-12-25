@@ -5,11 +5,11 @@ Aucune clé. Sortie : dossier public/ (manifest.json, catalog/…, semaine.json)
 import json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
-from commun import http,norm,ecrivain,lire,garder,secours
-import kids,nika,classements,chaines
+from commun import SITE,http,norm,ecrivain,lire,garder,secours
+import kids,nika,classements,chaines,nouveautes
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
-FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType package{clearName}}'''
+FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType availableTo package{clearName}}'''
 Q='query P($n:Int!,$f:TitleFilter,$s:PopularTitlesSorting!){popularTitles(country:"FR",first:$n,filter:$f,sortBy:$s){edges{node{__typename ... on MovieOrShow{%s}}}}}'%FR
 def jw(f,s='POPULAR',n=50):
     d=json.loads(http('https://apis.justwatch.com/graphql',{"operationName":"P","query":Q,"variables":{"n":n,"s":s,"f":f}}))
@@ -20,16 +20,30 @@ MAJ={'netflix':1.2,'amazon prime video':1.1,'disney plus':1.1,'canal+':1.0,'hbo 
 GRATUIT={'tf1+':'tf1+','m6+':'m6+','arte':'arte','france tv amazon channel':'france.tv'}   # lus gratuitement en France ; france.tv n'est connu de JustWatch que par sa chaîne Prime Video
 def plats(x):
     out=[]
+    for k,_ in offres(x):
+        if k not in out: out.append(k)
+    return sorted(out,key=lambda k:-MAJ[k])
+def offres(x):
+    """(plateforme, date de fin ou None) pour chaque offre comprise dans un abonnement ou gratuite."""
     for o in x['offers']:
-        n=o['package']['clearName'].strip().lower()
+        n=o['package']['clearName'].strip().lower(); f=o.get('availableTo')
         if n in GRATUIT:
-            if o['monetizationType'] in('ADS','FREE','FLATRATE') and GRATUIT[n] not in out: out.append(GRATUIT[n])
+            if o['monetizationType'] in('ADS','FREE','FLATRATE'): yield GRATUIT[n],f
             continue
         if o['monetizationType']!='FLATRATE' or 'channel' in n: continue
         for k in MAJ:
             if n==k or n.startswith(k+' standard') or n.startswith(k+' premium') or n.startswith(k+' with ads') or (k=='canal+' and n.startswith('canal+ s')):
-                if k not in out: out.append(k)
-    return sorted(out,key=lambda k:-MAJ[k])
+                yield k,f
+def quitte(x,pl):
+    """« Quitte Prime Video le 31 décembre », si toutes les offres de cette plateforme s'arrêtent dans les 45 jours."""
+    if x.get('objectType')=='SHOW': return ''      # pour une série, cette date peut ne concerner qu'une saison
+    F=defaultdict(list)
+    for k,f in offres(x): F[k].append(f)
+    for k in pl:
+        if F[k] and None not in F[k]:
+            f=D.date.fromisoformat(max(F[k])[:10])
+            if 0<=(f-NOW.date()).days<=45: return f'\n⏳ Quitte {NOM[k]} le {nouveautes.long(f,NOW)}'
+    return ''
 NOM={'netflix':'Netflix','amazon prime video':'Prime Video','disney plus':'Disney+','canal+':'Canal+','hbo max':'HBO Max','apple tv':'Apple TV+','paramount plus':'Paramount+','crunchyroll':'Crunchyroll','tf1+':'TF1+','m6+':'M6+','france.tv':'france.tv','arte':'Arte'}
 def meta(x,typ,pre=''):
     c=x['content']; i=c['externalIds']; mid=i.get('imdbId') or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
@@ -83,7 +97,7 @@ def tendances(typ,T,note,NOEUDS,SERVICE):
         if len(pl)==1:
             if n[pl[0]]>=(3 if pl[0] in GRATUIT.values() else 6): continue
             n[pl[0]]+=1
-        m=meta(x,typ,(com[1]+'\n' if com else '')+('🆕 Nouveau cette semaine · ' if neuf else '')+'📺 '+' · '.join(NOM[p] for p in pl[:3]))
+        m=meta(x,typ,(com[1]+'\n' if com else '')+('🆕 Nouveau cette semaine · ' if neuf else '')+'📺 '+' · '.join(NOM[p] for p in pl[:3])+quitte(x,pl[:3]))
         if m:
             m['_p']=pl; m['_s']=round(s,2); m['_c']=com[1] if com else ''; an=m['releaseInfo']
             m['releaseInfo']=' · '.join(z for z in(com[0] if com else 'Nouveau' if neuf else '',an) if z); out.append(m)
@@ -164,14 +178,23 @@ def main():
         if m: m['name']=z['t']; m['releaseInfo']=f"{quand(z['a'])} {z['a']:%Hh%M} · {z['c']}"; row.append(m)
     cats['movie/tele-semaine']=row[:30]
     deja={m['id'] for c in cats.values() for m in c}
-    cats['movie/chaines']=chaines.ligne(NOW,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,rang)
-    C=chaines.cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM); logos=habiller([m for c in cats.values() for m in c]+[m for c in C.values() for m in c[:15]])
+    cats['movie/chaines']=chaines.ligne(NOW,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,rang,quitte)
+    C=chaines.cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM); 
+    pannes=[]
+    try:
+        NV,NN=nouveautes.run(NOW,cache,NOM,MAJ,meta)
+        if len(NV['movie/nouveau'])<12: raise RuntimeError(f"nouveautés trop maigres : {len(NV['movie/nouveau'])}")
+    except Exception as e:      # on garde les listes en ligne
+        print('PANNE nouveautes',repr(e)[:200]); pannes.append('nouveautes'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.match(r'(nouveau|derniere|fin)',c['id'])]
+        NN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; NV={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in NN}
+    cats['movie/nouveau']=NV.get('movie/nouveau') or []; C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
+    logos=habiller([m for c in cats.values() for m in c]+[m for k,c in C.items() if k not in NV or k=='movie/derniere-chance' for m in c[:15]])
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
-    man={'id':'fr.maxndash.matele','version':'1.2.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
+    man={'id':'fr.maxndash.matele','version':'1.3.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':True}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
     w=ecrivain(OUT)
     w('manifest.json',man)
-    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':[]}
+    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'nouveautes':len(cats['movie/nouveau']),'departs':len(C.get('movie/derniere-chance') or []),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':pannes}
     for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)

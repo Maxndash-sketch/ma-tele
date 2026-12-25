@@ -51,7 +51,7 @@ def par_service(jw):
             try: R[(t,s)]=jw({'objectTypes':[ot],'packages':[p],'monetizationTypes':OFFRE},'TRENDING',40)
             except Exception as e: print('tendances',s,t,repr(e)[:100]); R[(t,s)]=[]
     return R
-def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note):
+def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note,quitte):
     """Une seule ligne, films et séries mélangés, surtout de la création française, sans répéter les lignes Top France."""
     pts,node,ou=defaultdict(float),{},defaultdict(dict)
     for (t,s),L in SERVICE.items():
@@ -81,7 +81,7 @@ def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note):
         ns[p]+=1; nt[k[0]]+=1; an=m['releaseInfo']; tous=[NOM[q] for q,_ in o]+[NOM[q] for q in plats(x) if q not in ou[k]]
         genre='' if (k[0],p) in mixte else ' des films' if k[0]=='movie' else ' des séries'
         phrase=f"🏆 N° {r}{genre} sur {NOM[p]} en ce moment" if r else ''
-        m['description']=(phrase+'\n' if phrase else '')+'📺 '+' · '.join(tous[:3])+'\n'+m['description'].lstrip('\n')
+        m['description']=(phrase+'\n' if phrase else '')+'📺 '+' · '.join(tous[:3])+quitte(x,[q for q,_ in o]+[q for q in plats(x) if q not in ou[k]])+'\n'+m['description'].lstrip('\n')
         m['releaseInfo']=' · '.join(z for z in((f'N° {r} · ' if r else '')+NOM[p],an) if z); m['_c']=phrase; m['_s']=round(s,2); out.append(m)
         if len(out)==24: break
     print('ligne des chaînes :',len(out),dict(ns),dict(nt),[(m['name'],m['_s']) for m in out],'| ensuite :',[(z[3]['name'],round(z[0],2)) for z in L if z[3] not in out][:14]); return out
