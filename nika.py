@@ -100,7 +100,9 @@ def run(w,now,cache):
     T={}; 
     try: R2=recents(now,720,10)      # les cases remontent à deux ans : ce qui est déjà dans une ligne n'y revient pas
     except Exception as e: print('genres : dix mois seulement',repr(e)[:100]); R2=[]
-    for m in S+R+R2: T.setdefault(m['id'],m)
+    try: R3=[m for m in recents(now,2200,16) if m['popularity']>=22000]      # et, pour remplir les cases, les plus suivis des six dernières années
+    except Exception as e: print('genres : deux ans seulement',repr(e)[:100]); R3=[]
+    for m in S+R+R2+R3: T.setdefault(m['id'],m)
     P=sorted((m for m in T.values() if m['popularity']>=3500 and not court(m) and not SANS.search(titres(m)) and (m.get('ep') or not (gros_titre(m) and M.get(m['id']) and gros_ancien(m)))),key=lambda m:(-(m.get('quand') or 0)//86400,-(m['startDate']['year'] or 0)*12-(m['startDate']['month'] or 0),-m['popularity']))
     G={'action':lambda m:'Action' in m['genres'],'aventure':lambda m:'Adventure' in m['genres'],'comedie':lambda m:'Comedy' in m['genres'],'drame':lambda m:'Drama' in m['genres'],'fantastique':lambda m:'Fantasy' in m['genres'],'romance':lambda m:'Romance' in m['genres'],'horreur':lambda m:'Horror' in m['genres'] or 'Thriller' in m['genres'],'tranche-de-vie':lambda m:'Slice of Life' in m['genres'],'mecha':lambda m:'Mecha' in m['genres'] or 'Sci-Fi' in m['genres'],'shounen':lambda m:tag(m,'Shounen',50),'seinen':lambda m:tag(m,'Seinen',50),'shoujo':lambda m:tag(m,'Shoujo',50) or tag(m,'Josei',50)}
     G={'isekai':isekai,**G}
@@ -111,12 +113,12 @@ def run(w,now,cache):
         if x and x['id'] not in dv and x['id'] not in vus: dv.add(x['id']); X[m['id']]=(m,x)
     choix={i:[k for k,f in G.items() if f(m)] for i,(m,_) in X.items()}; N={k:0 for k in G}; ou={}
     for i in X:
-        if 'isekai' in choix[i] and N['isekai']<30: ou[i]='isekai'; N['isekai']+=1
+        if 'isekai' in choix[i] and N['isekai']<60: ou[i]='isekai'; N['isekai']+=1
     for i in sorted(X,key=lambda i:len(choix[i])):
         o=[k for k in choix[i] if k!='isekai']
         if i not in ou and o: ou[i]=min(o,key=lambda k:N[k]); N[ou[i]]+=1
     for k in G:
-        L=[x for i,(m,x) in X.items() if ou.get(i)==k][:30]
+        L=[x for i,(m,x) in X.items() if ou.get(i)==k][:60]
         w(f'nika/catalog/series/genre-{k}.json',{'metas':L}); cats['genre-'+k]=(k,None); print('genre',k,len(L))
     if len(isk)<4 or len(reste)<6: raise RuntimeError('Nika trop maigre')
     # cases « Pour toi » et « Déjà vus » de la collection : version neutre ici, la vraie vient du serveur privé (nika-perso)

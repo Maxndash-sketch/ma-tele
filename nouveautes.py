@@ -33,9 +33,10 @@ def garde(c,now):
     if HORS.search(c['title']) or (n and n<(5 if fr else 5.4)): return False
     if 'doc' in g and v<800: return False
     return v>=1500 or (a>=now.year-1 and v>=60) or fr or (not n and a>=now.year)
-def arrivees(now,cache):
+LENTS=['pmp','cru','atp','art','sxp']      # peu d'arrivées : on remonte trois mois en arrière pour remplir leur case
+def arrivees(now,cache,JOURS=JOURS,paq=None,cle_cache='arrivees'):
     """Une liste par jour. Les jours passés sont gardés en mémoire ; les quatre derniers sont relus, car JustWatch complète après coup."""
-    M=cache.setdefault('arrivees',{}); auj=now.date()
+    M=cache.setdefault(cle_cache,{}); auj=now.date(); paq=paq or list(PAQ)
     for k in list(M):
         if (auj-jour(k)).days>JOURS: del M[k]
     for i in range(JOURS+1):
@@ -43,7 +44,7 @@ def arrivees(now,cache):
         if k in M and i>3: continue
         L=[]; cur=None
         for _ in range(3):
-            r=gql(Q,{'d':k,'f':{'packages':list(PAQ)},'a':cur})['newTitles']
+            r=gql(Q,{'d':k,'f':{'packages':paq},'a':cur})['newTitles']
             for e in r['edges']:
                 o=e['newOffer'] or {}; n=e['node']; p=(o.get('package') or {}).get('shortName')
                 if p not in PAQ or not bon(p,o.get('monetizationType')): continue
@@ -136,7 +137,13 @@ def run(now,cache,NOM,MAJ,meta,deja=()):
         for g in A:
             if g['t']==t and g['x']['objectId'] not in vus and len(S)<60: vus.add(g['x']['objectId']); S.append(g)
         pose(f"{t}/nouveau-{'films' if t=='movie' else 'series'}",nom,[fiche(g,now,NOM,meta) for g in sorted(S,key=ordre)])
-    for p,code in CODE.items(): pose(f'movie/nouveau-{code}',f'Nouveau sur {NOM[p]}',[fiche(g,now,NOM,meta,True) for g in sorted([g for g in A if g['p']==p][:40],key=ordre)])
+    try:
+        A2=arrivees(now,cache,95,LENTS,'arrivees_lentes')
+        for g in A2: g['pt']=note(g,now,MAJ)
+        A2.sort(key=lambda g:-g['pt'])
+    except Exception as e: print('arrivées anciennes indisponibles',repr(e)[:120]); A2=A
+    lents={PAQ[p] for p in LENTS}
+    for p,code in CODE.items(): pose(f'movie/nouveau-{code}',f'Nouveau sur {NOM[p]}',[fiche(g,now,NOM,meta,True) for g in sorted([g for g in(A2 if p in lents else A) if g['p']==p][:40],key=ordre)])
     P=departs(now); poids=lambda g:note(g|{'de':now.date()},now,MAJ); P.sort(key=lambda g:-poids(g)); n=defaultdict(int); vus=set(); S=[]
     for g in P:
         if n[g['p']]>=14 or g['x']['objectId'] in vus: continue

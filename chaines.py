@@ -7,8 +7,8 @@ from commun import *
 FP='https://raw.githubusercontent.com/0xConstant1/fp-crawler/main/catalogs/france.json'
 SERV={'canal':'canal+','tf1':'tf1+','m6':'m6+','france-tv':'france.tv','crunchyroll':'crunchyroll'}
 PAQ={'arte':'art','france.tv':'fra','m6+':'sxp','tf1+':'tf1'}     # codes JustWatch ; TF1+ en dernier, car il reprend des programmes d'Arte
-AUTRES={'canal+':'cpd','crunchyroll':'cru'}      # seulement pour les cases « Plateformes »
-CASES={'canal+':'canal','tf1+':'tf1','m6+':'m6','france.tv':'francetv','crunchyroll':'crunchyroll'}
+AUTRES={'canal+':'cpd','crunchyroll':'cru','netflix':'nfx','amazon prime video':'prv','disney plus':'dnp','hbo max':'mxx','apple tv':'atp','paramount plus':'pmp'}      # seulement pour les cases « Plateformes »
+CASES={'netflix':'netflix','amazon prime video':'prime','disney plus':'disney','hbo max':'hbo','apple tv':'apple','paramount plus':'paramount','canal+':'canal','tf1+':'tf1','m6+':'m6','france.tv':'francetv','crunchyroll':'crunchyroll'}
 OFFRE=['ADS','FREE','FLATRATE']
 def lire_tops(now,T):
     """Ajoute les tops français à T (type -> service -> {tmdb: rang}). Rend (titres à retrouver, services au classement mixte, émissions à écarter)."""
@@ -48,7 +48,7 @@ def par_service(jw):
     R={}
     for s,p in (PAQ|AUTRES).items():
         for t,ot in(('movie','MOVIE'),('series','SHOW')):
-            try: R[(t,s)]=jw({'objectTypes':[ot],'packages':[p],'monetizationTypes':OFFRE},'TRENDING',40)
+            try: R[(t,s)]=jw({'objectTypes':[ot],'packages':[p],'monetizationTypes':OFFRE},'TRENDING',100)
             except Exception as e: print('tendances',s,t,repr(e)[:100]); R[(t,s)]=[]
     return R
 def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note,quitte):
@@ -84,7 +84,7 @@ def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note,quitte):
         m['description']=(phrase+'\n' if phrase else '')+'📺 '+' · '.join(tous[:3])+quitte(x,[q for q,_ in o]+[q for q in plats(x) if q not in ou[k]])+'\n'+m['description'].lstrip('\n')
         m['releaseInfo']=' · '.join(z for z in((f'N° {r} · ' if r else '')+NOM[p],an) if z); m['_c']=phrase; m['_s']=round(s,2); out.append(m)
         if len(out)==24: break
-    print('ligne des chaînes :',len(out),dict(ns),dict(nt),[(m['name'],m['_s']) for m in out],'| ensuite :',[(z[3]['name'],round(z[0],2)) for z in L if z[3] not in out][:14]); return out
+    print('ligne des chaînes :',len(out),dict(ns),dict(nt),len(L)); return out
 def cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM):
     """Listes des cases « Plateformes » : le vrai top du jour d'abord, puis ce qui monte sur le service. Jamais affichées sur l'accueil."""
     N=dict(NOEUDS); out={}
@@ -101,5 +101,5 @@ def cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM):
                 vus.add(k)
                 if rang is not None: m['releaseInfo']=f"N° {rang+1} · {m['releaseInfo']}"
                 R.append(m)
-            out[f"{t}/{code}-{'films' if t=='movie' else 'series'}"]=R[:40]
+            out[f"{t}/{code}-{'films' if t=='movie' else 'series'}"]=R[:80]
     print('cases :',{k:len(v) for k,v in out.items()}); return out
