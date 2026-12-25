@@ -2,6 +2,7 @@ name: Mise à jour quotidienne
 on:
   schedule:
     - cron: "17 4 * * *"    # vers 5 h ou 6 h à Paris : tendances, télé, enfants
+    - cron: "23 10 * * *"   # vers 11 h 30 ou 12 h 30 : arrivées du matin sur les plateformes
     - cron: "47 18 * * *"   # vers 20 h : épisodes d'animés sortis dans la journée
   workflow_dispatch:
   push:
