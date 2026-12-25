@@ -1,7 +1,7 @@
 // Nika, version personnelle. GitHub fournit les données publiques, ce serveur garde l'historique privé et fait le tri.
 // Rien de personnel n'est écrit dans le dépôt : la connexion et les listes restent dans l'espace KV (liaison « K ») du compte Cloudflare.
 const GH='https://maxndash-sketch.github.io/ma-tele/nika/', API='https://api.nuvio.tv', CLE='sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';   // clé publique, publiée dans la documentation de Nuvio
-const LIGNES=[['suivis','Nouveaux épisodes de tes séries',1],['pour-toi','Pour toi',1],['isekai-episodes','Isekai · nouveaux épisodes',1],['gros-titres','Les gros titres avec un nouvel épisode',1],['episodes','Autres nouveaux épisodes',1],['isekai-recents','Isekai récents à rattraper',1],['deja-vus','Déjà vus',0]];
+const LIGNES=[['suivis','Nouveaux épisodes de tes séries',1],['pour-toi','Pour toi',0],['isekai-episodes','Isekai · nouveaux épisodes',1],['gros-titres','Les gros titres avec un nouvel épisode',1],['episodes','Autres nouveaux épisodes',0],['isekai-recents','Isekai récents à rattraper',0],['deja-vus','Déjà vus',0]];
 const GENRES=['isekai','action','aventure','comedie','drame','fantastique','romance','horreur','tranche-de-vie','mecha','shounen','seinen','shoujo'];
 const JOUR=864e5, MOIS='janv. févr. mars avril mai juin juil. août sept. oct. nov. déc.'.split(' ');
 const jsonR=(o,s=200,h={})=>new Response(typeof o==='string'?o:JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*',...h}});
