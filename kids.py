@@ -82,7 +82,7 @@ def recherche(I,w):
         n=norm(k); l=sorted(d.values(),key=lambda f:(not norm(f['name']).startswith(n) and not re.sub(r'^(le|la|les|l|un|une|the) ','',norm(f['name'])).startswith(n),-f['p']))
         w(f'kids/catalog/movie/recherche/search={k}.json',{'metas':[mini(f) for f in l[:24]]})
     return len(S)
-def lignes(I,an,plats,NOM):
+def lignes(I,an,plats,NOM,note):
     autorises={f['id'] for f in I}; out={}
     for typ,ot in(('movie','MOVIE'),('series','SHOW')):
         pts,node=collections.defaultdict(float),{}
@@ -95,7 +95,7 @@ def lignes(I,an,plats,NOM):
         for i,x in node.items():
             k=x['content']; a=an-(k['originalReleaseYear'] or 1990); n=(k['scoring'] or {}).get('imdbScore')
             L.append((pts[i]*(1.4 if a<=1 else 1.15 if a<=4 else 1 if a<=12 else .75)*(1 if not n or n>=6 else .6),i))
-        L.sort(key=lambda z:(-z[0],z[1])); out[typ]=[plein(node[i],'📺 '+' · '.join(NOM[p] for p in plats(node[i])[:3])) for _,i in L[:30]]
+        L.sort(key=lambda z:(-z[0],z[1])); out[typ]=[plein(node[i],'📺 '+' · '.join(NOM[p] for p in plats(node[i])[:3]),note) for _,i in L[:30]]
     def liste(T,deja):
         P=[]
         for t in T:
@@ -109,11 +109,13 @@ def jwo(f,s):
     d=json.loads(http('https://apis.justwatch.com/graphql',{'query':QO,'variables':{'n':100,'a':None,'f':f,'s':s}}))
     if not d.get('data'): raise RuntimeError(str(d)[:200])
     return [e['node'] for e in d['data']['popularTitles']['edges']]
-def plein(x,pre):
-    k=x['content']; m=mini(fiche(x)); m['description']=pre+'\n'+(k.get('shortDescription') or ''); bd=(k.get('backdrops') or [{}])[0].get('backdropUrl')
+def plein(x,pre,note):
+    k=x['content']; m=mini(fiche(x)); i=k['externalIds']; c=note(m['type'],[i.get('imdbId'),i.get('tmdbId')])
+    if c: pre=c[1]+'\n'+pre; m['releaseInfo']=c[0]+(' · '+m['releaseInfo'] if m['releaseInfo'] else '')
+    m['description']=pre+'\n'+(k.get('shortDescription') or ''); bd=(k.get('backdrops') or [{}])[0].get('backdropUrl')
     if bd: m['background']=IMG+bd
     return m
-def run(w,now,plats,NOM):
+def run(w,now,plats,NOM,note):
     A=lire(INDEX,{}); age=99
     if A.get('maj'): age=(now.date()-now.date().fromisoformat(A['maj'])).days
     if age>=7:
@@ -124,7 +126,7 @@ def run(w,now,plats,NOM):
         except Exception as e:
             if not A.get('titres'): raise
             print('index enfants gardé tel quel :',e)
-    I=[f for f in A['titres'] if norm(f['name']) not in RETIRER]; K=lignes(I,now.year,plats,NOM); n=recherche(I,w)
+    I=[f for f in A['titres'] if norm(f['name']) not in RETIRER]; K=lignes(I,now.year,plats,NOM,note); n=recherche(I,w)
     print('kids :',len(I),'titres,',n,'recherches,',{k:len(v) for k,v in K.items()})
     if min(len(v) for v in K.values())<8: raise RuntimeError('Kids trop maigre')
     w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.1.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants. La recherche ne trouve que des titres jeunesse.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],

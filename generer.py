@@ -6,7 +6,7 @@ import json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 from commun import http,norm,ecrivain,lire,garder,secours
-import kids,nika
+import kids,nika,classements
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
 FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{translation(language:"fr")} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType package{clearName}}'''
@@ -47,7 +47,7 @@ def tops():
         _,s,g=k.split('-'); out['movie' if g=='films' else 'series'][P[s]]={str(i):r for r,i in enumerate(v['ids'])}
     return out
 def semaines(typ): return [set(v.get(typ,[])) for _,v in sorted(histo.items())][-8:]
-def tendances(typ,T):
+def tendances(typ,T,note):
     H=semaines(typ)
     ot='MOVIE' if typ=='movie' else 'SHOW'; f={"objectTypes":[ot],"monetizationTypes":["FLATRATE"]}
     pts,node=defaultdict(float),{}
@@ -63,16 +63,19 @@ def tendances(typ,T):
         a=y-(x['content'].get('originalReleaseYear') or 1990); sc=(x['content'].get('scoring') or {}).get('imdbScore')
         frais=(1.35 if a<=0 else 1.2 if a==1 else 1 if a<=3 else .75 if a<=6 else .4 if a<=12 else .22) if typ=='movie' else (1.35 if a<=0 else 1.2 if a==1 else 1.1 if a<=5 else .8 if a<=9 else .35)
         q=1 if not sc else 1.1 if sc>=7.5 else 1 if sc>=6.5 else .8 if sc>=5.8 else .45
-        i=x['content']['externalIds']; i=i.get('imdbId') or f"tmdb:{i.get('tmdbId')}"; vu=sum(i in h for h in H)
+        i=x['content']['externalIds']; i=i.get('imdbId') or f"tmdb:{i.get('tmdbId')}"; vu=sum(i in h for h in H); com=note(typ,[x['content']['externalIds'].get('imdbId'),x['content']['externalIds'].get('tmdbId')])
         usure=1 if not H else 1.1 if not vu else max(.7,1-.05*max(0,vu-2))
-        L.append((pts[k]*frais*q*usure,x,pl,bool(H) and i not in H[-1]))
+        haut=1.3 if com and com[2]==1 else 1.12 if com and com[2]<=3 else 1
+        L.append((pts[k]*frais*q*usure*haut,x,pl,bool(H) and i not in H[-1],com))
     L.sort(key=lambda z:-z[0]); n=defaultdict(int); out=[]
-    for s,x,pl,neuf in L:
+    for s,x,pl,neuf,com in L:
         if len(pl)==1:
             if n[pl[0]]>=6: continue
             n[pl[0]]+=1
-        m=meta(x,typ,('🆕 Nouveau cette semaine · ' if neuf else '')+'📺 '+' · '.join(NOM[p] for p in pl[:3]))
-        if m: m['_p']=pl; m['_s']=round(s,2); out.append(m)
+        m=meta(x,typ,(com[1]+'\n' if com else '')+('🆕 Nouveau cette semaine · ' if neuf else '')+'📺 '+' · '.join(NOM[p] for p in pl[:3]))
+        if m:
+            m['_p']=pl; m['_s']=round(s,2); m['_c']=com[1] if com else ''; an=m['releaseInfo']
+            m['releaseInfo']=' · '.join(z for z in(com[0] if com else 'Nouveau' if neuf else '',an) if z); out.append(m)
         if len(out)==20: break
     return out
 SKIP=re.compile(r'document|magazine|info|journal|m[ée]t[ée]o|sport|jeu$|t[ée]l[ée]r|divert|clips|musique|concert|cirque|spectacle|humour|nature|d[ée]couv|soci[ée]t|cultur|histoire$|doc |mag |ind[ée]termin|fin$|th[ée][âa]tre|op[ée]ra|danse|ballet|loisir|fun|sciences|art de vivre|rugby|golf|football|tennis|s[ée]rie|dessin|t[ée]l[ée]film m|gastronomie|animalier|autre|services|religi',re.I)
@@ -117,8 +120,8 @@ def quand(a):
     d=(a.date()-NOW.date()).days
     return ('Ce soir' if a.hour>=18 else "Aujourd'hui") if d<=0 else 'Demain' if d==1 else f'{J[a.weekday()]} {a.day}'
 def main():
-    T=tops(); cats={}
-    cats['movie/top-france-films']=tendances('movie',T); cats['series/top-france-series']=tendances('series',T)
+    T=tops(); rang=classements.charger(NOW,T); cats={}
+    cats['movie/top-france-films']=tendances('movie',T,rang); cats['series/top-france-series']=tendances('series',T,rang)
     F=tele(); L=[]
     for k,f in F.items():
         x=f['x']; d=sorted(f['d']); soir=[z for z in d if 20<=z[0].hour<=22 or (z[0].hour==20)]; a,b,c=(soir or d)[0]
@@ -140,8 +143,8 @@ def main():
       'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]}
     w=ecrivain(OUT)
     w('manifest.json',man)
-    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'pannes':[]}
-    for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM)),('nika',lambda:nika.run(w,NOW,cache))):
+    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':[]}
+    for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
     w('etat.json',etat)
@@ -159,5 +162,5 @@ def main():
     open('page-semaine.json','w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in pg)+'\n]')
     print('page :',len(pg),'films')
     json.dump(cache,open(CACHE,'w'),ensure_ascii=False)
-    for k,v in cats.items(): print('\n##',k,len(v),'|',' ; '.join(f"{m['name']} [{m['releaseInfo'] if 'tele' in k else '/'.join(m.get('_p',[]))} {m.get('imdbRating','')}]" for m in v))
+    for k,v in cats.items(): print('\n##',k,len(v),'|',' ; '.join(f"{m['name']} [{m['releaseInfo']}]" for m in v))
 main()
