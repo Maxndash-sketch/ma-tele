@@ -1,12 +1,21 @@
 """Outils partagés : réseau, texte, écriture, secours."""
-import json,os,re,sys,time,unicodedata,urllib.request
+import json,os,re,sys,time,unicodedata,urllib.error,urllib.request
 SITE='https://maxndash-sketch.github.io/ma-tele/'
 UA={'User-Agent':'ma-tele-addon (usage personnel)','Accept':'application/json'}
-def http(u,data=None,t=60,essais=3):
-    h=dict(UA)
+DERNIER={}
+def http(u,data=None,t=60,essais=5):
+    """Requête polie : au plus une par seconde vers JustWatch, et on attend quand un site répond « trop de requêtes »."""
+    h=dict(UA); hote=u.split('/')[2]
     if data is not None: data=json.dumps(data).encode(); h['content-type']='application/json'
     for i in range(essais):
+        if 'justwatch' in hote: time.sleep(max(0,DERNIER.get(hote,0)+1.1-time.time())); DERNIER[hote]=time.time()
         try: return urllib.request.urlopen(urllib.request.Request(u,data,h),timeout=t).read()
+        except urllib.error.HTTPError as e:
+            err=e
+            if e.code==429:
+                p=e.headers.get('Retry-After') or ''; p=min(120,int(p) if p.isdigit() else 25*(i+1)); print('429',hote,'pause',p,'s',flush=True); time.sleep(p)
+            elif e.code in(400,404,422): raise
+            else: time.sleep(3*(i+1))
         except Exception as e: err=e; time.sleep(3*(i+1))
     raise err
 def sans_accent(s): return ''.join(c for c in unicodedata.normalize('NFD',(s or '').replace('œ','oe').replace('Œ','Oe').replace('æ','ae')) if not unicodedata.combining(c))
