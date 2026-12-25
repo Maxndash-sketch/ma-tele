@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Films à la télé cette semaine</title>
+<meta name="claude:search" content="Programme des films diffusés à la télévision française sur sept jours : grille de la soirée, puis liste jour par jour avec heure, chaîne, réalisateur, note IMDb et plateformes de streaming. On choisit le jour et on affiche ou masque les chaînes payantes. Ressemble à un magazine télé, en rouge et jaune.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190d0c);--ink:light-dark(#1b1211,#fbefec);--soft:light-dark(#6a5552,#c9aaa5);--red:light-dark(#cf1620,#a81019);--jaune:#ffd60a;--line:light-dark(#ecdcd9,#40241f);--bar:light-dark(#fff,#fff0ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:auto;padding:0 16px}
+h1,h2,h3,.h{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding:26px 0 30px}
+h1{font-size:clamp(36px,8vw,52px)}
+header p{margin:6px 0 20px;max-width:60ch}
+.g{display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 10px;align-items:center}
+.g .c{font-weight:600;font-size:14px;line-height:1.15}
+.t{position:relative;height:42px;background:#0000001f}
+.t a{position:absolute;top:0;bottom:0;background:var(--bar);color:#1b1211;padding:4px 8px;overflow:hidden;text-decoration:none;font:600 14px/1.15 Barlow,sans-serif;display:flex;flex-direction:column;justify-content:center}
+.t a b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.t a span{font-size:13px;font-weight:400;white-space:nowrap}.t a+a{border-left:3px solid var(--red)}
+.t a.top{background:var(--jaune)}
+.ax{position:relative;height:20px;font-size:13px}.ax i{position:absolute;font-style:normal}
+</style>
+<header><div class="w"><h1>Films à la télé cette semaine</h1><p id="maj">Chargement du programme…</p><div class="g" id="soir" aria-label="Grille des films de ce soir"></div></div></header>
+<style>
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav button{flex:none;border:0;background:none;padding:0 14px;color:var(--soft)}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 4px}
+.opt button{border:2px solid var(--ink);background:none;padding:0 14px}
+.opt button[aria-pressed=true]{background:var(--jaune);color:#1b1211;border-color:var(--jaune)}
+h2{font-size:30px;margin:26px 0 6px}
+h3{font-size:21px;margin:22px 0 2px;color:var(--soft)}
+article{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+article .q{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+article .h{font-size:23px}article .h a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+article .n{font:700 24px/1.1 "Barlow Condensed",sans-serif;text-align:right}
+article .n.b{background:var(--jaune);color:#1b1211;text-align:center;padding:4px 0;align-self:start}
+article p{margin:2px 0 0;font-size:15px;color:var(--soft)}article p.r{color:var(--ink);max-width:68ch}
+article .k{font-size:14px;font-weight:600;line-height:1.2}
+footer{padding:30px 0 50px;color:var(--soft);font-size:14px}
+</style>
+<nav aria-label="Jour"><div class="w" id="jours"></div></nav>
+<main class="w"><div class="opt"><button id="pay" aria-pressed="false">Avec Canal+ et chaînes payantes</button><button id="tout" aria-pressed="false">Montrer aussi la journée</button></div><div id="liste"></div></main>
+<footer class="w">Programme : XMLTV Fr. Notes IMDb et plateformes : JustWatch. Les chaînes changent parfois leur grille au dernier moment. Les films non reconnus avec certitude ne sont pas affichés.</footer>
+<script>{
+const $=i=>document.getElementById(i),P=['Canal+','Canal+ Cinema','Paris Première'],Z='Europe/Paris';
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const jour=d=>new Intl.DateTimeFormat('fr-CA',{timeZone:Z}).format(d),hm=d=>new Intl.DateTimeFormat('fr-FR',{timeZone:Z,hour:'2-digit',minute:'2-digit'}).format(d).replace(':',' h '),H=d=>{const [a,b]=new Intl.DateTimeFormat('fr-FR',{timeZone:Z,hour:'2-digit',minute:'2-digit',hour12:false}).format(d).split(':');return +a+b/60};
+const nom=(k,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(k+'T12:00:00Z')),maj=s=>s[0].toUpperCase()+s.slice(1),jm=k=>nom(k,{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
+let D=[],J,pay=false,tout=false;
+const soirDe=x=>H(x.a)<5?jour(new Date(x.a-6*36e5)):jour(x.a),vis=()=>D.filter(x=>pay||!P.includes(x.c));
+const lien=(f,t)=>{const a=E('a',0,t);if(/^tt\d+$/.test(f.imdb||''))a.href='https://www.imdb.com/title/'+f.imdb+'/';return a};
+function grille(k){const L=vis().filter(x=>x.k==k&&(H(x.a)>=20.4&&H(x.a)<23.6)).sort((a,b)=>a.a-b.a),g=$('soir');g.replaceChildren();
+ if(!L.length){g.append(E('span'),E('span',0,'Aucun film en soirée sur ces chaînes.'));return}
+ const t0=Math.min(...L.map(x=>+x.a)),t1=Math.min(Math.max(...L.map(x=>+x.b)),t0+4.2*36e5),m=Math.max(...L.map(x=>x.f.note||0)),pc=t=>(t-t0)/(t1-t0)*100;
+ const ax=E('div','ax');for(let t=Math.ceil(t0/36e5)*36e5;t<t1-9e5;t+=36e5){const i=E('i',0,Math.round(H(new Date(t)))+' h');i.style.left=pc(t)+'%';ax.append(i)}g.append(E('span'),ax);
+ for(const c of [...new Set(L.map(x=>x.c))]){const r=E('div','t');for(const x of L.filter(x=>x.c==c)){const a=lien(x.f,'');if((x.f.note||0)==m)a.className='top';a.style.left=pc(+x.a)+'%';a.style.width=Math.max(4,Math.min(100,pc(+x.b))-pc(+x.a))+'%';a.title=x.f.titre;a.append(E('b',0,x.f.titre),E('span',0,hm(x.a)+(x.f.note?' · '+String(x.f.note).replace('.',','):'')));r.append(a)}g.append(E('div','c',c),r)}}
+function carte(x){const f=x.f,a=E('article'),q=E('div');q.append(E('div','q',hm(x.a)),E('div','k',x.c));const m=E('div'),h=E('div','h');h.append(lien(f,f.titre));m.append(h,E('p',0,[f.annee,f.realisateur,(f.genres||[]).slice(0,2).join(', ')].filter(Boolean).join(' · ')));if(f.resume)m.append(E('p','r',f.resume));if(f.plateformes.length)m.append(E('p',0,'Aussi en streaming : '+f.plateformes.join(', ')));a.append(q,m,E('div','n'+(f.note>=7.5?' b':''),f.note?String(f.note).replace('.',','):'–'));return a}
+function rendu(){const ks=[...new Set(D.map(x=>x.k))].sort(),n=$('jours');if(!ks.includes(J))J=ks[0];
+ n.replaceChildren(...ks.map(k=>{const b=E('button',0,k==jour(new Date)?'Ce soir':maj(nom(k,{weekday:'short',day:'numeric'})));b.setAttribute('aria-pressed',k==J);b.onclick=()=>{J=k;rendu()};return b}));
+ grille(J);const L=vis().filter(x=>x.k==J).sort((a,b)=>a.a-b.a),l=$('liste');l.replaceChildren(E('h2',0,maj(nom(J,{weekday:'long',day:'numeric',month:'long'}))));
+ const S=[['En début de soirée',x=>H(x.a)>=20.4&&H(x.a)<21.95],['Ensuite',x=>H(x.a)>=21.95||H(x.a)<5]];if(tout)S.push(['En journée',x=>H(x.a)>=5&&H(x.a)<20.4]);
+ for(const [t,f] of S){const R=L.filter(f).sort((a,b)=>t=='En début de soirée'?(b.f.note||0)-(a.f.note||0):a.a-b.a);if(R.length)l.append(E('h3',0,t),...R.map(carte))}
+ if(!L.length)l.append(E('p',0,'Aucun film sur ces chaînes ce jour-là.'));for(const [i,v] of [['pay',pay],['tout',tout]])$(i).setAttribute('aria-pressed',v)}
+$('pay').onclick=()=>{pay=!pay;try{localStorage.pay=pay?1:''}catch(e){}rendu()};$('tout').onclick=()=>{tout=!tout;rendu()};
+try{pay=!!localStorage.pay}catch(e){}
+fetch('semaine.json').then(r=>r.json()).then(R=>{const t=Date.now();for(const f of R)for(const d of f.diffusions){const x={f,a:new Date(d.debut),b:new Date(d.fin),c:d.chaine.replace('La chaine l’Équipe',"L'Équipe").replace('RMC STORY','RMC Story')};if(+x.b<t)continue;x.k=soirDe(x);D.push(x)}
+ $('maj').textContent=D.length?'Heure, chaîne et note de chaque film, du '+jm(D.map(x=>x.k).sort()[0])+' au '+jm(D.map(x=>x.k).sort().at(-1))+'. En jaune, le mieux noté de la soirée.':'Le programme de cette semaine est terminé, la prochaine mise à jour arrive.';if(D.length)rendu()}).catch(()=>{$('maj').textContent="Le programme n'a pas pu être chargé. Recharge la page."});
+}</script></body></html>
