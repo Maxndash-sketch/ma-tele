@@ -2,6 +2,7 @@
 Aucune requête vers l'extérieur au moment de la recherche : un titre absent de la liste ne peut pas apparaître."""
 import collections,itertools,re,time,json
 from commun import *
+FIXE=False   # la recherche passe par recherche-kids.js (Cloudflare). True remet l'ancienne recherche en fichiers fixes si ce serveur ferme.
 INDEX='donnees/kids-index.json'; IMG='https://images.justwatch.com'
 RETIRER={norm(l) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.strip() and l[0]!='#'}
 PETITS=['Bluey',"La Pat' Patrouille",'Peppa Pig','Gabby et la maison magique','Masha et Michka','Petit Ours Brun',"T'choupi à l'école",'Trotro','Simon','Sam le pompier','Pyjamasques','Barbapapa','Les Octonauts','Spidey et ses amis extraordinaires',"Dora l'exploratrice",'Pocoyo','Oui-Oui',"Maya l'abeille",'Shaun le mouton','Mouk','La maison de Mickey','Bing','Hey Duggee','Ernest et Célestine','Mini-Loup','Molang','Pingu','Didou','Ricky Zoom','Super Wings','Blaze et les Monster Machines','Numberblocks','Paddington','Caillou','Franklin','Babar','Puppy Dog Pals']
@@ -142,11 +143,11 @@ def run(w,now,plats,NOM,note):
         except Exception as e:
             if not A.get('titres'): raise
             print('index enfants gardé tel quel :',e)
-    I=[f for f in A['titres'] if norm(f['name']) not in RETIRER]; K=lignes(I,now.year,plats,NOM,note); n=recherche(I,w)
+    I=[f for f in A['titres'] if norm(f['name']) not in RETIRER]; K=lignes(I,now.year,plats,NOM,note); n=recherche(I,w) if FIXE else 0
     print('kids :',len(I),'titres,',n,'recherches,',{k:len(v) for k,v in K.items()})
     if min(len(v) for v in K.values())<8: raise RuntimeError('Kids trop maigre')
-    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.1.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants. La recherche ne trouve que des titres jeunesse.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True},{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]})
+    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.2.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
     w('kids/index.json',{'maj':A['maj'],'titres':[compact(f) for f in I]})
     w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
     return {'titres':len(I),'recherches':n,'index':A['maj']}
