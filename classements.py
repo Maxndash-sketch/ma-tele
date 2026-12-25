@@ -3,7 +3,8 @@ Sources : top 10 hebdomadaire officiel de Netflix pour la France, tops du jour d
 import csv,datetime as D,urllib.request
 from commun import *
 FIC='donnees/netflix-france.json'; TSV='https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv'; JW='https://apis.justwatch.com/graphql'
-SOUS={'netflix':'Netflix','amazon prime video':'Prime Video','disney plus':'Disney+','hbo max':'HBO Max','apple tv':'Apple TV+','paramount plus':'Paramount+'}
+SOUS={'netflix':'Netflix','amazon prime video':'Prime Video','disney plus':'Disney+','hbo max':'HBO Max','apple tv':'Apple TV+','paramount plus':'Paramount+','canal+':'Canal+','tf1+':'TF1+','m6+':'M6+','france.tv':'france.tv','crunchyroll':'Crunchyroll'}
+PETIT={'tf1+':2,'m6+':3,'france.tv':3,'crunchyroll':2}   # un n° 1 sur Netflix ou Prime Video pèse plus qu'un n° 1 sur ces services
 CHERCHE='''query R($f:TitleFilter){popularTitles(country:"FR",first:8,filter:$f){edges{node{... on MovieOrShow{fr:content(country:"FR",language:"fr"){title originalTitle externalIds{imdbId tmdbId}} en:content(country:"US",language:"en"){title}}}}}}'''
 CHART='''query C($t:StreamingChartObjectType!){streamingCharts(country:FR,first:100,filter:{category:WEEKLY_POPULARITY_SAME_CONTENT_TYPE,objectType:$t}){edges{streamingChartInfo{rank trend trendDifference} node{... on MovieOrShow{content(country:"FR",language:"fr"){externalIds{imdbId tmdbId}}}}}}}'''
 def ids(e): return [str(v) for v in (e.get('imdbId'),e.get('tmdbId')) if v]
@@ -45,7 +46,7 @@ def netflix(jour):
     print('Netflix France, semaine du',s,':',len(out['movie']),len(out['series']),'identifiants ; non reconnus :',rate)
     if len(out['movie'])<8: return N or out      # reconnaissance ratée : on garde la semaine d'avant
     garder(FIC,out); return out
-def charger(now,T):
+def charger(now,T,mixte=()):
     """Rend une fonction (type, identifiants) -> (texte court, phrase) ou None. Une source en panne est seulement ignorée."""
     jour=now.date(); C={'movie':{},'series':{}}; N={}
     try: N=netflix(jour)
@@ -63,10 +64,10 @@ def charger(now,T):
         if n:
             duree=f" · {n[1]} semaines dans le top 10" if n[1]>=3 else ''
             return (f"N° {n[0]} de la semaine · Netflix",(f"🏆 {nom} la plus vue sur Netflix cette semaine" if t!='movie' else "🏆 Film le plus vu sur Netflix cette semaine")+duree if n[0]==1 else f"🏆 N° {n[0]} {des} sur Netflix cette semaine"+duree,n[0])
-        p=sorted((r+1,SOUS[p]) for p,l in T.get(t,{}).items() if p!='netflix' for i,r in l.items() if i in I and r<10)
+        p=sorted((r+1+PETIT.get(p,0),r+1,SOUS[p],'' if (t,p) in mixte else des+' ') for p,l in T.get(t,{}).items() if p!='netflix' for i,r in l.items() if i in I and r<10)
         c=next((C[t][i] for i in I if i in C[t]),None)
         if c and c[0]<=3 and not(p and p[0][0]==1): return (f"N° {c[0]} en France",f"🔥 N° {c[0]} {des} en streaming en France cette semaine",c[0])
-        if p: r,s=p[0]; return (f"N° {r} · {s}",f"🏆 N° {r} {des} sur {s} en ce moment",r)
+        if p: f,r,s,quoi=p[0]; return (f"N° {r} · {s}",f"🏆 N° {r} {quoi}sur {s} en ce moment",f)
         if c and c[0]<=10: return (f"N° {c[0]} en France",f"🔥 N° {c[0]} {des} en streaming en France cette semaine",c[0])
         if c and c[1]>=20: return ("En forte hausse","📈 En forte hausse en France cette semaine"+(f" : + {c[1]} places" if c[1]<100 else ''),50)
         return None
