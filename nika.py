@@ -17,7 +17,7 @@ def al(q,v):
     if not d.get('data'): raise RuntimeError(str(d)[:200])
     return d['data']['Page']
 def tag(m,n,r): return any(t['name']==n and (t['rank'] or 0)>=r for t in m['tags'])
-def isekai(m): return tag(m,'Isekai',45) or (tag(m,'Reincarnation',60) and 'Fantasy' in m['genres'])
+def isekai(m): return tag(m,'Isekai',80) or ('Fantasy' in m['genres'] and (tag(m,'Isekai',50) or tag(m,'Reincarnation',80)))
 def sorties(now,jours):
     b=int(now.timestamp()); L=[]
     for p in range(1,12):
@@ -100,15 +100,16 @@ def run(w,now,cache):
     T={}; 
     try: R2=recents(now,720,10)      # les cases remontent à deux ans : ce qui est déjà dans une ligne n'y revient pas
     except Exception as e: print('genres : dix mois seulement',repr(e)[:100]); R2=[]
-    try: R3=[m for m in recents(now,2200,16) if m['popularity']>=22000]      # et, pour remplir les cases, les plus suivis des six dernières années
+    try: R3=[m for m in recents(now,3900,40) if m['popularity']>=22000]      # et, pour remplir les cases, les plus suivis des dix dernières années
     except Exception as e: print('genres : deux ans seulement',repr(e)[:100]); R3=[]
     for m in S+R+R2+R3: T.setdefault(m['id'],m)
     P=sorted((m for m in T.values() if m['popularity']>=3500 and not court(m) and not SANS.search(titres(m)) and (m.get('ep') or not (gros_titre(m) and M.get(m['id']) and gros_ancien(m)))),key=lambda m:(-(m.get('quand') or 0)//86400,-(m['startDate']['year'] or 0)*12-(m['startDate']['month'] or 0),-m['popularity']))
     G={'action':lambda m:'Action' in m['genres'],'aventure':lambda m:'Adventure' in m['genres'],'comedie':lambda m:'Comedy' in m['genres'],'drame':lambda m:'Drama' in m['genres'],'fantastique':lambda m:'Fantasy' in m['genres'],'romance':lambda m:'Romance' in m['genres'],'horreur':lambda m:'Horror' in m['genres'] or 'Thriller' in m['genres'],'tranche-de-vie':lambda m:'Slice of Life' in m['genres'],'mecha':lambda m:'Mecha' in m['genres'] or 'Sci-Fi' in m['genres'],'shounen':lambda m:tag(m,'Shounen',50),'seinen':lambda m:tag(m,'Seinen',50),'shoujo':lambda m:tag(m,'Shoujo',50) or tag(m,'Josei',50)}
     G={'isekai':isekai,**G}
     # chaque animé dans une seule case : isekai d'abord, puis la moins remplie de ses cases (les animés qui ont le moins de choix passent en premier)
-    X={}; dv=set()
+    X={}; dv=set(); t0=time.time()
     for m in P:
+        if time.time()-t0>480 and M.get(m['id']) not in C: continue      # huit minutes de lecture au plus : les fiches restantes viendront aux calculs suivants
         x=carte(m,m.get('ep'))
         if x and x['id'] not in dv and x['id'] not in vus: dv.add(x['id']); X[m['id']]=(m,x)
     choix={i:[k for k,f in G.items() if f(m)] for i,(m,_) in X.items()}; N={k:0 for k in G}; ou={}

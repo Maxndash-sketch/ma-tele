@@ -13,7 +13,7 @@ HORS=re.compile(r'podcast|making.of|bande.annonce|en coulisses|derrière la cam�
 PLAFOND={'tf1+':3,'m6+':3,'france.tv':4,'arte':3,'crunchyroll':2,'paramount plus':4}
 MOIS='janv. févr. mars avril mai juin juil. août sept. oct. nov. déc.'.split(); LONG='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split()
 C='content(country:"FR",language:"fr"){title originalReleaseYear runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl}}'
-Q='query N($d:Date!,$f:TitleFilter,$a:String){newTitles(country:FR,date:$d,first:100,after:$a,filter:$f){pageInfo{endCursor hasNextPage} edges{newOffer(platform:WEB){monetizationType dateCreated availableTo availableFromTime newElementCount elementCount package{shortName}} node{__typename ... on Movie{objectId '+C+'} ... on Season{objectId content(country:"FR",language:"fr"){seasonNumber} show{objectId '+C+'}}}}}}'
+Q='query N($d:Date!,$f:TitleFilter,$a:String){newTitles(country:FR,date:$d,first:100,after:$a,filter:$f){pageInfo{endCursor hasNextPage} edges{newOffer(platform:WEB){monetizationType dateCreated availableTo availableFromTime newElementCount elementCount package{shortName}} node{__typename ... on Movie{objectId '+C+'} ... on Season{objectId content(country:"FR",language:"fr"){seasonNumber originalReleaseDate} show{objectId '+C+'}}}}}}'
 QF='query F($f:TitleFilter,$a:String){popularTitles(country:FR,first:100,after:$a,filter:$f){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{objectId '+C+' offers(country:FR,platform:WEB){monetizationType availableTo package{shortName}}}}}}}'
 Q=Q.replace('"FR"','FR'); QF=QF.replace('"FR"','FR')
 def gql(q,v):
@@ -47,10 +47,11 @@ def arrivees(now,cache,JOURS=JOURS,paq=None,cle_cache='arrivees'):
             r=gql(Q,{'d':k,'f':{'packages':paq},'a':cur})['newTitles']
             for e in r['edges']:
                 o=e['newOffer'] or {}; n=e['node']; p=(o.get('package') or {}).get('shortName')
-                if p not in PAQ or not bon(p,o.get('monetizationType')): continue
+                sd=(n.get('content') or {}).get('originalReleaseDate') if n['__typename']=='Season' else None; lance=p=='atp' and o.get('monetizationType')=='FREE' and bool(sd) and 0<=(d-jour(sd)).days<=7      # Apple TV+ : le premier épisode offert annonce une saison qui commence
+                if p not in PAQ or not(bon(p,o.get('monetizationType')) or lance): continue
                 x=n.get('show') or n; c=x.get('content')
                 if not c or not garde(c,now): continue
-                L.append({'t':'series' if n['__typename']=='Season' else 'movie','p':p,'r':len(L),'de':o.get('availableFromTime'),'a':o.get('availableTo'),'n':o.get('newElementCount') or 0,'nb':o.get('elementCount') or 0,'s':(n.get('content') or {}).get('seasonNumber') if n['__typename']=='Season' else None,'x':{'objectId':x['objectId'],'content':c|{'backdrops':c['backdrops'][:1]}}})
+                L.append({'t':'series' if n['__typename']=='Season' else 'movie','p':p,'r':len(L),'de':o.get('availableFromTime'),'a':None if lance else o.get('availableTo'),'n':o.get('newElementCount') or 0,'nb':o.get('elementCount') or 0,'s':(n.get('content') or {}).get('seasonNumber') if n['__typename']=='Season' else None,'x':{'objectId':x['objectId'],'content':c|{'backdrops':c['backdrops'][:1]}}})
             if not r['pageInfo']['hasNextPage']: break
             cur=r['pageInfo']['endCursor']
         M[k]=L[:90]
@@ -138,7 +139,7 @@ def run(now,cache,NOM,MAJ,meta,deja=()):
             if g['t']==t and g['x']['objectId'] not in vus and len(S)<60: vus.add(g['x']['objectId']); S.append(g)
         pose(f"{t}/nouveau-{'films' if t=='movie' else 'series'}",nom,[fiche(g,now,NOM,meta) for g in sorted(S,key=ordre)])
     try:
-        A2=arrivees(now,cache,95,LENTS,'arrivees_lentes')
+        A2=arrivees(now,cache,95,LENTS,'arrivees_lentes2')
         for g in A2: g['pt']=note(g,now,MAJ)
         A2.sort(key=lambda g:-g['pt'])
     except Exception as e: print('arrivées anciennes indisponibles',repr(e)[:120]); A2=A
@@ -146,8 +147,8 @@ def run(now,cache,NOM,MAJ,meta,deja=()):
     for p,code in CODE.items(): pose(f'movie/nouveau-{code}',f'Nouveau sur {NOM[p]}',[fiche(g,now,NOM,meta,True) for g in sorted([g for g in(A2 if p in lents else A) if g['p']==p][:40],key=ordre)])
     P=departs(now); poids=lambda g:note(g|{'de':now.date()},now,MAJ); P.sort(key=lambda g:-poids(g)); n=defaultdict(int); vus=set(); S=[]
     for g in P:
-        if n[g['p']]>=14 or g['x']['objectId'] in vus: continue
-        n[g['p']]+=1; vus.add(g['x']['objectId']); S.append(g)
+        if n[g['p']]>=14 or (g['t'],g['x']['objectId']) in vus: continue
+        n[g['p']]+=1; vus.add((g['t'],g['x']['objectId'])); S.append(g)
     pose('movie/derniere-chance','Bientôt retirés',[fiche_depart(g,now,NOM,meta) for g in sorted(S[:50],key=lambda g:(g['a'],-poids(g)))])
     for p in FINS: pose(f'movie/fin-{CODE[PAQ[p]]}','Bientôt retirés '+("d'Arte" if p=='art' else 'de '+NOM[PAQ[p]]),[fiche_depart(g,now,NOM,meta,True) for g in sorted([g for g in P if g['p']==PAQ[p]][:40],key=lambda g:(g['a'],-poids(g)))])
     print('nouveautés :',{k:len(v) for k,v in out.items()}); return out,noms

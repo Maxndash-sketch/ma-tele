@@ -45,10 +45,10 @@ async function historique(jeton,p){ const lis=async(f,ch,corps)=>{ let r=await n
   return Promise.all([lis('sync_pull_watched_items','content_id,content_type,season,episode,watched_at',{p_profile_id:p,p_page:1,p_page_size:4000}),lis('sync_pull_watch_progress','content_id,content_type,season,episode,position,duration,last_watched',{p_profile_id:p,p_limit:300})]) }
 const empreinte=(v,e,j)=>{ let d=0,s=0; for(const r of v){ d=Math.max(d,+r.watched_at||0); s=(s*31+(r.episode||0)+String(r.content_id).length)>>>0 } let m=0,q=0; for(const r of e){ m=Math.max(m,+r.last_watched||0); q+=r.duration>0&&r.position/r.duration>=.75?1:0 } return [v.length,d,s,e.length,q,j].join('.') };
 const VERIF=new Map();
-async function calculer(K,code,p,enfants,c,anc){ const [v,e]=await historique(c.jeton,p), now=Date.now(), h=empreinte(v,e,Math.floor(now/JOUR)); VERIF.set(code+p,now); if(anc&&anc.h===h) return anc;
+async function calculer(K,code,p,enfants,c,anc){ const [v,e]=await historique(c.jeton,p), now=Date.now(), h=empreinte(v,e,Math.floor(now/JOUR)); VERIF.set(code+p+enfants,now); if(anc&&anc.h===h) return anc;
   const [b,dj]=await Promise.all([base(),fetch(GH+(enfants?'kids/':'')+'accueil.json',{cf:{cacheTtl:600}}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
-  const O=lignes(condenser(v,e,b),b,enfants,now,new Set(dj)), r={h,le:now,o:O.map(([i,n])=>[i,n]),m:Object.fromEntries(O.map(([i,,m])=>[i,m]))}; await K.put(`r:${code}:${p}`,JSON.stringify(r)); return r }
-async function lire(K,code,c,p,enfants){ const anc=await K.get(`r:${code}:${p}`,'json'); if(anc&&Date.now()-Math.max(anc.le,VERIF.get(code+p)||0)<6e5) return anc; if(!c.jeton||c.fin<Date.now()+3e4) return anc;
+  const O=lignes(condenser(v,e,b),b,enfants,now,new Set(dj)), r={h,le:now,o:O.map(([i,n])=>[i,n]),m:Object.fromEntries(O.map(([i,,m])=>[i,m]))}; await K.put(`r:${code}:${p}${enfants?'e':'g'}`,JSON.stringify(r)).catch(()=>{}); return r }
+async function lire(K,code,c,p,enfants){ const anc=await K.get(`r:${code}:${p}${enfants?'e':'g'}`,'json'); if(anc&&Date.now()-Math.max(anc.le,VERIF.get(code+p+enfants)||0)<6e5) return anc; if(!c.jeton||c.fin<Date.now()+3e4) return anc;
   const neuf=calculer(K,code,p,enfants,c,anc); if(!anc) return neuf; return Promise.race([neuf.catch(()=>anc),new Promise(r=>setTimeout(()=>r(anc),2500))]) }
 const manifeste=(r,enfants)=>({id:'fr.maxndash.perso',version:'1.0.0',name:'Pour toi',description:"Conseils tirés de ce que ce profil a regardé.",resources:['catalog'],types:['movie','series'],idPrefixes:['tt'],catalogs:(r?.o||[['pour-toi','Pour toi']]).map(([id,name])=>({type:'movie',id,name,showInHome:true}))});
 const aleatoire=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,32);
@@ -64,7 +64,7 @@ const serveur={
     const g=/^([1-6])([ge])$/.exec(pt||''), c=code&&code.length===32&&g?await K.get('compte:'+code,'json'):null; if(!c) return rep({erreur:'introuvable'},404); const p=+g[1], enfants=g[2]==='e';
     try{ if(r[0]==='manifest.json') return rep(manifeste(await lire(K,code,c,p,enfants),enfants),200,{'cache-control':'max-age=300'});
       if(r[0]==='catalog'){ const id=decodeURIComponent(r[2]||'').replace(/\.json$/,''), x=await lire(K,code,c,p,enfants); return rep({metas:x?.m[id]||[]},200,{'cache-control':'max-age=300'}) }
-      if(r[0]==='etat'){ const x=await K.get(`r:${code}:${p}`,'json'); return rep({le:x?.le,lignes:x?.o.map(([i])=>[i,x.m[i].length]),connexion:c.panne?'expirée':'bonne'}) } }catch(e){ return rep(r[0]==='manifest.json'?manifeste(null):{metas:[],erreur:String(e.message||e)}) }
+      if(r[0]==='etat'){ const x=await K.get(`r:${code}:${p}${enfants?'e':'g'}`,'json'); return rep({le:x?.le,lignes:x?.o.map(([i])=>[i,x.m[i].length]),connexion:c.panne?'expirée':'bonne'}) } }catch(e){ return rep(r[0]==='manifest.json'?manifeste(null):{metas:[],erreur:String(e.message||e)}) }
     return rep({erreur:'introuvable'},404) },
   async scheduled(e,env){ const L=await env.K.list({prefix:'compte:'}); for(const {name} of L.keys){ const c=await env.K.get(name,'json'); if(c&&!c.panne) await ouvrirSession(env.K,name.slice(7),c).catch(x=>console.log(String(x))) } }      // toutes les 30 minutes : garder les connexions ouvertes
 };

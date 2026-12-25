@@ -90,15 +90,17 @@ def cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM):
     N=dict(NOEUDS); out={}
     for (t,s),L in SERVICE.items():
         for x in L: N.setdefault((t,str(x['content']['externalIds'].get('tmdbId') or x['objectId'])),x)
+    sur={(t,norm(x['content']['title']),x['content'].get('originalReleaseYear')):x for (t,_),x in N.items() if x['content']['externalIds'].get('imdbId')}
     for s,code in CASES.items():
         for t in('movie','series'):
-            R=[]; vus=set(); top=sorted(T.get(t,{}).get(s,{}).items(),key=lambda z:z[1])
+            R=[]; vus=set(); ids=set(); top=sorted(T.get(t,{}).get(s,{}).items(),key=lambda z:z[1])
             for k,rang in top+[(str(x['content']['externalIds'].get('tmdbId') or x['objectId']),None) for x in SERVICE.get((t,s),[])]:
                 x=N.get((t,k))
+                if x and not x['content']['externalIds'].get('imdbId'): x=sur.get((t,norm(x['content']['title']),x['content'].get('originalReleaseYear')),x)      # JustWatch a parfois deux fiches : on garde la complète
                 if not x or k in vus or (t,k) in hors or any(g.get('shortName')=='rly' for g in x['content'].get('genres') or []): continue
                 m=meta(x,t,(f"🏆 N° {rang+1}{'' if (t,s) in mixte else ' des films' if t=='movie' else ' des séries'} sur {NOM[s]} en ce moment\n" if rang is not None else '')+'📺 '+NOM[s])
-                if not m: continue
-                vus.add(k)
+                if not m or m['id'] in ids or (rang is None and not m.get('background')): continue
+                vus.add(k); ids.add(m['id'])
                 if rang is not None: m['releaseInfo']=f"N° {rang+1} · {m['releaseInfo']}"
                 R.append(m)
             out[f"{t}/{code}-{'films' if t=='movie' else 'series'}"]=R[:80]

@@ -120,6 +120,6 @@ def main():
         if essai: json.dump([X,sorted(dispo)],open(essai,'w'))
     if len(X)<8000: sys.exit(f'Récolte trop maigre : {len(X)}')
     GI=genres.imdb([x['content']['externalIds'].get('imdbId') for x in X.values() if x['content']['externalIds'].get('imdbId')],cache,now); garder('base-cache/imdb.json',cache)
-    enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}
+    enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}-{numero(l.split()[0]) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.startswith('tt')}      # un titre retiré l'est aussi des conseils, sans attendre la liste du jour
     construire(now,X,dispo,GI,enfants)
 if __name__=='__main__': main()

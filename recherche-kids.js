@@ -4,7 +4,7 @@ const LISTE = 'https://maxndash-sketch.github.io/ma-tele/kids/index.json';
 const VIDE = new Set('le la les l de du des d et a au aux un une en the of s c qu n y dans sur pour par ou est'.split(' '));
 const norm = s => (s || '').replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Comme ça se prononce : patte = pat, neige = neiges, fée = fe, ph = f
-const son = m => m.replace(/ph/g, 'f').replace(/qu|ck|q/g, 'k').replace(/c(?=[aou]|$)/g, 'k').replace(/eau|au/g, 'o').replace(/y/g, 'i').replace(/(.)\1+/g, '$1').replace(/(es|e|s|x|t)$/, r => (m.length > 3 ? '' : r)) || m;
+const son = m => m.replace(/ph/g, 'f').replace(/qu|ck|q/g, 'k').replace(/c(?=[aou]|$)/g, 'k').replace(/eau|au/g, 'o').replace(/(ey|ei|ie|y)$/, 'i').replace(/y/g, 'i').replace(/(.)\1+/g, '$1').replace(/(es|e|s|x|t)$/, r => (m.length > 3 ? '' : r)) || m;
 const mots = s => { const w = norm(s).split(' ').filter(Boolean), u = w.filter(x => !VIDE.has(x)); return u.length ? u : w; };
 function ecart(a, b, max) {                       // distance de frappe, coupée dès que ça dépasse max
   if (Math.abs(a.length - b.length) > max) return 9;
@@ -35,6 +35,7 @@ function pareil(a, s, w, sw, dernier) {           // ressemblance entre un mot t
   const e = ecart(a, long ? w.slice(0, a.length) : w, m); return e <= m ? .75 - .1 * e : 0;
 }
 export function chercher(P, texte, max = 30, type = '') {
+  texte = norm(texte).replace(/^scoubi ?dou$/, 'scooby doo').replace(/\bkpop\b/, 'k pop');
   const w = mots(texte).slice(0, 8), colle = norm(texte).replace(/ /g, ''); if (!w.length || colle.length < 2) return [];
   const N = w.map((a, i) => { const s = son(a), t = new Float32Array(P.vocab.length); for (let k = 0; k < t.length; k++) t[k] = pareil(a, s, P.vocab[k], P.sons[k], i === w.length - 1); return t; });
   const R = [];

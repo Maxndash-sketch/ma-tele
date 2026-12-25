@@ -21,17 +21,20 @@ def imdb(ids,cache,now):
         for i in veut: G.setdefault(i,['',''])
         cache['_imdb']=M={'maj':now.date().isoformat(),'g':G}; print('genres IMDb :',len(G),'titres')
     return M['g']
+RANGER={**dict.fromkeys(('tt0109440','tt0357111','tt0108778','tt0898266','tt0460649','tt1442437','tt1826940','tt0369179','tt14533970','tt5351818'),'comedie'),**dict.fromkeys(('tt0076759','tt0121766','tt0499549','tt1630029','tt1536537','tt12299608','tt9253284','tt8111088','tt13622776','tt3581920','tt12637874','tt0118480','tt10466872'),'science-fiction'),**dict.fromkeys(('tt11198330','tt0118276','tt5180504'),'fantastique'),'tt0104431':'famille','tt32080855':'drame'}      # corrections à la main : IMDb ne donne que trois genres par titre
 def classer(x,G):
     """Le genre de rangement d'un titre, ou None."""
     c=x['content']; s,g=(G.get(c['externalIds'].get('imdbId')) or ['',''])
     if s and s not in SORTES: return None
     g=set(g.split(','))-{''}; J={z['shortName'] for z in c.get('genres') or []}
     if 'rly' in J or g&{'Reality-TV','Talk-Show','Game-Show','News','Adult'}: return None
+    if c['externalIds'].get('imdbId') in RANGER: return RANGER[c['externalIds']['imdbId']]
     if g:
         if 'Drama' in g and 'Crime' not in g: g-={'Mystery','Thriller'}                       # « drame, thriller » : un drame
         k=next((k for k,v in GENRES.items() if v[1]&g),None)
         if k=='animation' and J and 'ani' not in J: k=None
         if k=='aventure': k='action'
+        if k=='action' and x['objectType']=='MOVIE' and 'scf' in J and 'fml' not in J: k='science-fiction'
         return k
     for k,v in GENRES.items():      # inconnu d'IMDb : on ne croit JustWatch que pour un seul genre annoncé
         if len(J)==1 and J&set(v[2]): return k
@@ -50,7 +53,7 @@ def run(now,cache,jw,plats,quitte,meta,NOM,deja,nf=100,ns=60):
         if not k or not GENRES[k][0] or not pl or not c.get('shortDescription') or not (c.get('backdrops') or [{}])[0].get('backdropUrl'): continue
         s=c.get('scoring') or {}; v=s.get('imdbVotes') or 0; note=s.get('imdbScore') or 0; r=min(R.get(k,320),min(R.values())+60)
         b=(note*v+6.2*3000)/(v+3000)                                           # note prudente : peu de votes comptent peu
-        if (v>=300 and note<5.4) or (v<300 and r>(150 if k=='documentaire' else 60)): continue
+        if (v>=300 and note<5.4) or 0<note<5 or (v<300 and r>(150 if k=='documentaire' else 60)): continue
         a=now.year-(c.get('originalReleaseYear') or 1980); frais=1 if a<=1 else .8 if a<=4 else .55 if a<=10 else .35 if a<=20 else .2
         fr=.06 if 'FR' in (c.get('productionCountries') or []) else 0
         p=.5*(1-r/330)+.35*max(0,min(1,(b-5.6)/2.6))+.15*frais+fr

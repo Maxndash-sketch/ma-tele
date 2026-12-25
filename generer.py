@@ -126,9 +126,9 @@ def tendances(typ,T,note,NOEUDS,SERVICE):
     return out
 SKIP=re.compile(r'document|magazine|info|journal|m[ée]t[ée]o|sport|jeu$|t[ée]l[ée]r|divert|clips|musique|concert|cirque|spectacle|humour|nature|d[ée]couv|soci[ée]t|cultur|histoire$|doc |mag |ind[ée]termin|fin$|th[ée][âa]tre|op[ée]ra|danse|ballet|loisir|fun|sciences|art de vivre|rugby|golf|football|tennis|s[ée]rie|dessin|t[ée]l[ée]film m|gastronomie|animalier|autre|services|religi',re.I)
 CH=['TF1','France 2','France 3','Canal+','France 5','M6','Arte','LCP','W9','TMC','TFX','Gulli','France 4','T18','NOVO19','TF1 Séries-Films','6ter','RMC STORY','RMC Life','La chaine l’Équipe','Paris Première','CStar','Canal+ Cinema']
-def cherche(t,an,dirs,h):
-    k=f"{norm(t)}|{an or ''}|{norm(dirs[0]) if dirs else ''}"
-    if k in cache: return cache[k]
+def cherche(t,an,dirs,h,anime=False):
+    k=f"{norm(t)}|{an or ''}|{norm(dirs[0]) if dirs else ''}|{'a' if anime else ''}"; j=NOW.date().toordinal(); v=cache.get(k)
+    if isinstance(v,list) and j-v[0]<=(20 if v[1] else 3): return v[1]
     best=None
     try: L=jw({"searchQuery":t,"objectTypes":["MOVIE"]},'POPULAR',6)
     except Exception as e: print('recherche',t,e); return None
@@ -140,10 +140,11 @@ def cherche(t,an,dirs,h):
         if an and y: s+=2 if abs(int(an)-y)<=1 else -3
         D1={norm(d) for d in dirs}; D2={norm(z['name']) for z in c.get('credits') or []}
         if D1 and D2: s+=3 if D1&D2 else -2
+        if anime: s+=1 if any(g['shortName']=='ani' for g in c.get('genres') or []) else -4
         if c.get('runtime') and h: s+=.5 if abs(h-c['runtime']*1.12)<45 else -.5
         if s>=(3.4 if (an or dirs) else 3) and (best is None or s>best[0]): best=(s,x)
-    cache[k]=best[1] if best else None; time.sleep(.25)
-    return cache[k]
+    cache[k]=[j,best[1] if best else None]; time.sleep(.25)
+    return cache[k][1]
 def tele():
     r=ET.fromstring(http('https://xmltvfr.fr/xmltv/xmltv_tnt.xml',t=120)); ch={c.get('id'):c.findtext('display-name') for c in r.findall('channel')}
     dt=lambda s:D.datetime.strptime(s,'%Y%m%d%H%M%S %z').astimezone(PARIS); L=[]; fin=NOW+D.timedelta(days=7)
@@ -153,10 +154,10 @@ def tele():
         a,b=dt(p.get('start')),dt(p.get('stop')); mn=(b-a).seconds//60; cats=[re.sub('<[^>]+>','',x.text or '') for x in p.findall('category')]
         if b<NOW or a>fin or not 68<=mn<=260 or not cats or any(SKIP.search(x) for x in cats): continue
         t=(p.findtext('title') or '').strip().strip('"« »'); 
-        L.append((a,b,mn,c,t,(p.findtext('date') or '')[:4],[e.text for e in p.iter('director') if e.text]))
+        L.append((a,b,mn,c,t,(p.findtext('date') or '')[:4],[e.text for e in p.iter('director') if e.text],any('nimation' in x for x in cats)))
     F={}; rate=[]
-    for a,b,mn,c,t,an,dirs in sorted(L,key=lambda z:z[0]):
-        x=cherche(t,an,dirs,mn)
+    for a,b,mn,c,t,an,dirs,anime in sorted(L,key=lambda z:z[0]):
+        x=cherche(t,an,dirs,mn,anime)
         if not x: rate.append(t); continue
         k=x['objectId']; F.setdefault(k,{'x':x,'d':[],'t':t[:1].upper()+t[1:]})['d'].append((a,b,c))
     print('télé :',len(L),'créneaux,',len(F),'films reconnus, non reconnus :',sorted(set(rate))[:60])
@@ -234,7 +235,7 @@ def main():
             try: cats[k]=[m for m in json.loads(http(f'{SITE}catalog/{k}.json',essais=2))['metas'] if m['id'] not in deja]
             except Exception: cats[k]=[]
     C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
-    try: GE,GN=genres.run(NOW,cache,jwp,plats,quitte,meta,NOM,{m['id'] for k,c in cats.items() for m in c}|{m['id'] for k in('movie/nouveau-films','series/nouveau-series','movie/derniere-chance') for m in C.get(k) or []})
+    try: GE,GN=genres.run(NOW,cache,jwp,plats,quitte,meta,NOM,deja|{m['id'] for c in cats.values() for m in c})
     except Exception as e:
         print('PANNE genres',repr(e)[:200]); pannes.append('genres'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.sub(r'-(films|series)$','',c['id']) in genres.GENRES]
         GN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; GE={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in GN}
@@ -254,7 +255,7 @@ def main():
         garder(HIST,dict(sorted(histo.items())[-26:]))
     for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
     # titres déjà montrés : le serveur des conseils personnels ne les répète pas
-    w('accueil.json',sorted({m['id'] for c in cats.values() for m in c}|{m['id'] for k in('movie/nouveau-films','series/nouveau-series','movie/derniere-chance') for m in C.get(k) or []}))
+    w('accueil.json',sorted(deja|{m['id'] for c in cats.values() for m in c}))
     w('kids/accueil.json',sorted({m['id'] for k in('movie/films','series/dessins-animes','series/petits') for m in (lire(f'{OUT}/kids/catalog/{k}.json',{}) or {}).get('metas') or []}))
     w('semaine.json',{'maj':NOW.isoformat(timespec='minutes'),'films':[{'titre':z['t'],'affiche':(IMG+z['x']['content']['posterUrl']) if z['x']['content'].get('posterUrl') else None,'annee':z['x']['content'].get('originalReleaseYear'),'note':z['note'] or None,'votes':z['votes'],'genres':[g['translation'] for g in z['x']['content'].get('genres') or []][:3],'realisateur':', '.join(q['name'] for q in (z['x']['content'].get('credits') or [])[:2]),'resume':z['x']['content'].get('shortDescription') or '','imdb':z['x']['content']['externalIds'].get('imdbId'),'plateformes':[NOM[p] for p in plats(z['x'])],'diffusions':[{'debut':a.isoformat(timespec='minutes'),'fin':b.isoformat(timespec='minutes'),'chaine':c} for a,b,c in z['toutes']]} for z in sorted(L,key=lambda z:z['a'])]})
     # données de la page « Films à la télé cette semaine »

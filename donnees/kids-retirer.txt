@@ -33,3 +33,47 @@ Un jour aux courses
 Le show de Big Show
 Harley, le cadet de mes soucis
 Une équipe de nases !
+
+# Retirés le 25 décembre 2026 après relecture de toute la liste. Avec un identifiant, seul ce titre précis est retiré, pas ses homonymes.
+# contenu pour adultes ou violent
+tt0462538 Les Simpson, le film
+tt2175842 Dure journée pour Maggie
+tt14957270 LE BON, LE BART ET LE LOKi
+tt8080196 Fête de famille
+tt2698966 The Deal
+tt3103442 Polaris
+tt5346890 Lotte
+tt0342882 L'Accordeur de tremblements de terre
+tt7925798 This Magnificent Cake!
+tt12874640 Tekken: The Motion Picture
+tt6163360 Recorder & Randsell
+# hors sujet (documentaire, téléfilms)
+tt31259625 The Merchants of Joy
+tt3920060 L'enfant de Noël
+tt9876418 Coup de foudre & chocolat
+# angoissant, grivois ou combats
+tt0095715 Alice
+tt1899047 Toriko
+tt12287748 Yashahime: Princess Half-Demon
+tt7367960 Mon ninja et moi
+tt32635378 Mon ninja et moi 3
+tt4643580 Un film sur les œufs 3
+tt26862791 New Dimension! Crayon Shinchan the Movie: Battle of Supernatural Powers ~Flying Sushi~
+tt30400536 Crayon Shin-chan the Movie: Our Dinosaur Diary
+tt14866860 Kizazi Moto: Génération Feu
+tt0084809 Le Joujou
+tt1877179 Ragnarök the Animation
+tt10999120 Spirited, L'esprit de Noël
+# sujets graves ou romances pour adolescents
+tt1621766 Couleur de peau : Miel
+tt3454424 Où est Anne Frank !
+tt12826598 Interdit aux chiens et aux Italiens
+tt36639956 Le Corset
+tt13404868 La maison des égarées
+tt0983213 5 centimètres par seconde
+tt9418812 Hello World
+tt9193612 Ride Your Wave
+# vieux films pour adultes
+tt0097351 Jusqu'au bout du rêve
+tt0020640 L'Explorateur en folie
+tt0071565 Godzilla contre Mecanik Monster
