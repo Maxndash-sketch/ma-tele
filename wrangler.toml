@@ -1,0 +1,5 @@
+# Recherche Kids : petit serveur gratuit chez Cloudflare. Il lit la liste publiée chaque jour par GitHub.
+name = "recherche-kids"
+main = "recherche-kids.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
