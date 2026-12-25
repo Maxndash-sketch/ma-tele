@@ -1,27 +1,37 @@
 name: Mise à jour quotidienne
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 4 * * *"    # vers 5 h ou 6 h à Paris : tendances, télé, enfants
+    - cron: "47 18 * * *"   # vers 20 h : épisodes d'animés sortis dans la journée
   workflow_dispatch:
   push:
     branches: [main]
-permissions: {contents: read, pages: write, id-token: write}
+permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   maj:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - uses: actions/cache@v5
         with: {path: cache.json, key: "films-${{ github.run_id }}", restore-keys: films-}
       - run: |
           python generer.py public
           cp modele.html public/index.html
           cp page-semaine.json public/semaine.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: {path: public}
       - id: d
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+      - name: Garder les données de la semaine (historique des tops, liste de titres enfants)
+        run: |
+          git add donnees
+          git diff --cached --quiet && exit 0
+          git config user.name "ma-tele"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Données de la semaine du $(date +%d/%m/%Y)"
+          git pull --rebase && git push
