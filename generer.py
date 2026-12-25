@@ -122,6 +122,57 @@ J=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.']
 def quand(a):
     d=(a.date()-NOW.date()).days
     return ('Ce soir' if a.hour>=18 else "Aujourd'hui") if d<=0 else 'Demain' if d==1 else f'{J[a.weekday()]} {a.day}'
+# ---------- Accueil Kids : uniquement des titres jeunesse classés tous publics en France ----------
+PETITS=['Bluey',"La Pat' Patrouille",'Peppa Pig','Gabby et la maison magique','Masha et Michka','Petit Ours Brun','T\'choupi à l\'école','Trotro','Simon','Sam le pompier','Pyjamasques','Barbapapa','Les Octonauts','Spidey et ses amis extraordinaires','Dora l\'exploratrice','Pocoyo','Oui-Oui','Maya l\'abeille','Shaun le mouton','Mouk','Puppy Dog Pals','La Maison de Mickey','Bing','Hey Duggee','Ernest et Célestine','Mini-Loup','Molang','Pingu','Didou','Ricky Zoom','Super Wings','Blaze et les Monster Machines','Numberblocks','Paddington','Tchoupi et Doudou','Caillou','Franklin','Babar']
+GRANDS=['Pokémon','Le Monde incroyable de Gumball','Les Aventures de Tintin','Bienvenue chez les Loud','Phinéas et Ferb','Alvinnn','Mortelle Adèle','La Bande à Picsou','Raiponce','Oggy et les cafards','Grizzy et les Lemmings','Zig et Sharko','Dragons : Cavaliers de Beurk','Boule et Bill','Titeuf','Scooby-Doo','Kung Fu Panda','Les Schtroumpfs','Inspecteur Gadget','Les Lapins crétins']
+BLOC={'jack et la mecanique du coeur','jack et la mecanique du c ur'}
+KQ=Q.replace('content(country:"FR",language:"fr"){','content(country:"FR",language:"fr"){ageCertification genres_c:genres{shortName} ')
+def jwk(f,s='POPULAR',n=100):
+    d=json.loads(http('https://apis.justwatch.com/graphql',{"operationName":"P","query":KQ,"variables":{"n":n,"s":s,"f":f}}))
+    if d.get('errors') and not d.get('data'): raise RuntimeError(d['errors'][0]['message'])
+    return [e['node'] for e in d['data']['popularTitles']['edges']]
+def enfant(x):
+    """Vrai seulement si le titre est jeunesse ET classé tous publics ; dans le doute, non."""
+    c=x['content']; g={z['shortName'] for z in c.get('genres_c') or []}
+    if norm(c['title']) in BLOC or (c.get('ageCertification') or '') not in ('TP','U') or 'fml' not in g or g&{'hrr','war','doc','rly'}: return False
+    if 'ani' in g: return not (x['objectType']=='SHOW' and 'rma' in g and 'trl' in g) and 'war' not in g
+    return x['objectType']=='MOVIE' and bool(g&{'cmy','fnt'}) and not g&{'crm','trl','rma','drm'}
+def kids():
+    out={}
+    for typ,ot in(('movie','MOVIE'),('series','SHOW')):
+        pts,node=defaultdict(float),{}
+        for s,w in(('TRENDING',1.0),('POPULAR',.8)):
+            for g in(['fml'],['ani']):
+                for r,x in enumerate(jwk({"objectTypes":[ot],"monetizationTypes":["FLATRATE"],"genres":g},s)):
+                    if enfant(x) and plats(x): node[x['objectId']]=x; pts[x['objectId']]+=w*(100-r)/100
+        L=[]
+        for k,x in node.items():
+            a=NOW.year-(x['content'].get('originalReleaseYear') or 1990); n=(x['content'].get('scoring') or {}).get('imdbScore')
+            L.append((pts[k]*(1.4 if a<=1 else 1.15 if a<=4 else 1 if a<=12 else .75)*(1 if not n or n>=6 else .6),k,x))
+        L.sort(key=lambda z:(-z[0],z[1])); out[typ]=[m for _,_,x in L[:40] if (m:=meta(x,typ,'📺 '+' · '.join(NOM[p] for p in plats(x)[:3])))][:30]
+    vu=set()
+    def liste(T,deja):
+        P=[]
+        for t in T:
+            try: R=jwk({"searchQuery":t,"objectTypes":["SHOW"]},'POPULAR',5)
+            except Exception as e: print('kids',t,e); continue
+            for x in R:
+                c=x['content']; g={z['shortName'] for z in c.get('genres_c') or []}; a,b=norm(c['title']),norm(t)
+                if (a==b or a.startswith(b) or b.startswith(a)) and 'ani' in g and (c.get('ageCertification') or 'TP') in('TP','U') and not g&{'hrr','rma'} and x['objectId'] not in vu:
+                    m=meta(x,'series')
+                    if m and m['id'] not in deja: vu.add(x['objectId']); P.append(m)
+                    break
+            time.sleep(.25)
+        return P
+    out['petits']=liste(PETITS,())
+    out['series']=(out['series']+liste(GRANDS,{m['id'] for m in out['series']}|{m['id'] for m in out['petits']}))[:36]; return out
+def ecrire_kids(w):
+    K=kids(); print('kids :',{k:len(v) for k,v in K.items()})
+    for k,v in K.items(): print('\n## kids',k,'|',' ; '.join(f"{m['name']} {m['releaseInfo']}" for m in v))
+    if min(len(v) for v in K.values())<8: print('Kids trop maigre'); sys.exit(1)
+    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.0.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants, classés tous publics en France. Pas de recherche.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]})
+    w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
 def main():
     T=tops(); cats={}
     cats['movie/top-france-films']=tendances('movie',T); cats['series/top-france-series']=tendances('series',T)
@@ -146,7 +197,7 @@ def main():
       'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]}
     def w(p,o):
         p=os.path.join(OUT,p); os.makedirs(os.path.dirname(p) or '.',exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,separators=(',',':'))
-    w('manifest.json',man)
+    w('manifest.json',man); ecrire_kids(w)
     for k,v in cats.items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
     w('semaine.json',{'maj':NOW.isoformat(timespec='minutes'),'films':[{'titre':z['t'],'affiche':(IMG+z['x']['content']['posterUrl']) if z['x']['content'].get('posterUrl') else None,'annee':z['x']['content'].get('originalReleaseYear'),'note':z['note'] or None,'votes':z['votes'],'genres':[g['translation'] for g in z['x']['content'].get('genres') or []][:3],'realisateur':', '.join(q['name'] for q in (z['x']['content'].get('credits') or [])[:2]),'resume':z['x']['content'].get('shortDescription') or '','imdb':z['x']['content']['externalIds'].get('imdbId'),'plateformes':[NOM[p] for p in plats(z['x'])],'diffusions':[{'debut':a.isoformat(timespec='minutes'),'fin':b.isoformat(timespec='minutes'),'chaine':c} for a,b,c in z['toutes']]} for z in sorted(L,key=lambda z:z['a'])]})
     # données de la page « Films à la télé cette semaine »
