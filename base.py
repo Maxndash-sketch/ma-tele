@@ -19,14 +19,15 @@ def tire(f,pages):
         p=d['data']['popularTitles']; R+=[e['node'] for e in p['edges']]; a=p['pageInfo']['endCursor']
         if not p['pageInfo']['hasNextPage']: break
     return R
+def cle(x): return x['objectType']+str(x['objectId'])      # JustWatch numérote films et séries séparément
 def recolte(now):
     """Tout ce qui est assez connu, visible ou non en France (pour reconnaître l'historique), et ce qui est visible aujourd'hui (pour conseiller)."""
     X={}; dispo=set(); y=now.year
     for ot in('MOVIE','SHOW'):
         for g in JG:
-            for x in tire({'genres':[g],'objectTypes':[ot],'packages':PAQ,'monetizationTypes':OFFRE},4 if g not in('wsn','msc','war') else 2): X.setdefault(x['objectId'],x); dispo.add(x['objectId'])
+            for x in tire({'genres':[g],'objectTypes':[ot],'packages':PAQ,'monetizationTypes':OFFRE},4 if g not in('wsn','msc','war') else 2): X.setdefault(cle(x),x); dispo.add(cle(x))
         for a,b,n in((1920,1969,4),(1970,1979,4),(1980,1986,5),(1987,1991,5),(1992,1995,6),(1996,1999,7),(2000,2002,7),(2003,2005,7),(2006,2008,8),(2009,2010,7),(2011,2012,7),(2013,2014,8),(2015,2016,8),(2017,2018,9),(2019,2020,9),(2021,2022,9),(2023,2023,7),(2024,2024,8),(2025,2025,8),(y,y,8)):
-            for x in tire({'releaseYear':{'min':a,'max':b},'objectTypes':[ot]},n): X.setdefault(x['objectId'],x)
+            for x in tire({'releaseYear':{'min':a,'max':b},'objectTypes':[ot]},n): X.setdefault(cle(x),x)
         print(ot,len(X),'titres',flush=True)
     return X,dispo
 def numero(i):
@@ -113,7 +114,7 @@ def construire(now,X,dispo,GI,enfants):
 def main():
     from zoneinfo import ZoneInfo
     now=D.datetime.now(ZoneInfo('Europe/Paris')); cache=lire('base-cache/imdb.json',{}); essai=os.environ.get('RECOLTE')      # essai local : relire la dernière récolte
-    if essai and os.path.exists(essai): X,dispo=json.load(open(essai)); X={int(k):v for k,v in X.items()}; dispo=set(dispo)
+    if essai and os.path.exists(essai): X,dispo=json.load(open(essai)); dispo=set(dispo)
     else:
         X,dispo=recolte(now)
         if essai: json.dump([X,sorted(dispo)],open(essai,'w'))
