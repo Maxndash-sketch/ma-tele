@@ -21,3 +21,7 @@ Trois addons Nuvio/Stremio statiques (catalogues seulement, aucune source vidéo
 - La liste Kids (environ 2 900 titres : dessins animés familiaux, films familiaux tous publics) est refaite chaque jour ; `kids/index.json` la publie en un seul fichier.
 - `controle.py` vérifie chaque calcul avant publication. S'il trouve un titre adulte dans la recherche Kids, rien n'est publié et GitHub envoie un courriel ; même chose si une source reste en panne deux calculs de suite.
 - `recherche-kids.js` : la recherche Kids, un petit serveur Cloudflare gratuit. Elle accepte les fautes de frappe et ne cherche que dans `kids/index.json`. Le code en ligne se modifie dans le tableau de bord Cloudflare (Workers → recherche-kids → Edit code).
+- `genres.py` : cases « Par genre » (13 genres), d'après JustWatch et les genres officiels d'IMDb. Un titre n'est que dans un seul genre.
+- `base.py` : base publique de ressemblances entre environ 16 600 films et séries, refaite chaque lundi (`base/base.bin`). Aucune donnée personnelle.
+- `nuvio-perso.js` : serveur Cloudflare privé des conseils « Pour toi » et « Parce que tu as vu… », par profil. L'historique et la connexion restent dans le compte Cloudflare. Déclencheur : `*/30 * * * *`.
+- `installer.html` : page servie par ce serveur pour copier une configuration d'un profil ou d'un compte à l'autre.

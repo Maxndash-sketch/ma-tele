@@ -106,7 +106,7 @@ def construire(now,X,dispo,GI,enfants):
     off=np.concatenate([[0],np.cumsum([len(f) for f in fiches])]).astype('<u4'); ND=60
     tm=sorted({int(z['externalIds']['tmdbId'])*2+int(ty[k]):k for k,z in enumerate(c) if str(z['externalIds'].get('tmdbId') or '').isdigit()}.items())      # numéro TMDB*2 (+1 pour un film) -> rang
     pop=q*(1-np.clip((now.year-an)/40,0,.8)); defaut=[]                       # valeurs sûres, pour un profil qui n'a encore rien regardé
-    for M in(ok&~A&~DOC,ok&kid): o=np.where(M)[0]; o=o[np.argsort(-pop[o])][:ND]; defaut+=[int(x)+1 for x in o]+[0]*(ND-len(o))
+    for M in(ok&~A&~DOC&(vo>=50000),ok&kid): o=np.where(M)[0]; o=o[np.argsort(-pop[o])][:ND]; defaut+=[int(x)+1 for x in o]+[0]*(ND-len(o))
     tete=np.array([0x4e50,2,n,V,len(tm),ND,0,0],'<u4')
     b=tete.tobytes()+np.array(I,'<u4').tobytes()+off.tobytes()+np.array([x for x,_ in tm],'<u4').tobytes()+VO.astype('<u2').tobytes()+np.array([k for _,k in tm],'<u2').tobytes()+np.array(defaut,'<u2').tobytes()+drap.tobytes()+b''.join(fiches)
     os.makedirs(OUT,exist_ok=True); open(OUT+'/base.bin','wb').write(b); etat={'maj':now.isoformat(timespec='minutes'),'titres':n,'conseillables':int(ok.sum()),'enfants':int((ok&kid).sum()),'octets':len(b)}; json.dump(etat,open(OUT+'/base.json','w')); print(etat); return I,VO,fiches,ok,kid
