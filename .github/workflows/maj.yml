@@ -37,5 +37,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Données de la semaine du $(date +%d/%m/%Y)"
           git pull --rebase && git push
+      - name: Relire l'historique Watchly (seulement si le secret WATCHLY existe)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env: {LIENS: "${{ secrets.WATCHLY }}"}
+        run: |
+          for l in $LIENS; do
+            j=$(echo "$l" | sed -E 's#^https?://[^/]+/##; s#/.*$##')
+            [ -n "$j" ] && curl -s -o /dev/null -w 'Watchly : %{http_code}\n' -m 60 -X POST "https://watchly.elfhosted.com/$j/dashboard/refresh" || true
+          done
       - name: Signaler une panne qui dure
         run: python controle.py public --apres
