@@ -23,6 +23,7 @@ jobs:
           python generer.py public
           cp modele.html public/index.html
           cp page-semaine.json public/semaine.json
+          cp -r images public/images
       - uses: actions/upload-pages-artifact@v5
         with: {path: public}
       - id: d
