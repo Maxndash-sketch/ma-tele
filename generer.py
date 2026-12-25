@@ -60,8 +60,8 @@ def tendances(typ,T,note,NOEUDS,SERVICE):
         for r,x in enumerate(jw(f,s,60)):
             k=str(x['content']['externalIds'].get('tmdbId') or x['objectId']); node[k]=x; pts[k]+=w*(60-r)/60
     for (t,s),L0 in SERVICE.items():         # services gratuits : comptés, mais moins que les abonnements
-        if t==typ and s!='arte':
-            for r,x in enumerate(L0):
+        if t==typ and s in('tf1+','m6+','france.tv'):
+            for r,x in enumerate(L0[:30]):
                 k=str(x['content']['externalIds'].get('tmdbId') or x['objectId']); node.setdefault(k,x); pts[k]+=.4*(30-r)/30
     for (t,k),x in NOEUDS.items():
         if t==typ: node.setdefault(k,x)
@@ -165,10 +165,10 @@ def main():
     cats['movie/tele-semaine']=row[:30]
     deja={m['id'] for c in cats.values() for m in c}
     cats['movie/chaines']=chaines.ligne(NOW,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,rang)
-    logos=habiller([m for c in cats.values() for m in c])
+    C=chaines.cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM); logos=habiller([m for c in cats.values() for m in c]+[m for c in C.values() for m in c[:15]])
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
-    man={'id':'fr.maxndash.matele','version':'1.1.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)}
+    man={'id':'fr.maxndash.matele','version':'1.2.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
     w=ecrivain(OUT)
     w('manifest.json',man)
     etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':[]}
@@ -179,7 +179,7 @@ def main():
     if not histo or (NOW.date()-D.date.fromisoformat(max(histo))).days>=7:
         histo[NOW.date().isoformat()]={t:[m['id'] for m in cats[c]] for t,c in(('movie','movie/top-france-films'),('series','series/top-france-series'))}
         garder(HIST,dict(sorted(histo.items())[-26:]))
-    for k,v in cats.items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
+    for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
     w('semaine.json',{'maj':NOW.isoformat(timespec='minutes'),'films':[{'titre':z['t'],'affiche':(IMG+z['x']['content']['posterUrl']) if z['x']['content'].get('posterUrl') else None,'annee':z['x']['content'].get('originalReleaseYear'),'note':z['note'] or None,'votes':z['votes'],'genres':[g['translation'] for g in z['x']['content'].get('genres') or []][:3],'realisateur':', '.join(q['name'] for q in (z['x']['content'].get('credits') or [])[:2]),'resume':z['x']['content'].get('shortDescription') or '','imdb':z['x']['content']['externalIds'].get('imdbId'),'plateformes':[NOM[p] for p in plats(z['x'])],'diffusions':[{'debut':a.isoformat(timespec='minutes'),'fin':b.isoformat(timespec='minutes'),'chaine':c} for a,b,c in z['toutes']]} for z in sorted(L,key=lambda z:z['a'])]})
     # données de la page « Films à la télé cette semaine »
     pg=[]

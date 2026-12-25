@@ -7,6 +7,8 @@ from commun import *
 FP='https://raw.githubusercontent.com/0xConstant1/fp-crawler/main/catalogs/france.json'
 SERV={'canal':'canal+','tf1':'tf1+','m6':'m6+','france-tv':'france.tv','crunchyroll':'crunchyroll'}
 PAQ={'arte':'art','france.tv':'fra','m6+':'sxp','tf1+':'tf1'}     # codes JustWatch ; TF1+ en dernier, car il reprend des programmes d'Arte
+AUTRES={'canal+':'cpd','crunchyroll':'cru'}      # seulement pour les cases « Plateformes »
+CASES={'canal+':'canal','tf1+':'tf1','m6+':'m6','france.tv':'francetv','crunchyroll':'crunchyroll'}
 OFFRE=['ADS','FREE','FLATRATE']
 def lire_tops(now,T):
     """Ajoute les tops français à T (type -> service -> {tmdb: rang}). Rend (titres à retrouver, services au classement mixte, émissions à écarter)."""
@@ -44,16 +46,16 @@ def retrouver(titres,connus,jw):
 def par_service(jw):
     """Ce qui monte sur chaque service gratuit français, films et séries à part."""
     R={}
-    for s,p in PAQ.items():
+    for s,p in (PAQ|AUTRES).items():
         for t,ot in(('movie','MOVIE'),('series','SHOW')):
-            try: R[(t,s)]=jw({'objectTypes':[ot],'packages':[p],'monetizationTypes':OFFRE},'TRENDING',30)
+            try: R[(t,s)]=jw({'objectTypes':[ot],'packages':[p],'monetizationTypes':OFFRE},'TRENDING',40)
             except Exception as e: print('tendances',s,t,repr(e)[:100]); R[(t,s)]=[]
     return R
 def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note):
     """Une seule ligne, films et séries mélangés, surtout de la création française, sans répéter les lignes Top France."""
     pts,node,ou=defaultdict(float),{},defaultdict(dict)
     for (t,s),L in SERVICE.items():
-        for r,x in enumerate(L):
+        for r,x in enumerate(L[:30] if s in PAQ else []):
             k=(t,str(x['content']['externalIds'].get('tmdbId') or x['objectId'])); node[k]=x; pts[k]+=.55*(30-r)/30; ou[k].setdefault(s,None)
     for k,x in NOEUDS.items(): node.setdefault(k,x)
     for t in('movie','series'):
@@ -83,3 +85,21 @@ def ligne(now,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,note):
         m['releaseInfo']=' · '.join(z for z in((f'N° {r} · ' if r else '')+NOM[p],an) if z); m['_c']=phrase; m['_s']=round(s,2); out.append(m)
         if len(out)==24: break
     print('ligne des chaînes :',len(out),dict(ns),dict(nt),[(m['name'],m['_s']) for m in out],'| ensuite :',[(z[3]['name'],round(z[0],2)) for z in L if z[3] not in out][:14]); return out
+def cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM):
+    """Listes des cases « Plateformes » : le vrai top du jour d'abord, puis ce qui monte sur le service. Jamais affichées sur l'accueil."""
+    N=dict(NOEUDS); out={}
+    for (t,s),L in SERVICE.items():
+        for x in L: N.setdefault((t,str(x['content']['externalIds'].get('tmdbId') or x['objectId'])),x)
+    for s,code in CASES.items():
+        for t in('movie','series'):
+            R=[]; vus=set(); top=sorted(T.get(t,{}).get(s,{}).items(),key=lambda z:z[1])
+            for k,rang in top+[(str(x['content']['externalIds'].get('tmdbId') or x['objectId']),None) for x in SERVICE.get((t,s),[])]:
+                x=N.get((t,k))
+                if not x or k in vus or (t,k) in hors or any(g.get('shortName')=='rly' for g in x['content'].get('genres') or []): continue
+                m=meta(x,t,(f"🏆 N° {rang+1}{'' if (t,s) in mixte else ' des films' if t=='movie' else ' des séries'} sur {NOM[s]} en ce moment\n" if rang is not None else '')+'📺 '+NOM[s])
+                if not m: continue
+                vus.add(k)
+                if rang is not None: m['releaseInfo']=f"N° {rang+1} · {m['releaseInfo']}"
+                R.append(m)
+            out[f"{t}/{code}-{'films' if t=='movie' else 'series'}"]=R[:40]
+    print('cases :',{k:len(v) for k,v in out.items()}); return out
