@@ -111,10 +111,12 @@ def run(w,now,cache):
             if len(L)>=30: break
         w(f'nika/catalog/series/genre-{k}.json',{'metas':L}); cats['genre-'+k]=(k,None); 
     if len(isk)<4 or len(reste)<6: raise RuntimeError('Nika trop maigre')
+    # cases « Pour toi » et « Déjà vus » de la collection : version neutre ici, la vraie vient du serveur privé (nika-perso)
+    for k,n,l in(('pour-toi','Pour toi',isr),('deja-vus','Déjà vus',[])): w(f'nika/catalog/series/{k}.json',{'metas':l}); cats[k]=(n,None)
     for k,(n,l) in cats.items():
         if l is not None: w(f'nika/catalog/series/{k}.json',{'metas':l}); print('\n## nika',n,len(l),'|',' ; '.join(f"{x['name']} [{x['releaseInfo']}]" for x in l))
     w('nika/manifest.json',{'id':'fr.maxndash.nika','version':'1.0.0','name':'Accueil Nika','description':"Animés dont un épisode vient de sortir, isekai d'abord.",'resources':['catalog'],'types':['series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'series','id':k,'name':n if l is not None else 'Genre : '+n,'showInHome':l is not None} for k,(n,l) in cats.items()]})
+      'catalogs':[{'type':'series','id':k,'name':'Genre : '+n if k.startswith('genre-') else n,'showInHome':l is not None} for k,(n,l) in cats.items()]})
     try: base=gouts.run(w,now,cache,M,S+R,fr)
     except Exception as e:      # la base de ressemblances manque : on garde celle en ligne
         print('PANNE gouts',repr(e)[:200]); base=None
