@@ -21,6 +21,7 @@ jobs:
         with: {path: cache.json, key: "films-${{ github.run_id }}", restore-keys: films-}
       - run: |
           python generer.py public
+          python controle.py public
           cp modele.html public/index.html
           cp page-semaine.json public/semaine.json
           cp -r images public/images
@@ -36,3 +37,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Données de la semaine du $(date +%d/%m/%Y)"
           git pull --rebase && git push
+      - name: Signaler une panne qui dure
+        run: python controle.py public --apres
