@@ -1,7 +1,7 @@
 """Base de ressemblances entre animés (publique, sans aucune donnée personnelle).
 Elle sert au petit serveur « nika-perso » : lui seul connaît l'historique, et il compare avec cette base.
 Sources : AniList (genres, thèmes, recommandations des spectateurs), Fribb/anime-lists (identifiants), Catalogue FR (fiches)."""
-import collections,datetime as D,json,math,re,time
+import array,collections,datetime as D,json,math,re,sys,time
 from commun import *
 AL='https://graphql.anilist.co'
 CH='id title{romaji english} format status episodes nextAiringEpisode{episode} startDate{year month} popularity averageScore isAdult genres tags{name rank} recommendations(sort:RATING_DESC,perPage:8){nodes{rating mediaRecommendation{id}}}'
@@ -63,18 +63,18 @@ def run(w,now,cache,M,recents,fr):
     for i in I:                                      # dernier épisode sorti, pour savoir si une série est à jour
         c=None if E[i].get('der') else fr(i,False,lire=False)
         if c and c.get('v'): E[i]=dict(E[i],der=c['v'][-1][1:3],tot=c.get('tot'))
-    rang={i:n for n,i in enumerate(I)}; T=[]
+    # base compacte : 60 nombres de 16 bits par animé (le serveur gratuit a peu de temps de calcul, il lit ce tableau sans rien décoder)
+    rang={i:n for n,i in enumerate(I)}; mois=lambda z:(z//100-1950)*12+z%100 if z else 0; T=array.array('H')
     for i in I:
-        x=E[i]; f=[]; r=[]
-        for k,v in sorted(x['f'].items(),key=lambda z:-z[1])[:18]:
-            if k in pos: f+=[pos[k],round(v/10)]
-        m=max(x['r'].values(),default=1)
-        for j,v in x['r'].items():
-            if j in rang: r+=[rang[j],max(1,round(9*math.sqrt(v/m)))]
-        T.append([i,x['y'],x['z'],round(x['p']/1000),x['s'],x.get('tot') or x['n'],*(x.get('der') or [0,0]),int(x['fini']),int(i in F),f,r])
-    w('nika/gouts.json',{'maj':now.isoformat(timespec='minutes'),'v':[k.lstrip('#') for k in V],'idf':idf,'e':T}); w('nika/fiches.json',F)
-    w('nika/alias.json',alias(rang)); print('gouts :',len(T),'animés,',len(V),'traits,',len(F),'fiches montrables,',lues,'nouvelles fiches')
-    return {'animes':len(T),'fiches':len(F)}
+        x=E[i]; f=[(pos[k],v*idf[pos[k]]) for k,v in sorted(x['f'].items(),key=lambda z:-z[1])[:18] if k in pos]; nf=math.sqrt(sum(v*v for _,v in f)) or 1; m=max(x['r'].values(),default=1)
+        r=[(rang[j],max(1,round(9*math.sqrt(v/m)))) for j,v in x['r'].items() if j in rang]; der=x.get('der') or [0,0]
+        t=[mois(x['y']),mois(x['z']),x['s'],min(x.get('tot') or x['n'],65535),*der,int(x['fini']),int(i in F)]
+        for L,n in((f,18),(r,8)): t+=[y for k,v in L for y in(k+1,round(1000*v/nf) if n==18 else v)]+[0]*(2*(n-len(L)))
+        T.extend(t)
+    if sys.byteorder!='little': T.byteswap()
+    w('nika/gouts.bin',T.tobytes()); w('nika/gouts.json',{'maj':now.isoformat(timespec='minutes'),'v':[k.lstrip('#') for k in V],'i':I}); w('nika/fiches.json',F)
+    w('nika/alias.json',alias(rang)); print('gouts :',len(I),'animés,',len(V),'traits,',len(F),'fiches montrables,',lues,'nouvelles fiches')
+    return {'animes':len(I),'fiches':len(F)}
 BRUT=[]
 def alias(rang):
     """Autres identifiants possibles dans l'historique (Kitsu, MyAnimeList, TMDB, TVDB) -> identifiant Nuvio."""

@@ -118,7 +118,7 @@ def run(w,now,cache):
     try: base=gouts.run(w,now,cache,M,S+R,fr)
     except Exception as e:      # la base de ressemblances manque : on garde celle en ligne
         print('PANNE gouts',repr(e)[:200]); base=None
-        for f in('gouts','fiches','alias'):
-            try: w(f'nika/{f}.json',json.loads(http(SITE+f'nika/{f}.json',essais=2)))
+        for f in('gouts.bin','gouts.json','fiches.json','alias.json'):
+            try: x=http(SITE+'nika/'+f,essais=2); w('nika/'+f,x)
             except Exception: pass
     return {'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
