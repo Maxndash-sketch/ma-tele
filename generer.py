@@ -2,7 +2,7 @@
 """Génère l'addon statique « Ma télé » (Nuvio/Stremio) : tendances France toutes plateformes + films à la télé.
 Sources : JustWatch (popularité et disponibilité en France), tops de Catalogue FR, programme TV XMLTV Fr.
 Aucune clé. Sortie : dossier public/ (manifest.json, catalog/…, semaine.json)."""
-import json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
+import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 from commun import SITE,http,norm,ecrivain,lire,garder,secours
@@ -150,12 +150,28 @@ def habiller(L):
     rate=0; jour=NOW.date().toordinal()
     for m in L:
         k='logo|'+m['type']+'|'+m['id']; c=cache.get(k)
-        if (not c or jour-c[1]>(30 if c[0] else 5)) and rate<4:
-            try: f=json.loads(http(FICHES+m['type']+'/'+m['id']+'.json',t=20,essais=1)).get('meta') or {}; c=cache[k]=[f.get('logo') or '',jour,f.get('background') or '']; time.sleep(.1)
+        if (not c or jour-c[1]>(30 if c[0] else 5) or (len(c)<4 and not m.get('description'))) and rate<4:
+            try: f=json.loads(http(FICHES+m['type']+'/'+m['id']+'.json',t=20,essais=1)).get('meta') or {}; c=cache[k]=[f.get('logo') or '',jour,(f.get('background') or '').replace('/original/','/w1280/').replace('/w1920/','/w1280/'),re.sub(r'^📺[^\n]*\n','',f.get('description') or '').strip()[:400]]; time.sleep(.1)
             except Exception as e: rate+=1; print('logo',m['name'],repr(e)[:80])
         if c and c[0]: m['logo']=c[0]
         if c and c[2] and not m.get('background'): m['background']=c[2]
+        if c and len(c)>3 and c[3] and not m.get('description'): m['description']=c[3]
     return sum(bool(m.get('logo')) for m in L)
+def catalogue_fr(deja):
+    """Animés du moment et Pépites du jour (Catalogue FR), sans les titres déjà montrés plus haut. Les années suivent le calendrier."""
+    a=NOW.year; C={'n':'Ma télé','p':[0,1,2,5,4,6,3,8,9,10,7,11],'x':[{'n':'Animés du moment','t':1,'g':[2],'w':[0,1,2,7,11],'l':'ja','y':[a-1,a+1],'v':7,'s':0},{'n':'Pépites du jour','t':2,'w':[0,1,2,3,4,5,6],'y':[a-11,a+1],'v':7.5,'s':3}],'r':['p0','p1'],'sv':1,'sg':1,'tv':2}
+    U='https://cataloguefr.pages.dev/'+base64.urlsafe_b64encode(json.dumps(C,ensure_ascii=False,separators=(',',':')).encode()).decode().rstrip('=')+'/catalog/'; out={}
+    for cle,src,n in(('series/animes-moment','series/perso-0',20),('movie/pepites','movie/perso-1',30)):
+        L=[]
+        for page in('','/skip=20') if cle[0]=='s' else ('',):
+            for x in json.loads(http(U+src+page+'.json',t=40,essais=3)).get('metas') or []:
+                if x['id'] in deja or x.get('imdb_id') in deja or not x.get('poster') or len(L)>=n: continue
+                deja|={x['id'],x.get('imdb_id') or x['id']}; m={k:x[k] for k in('id','type','name','description','releaseInfo','genres','imdbRating','logo','runtime') if x.get(k)}
+                m['poster']=x['poster'].replace('/w500/','/w342/')
+                if x.get('background'): m['background']=x['background'].replace('/w1920/','/w1280/').replace('/original/','/w1280/')
+                L.append(m)
+        out[cle]=L
+    return out
 def main():
     T=tops(); titres,mixte,hors=chaines.lire_tops(NOW,T); SERVICE=chaines.par_service(jw)
     connus={(t,str(x['content']['externalIds'].get('tmdbId'))) for (t,s),L in SERVICE.items() for x in L}; NOEUDS=chaines.retrouver(titres,connus,jw)
@@ -172,30 +188,37 @@ def main():
     for z in ok:
         if z['prime'] or z['note']>=7.3: jours[z['a'].date()].append(z)
     P=[z for d in sorted(jours) for z in sorted(jours[d],key=lambda z:(not z['prime'],-z['note']))[:6 if d==NOW.date() else 4]]; R=[]
-    row=[]
+    row=[]; haut={m['id']:m for c in cats.values() for m in c}
     for z in P+R:
-        m=meta(z['x'],'movie',f"📡 {quand(z['a'])} à {z['a']:%Hh%M} sur {z['c']}")
+        tv=f"📡 {quand(z['a'])} à {z['a']:%Hh%M} sur {z['c']}"; m=meta(z['x'],'movie',tv)
+        if m and m['id'] in haut: haut[m['id']]['description']=tv+'\n'+haut[m['id']]['description']; continue      # déjà dans Top France : on y ajoute l'heure de diffusion
         if m: m['name']=z['t']; m['releaseInfo']=f"{quand(z['a'])} {z['a']:%Hh%M} · {z['c']}"; row.append(m)
     cats['movie/tele-semaine']=row[:30]
-    deja={m['id'] for c in cats.values() for m in c}
-    cats['movie/chaines']=chaines.ligne(NOW,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,rang,quitte)
     C=chaines.cases(T,NOEUDS,SERVICE,mixte,hors,meta,NOM); 
     pannes=[]
     try:
-        NV,NN=nouveautes.run(NOW,cache,NOM,MAJ,meta)
+        NV,NN=nouveautes.run(NOW,cache,NOM,MAJ,meta,{m['id'] for c in cats.values() for m in c})
         if len(NV['movie/nouveau'])<12: raise RuntimeError(f"nouveautés trop maigres : {len(NV['movie/nouveau'])}")
     except Exception as e:      # on garde les listes en ligne
         print('PANNE nouveautes',repr(e)[:200]); pannes.append('nouveautes'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.match(r'(nouveau|derniere|fin)',c['id'])]
         NN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; NV={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in NN}
-    cats['movie/nouveau']=NV.get('movie/nouveau') or []; C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
+    vus={m['id'] for c in cats.values() for m in c}; cats['movie/nouveau']=[m for m in NV.get('movie/nouveau') or [] if m['id'] not in vus]; deja=vus|{m['id'] for m in cats['movie/nouveau']}
+    cats['movie/chaines']=chaines.ligne(NOW,T,NOEUDS,SERVICE,mixte,hors,deja,plats,NOM,meta,rang,quitte); deja|={m['id'] for m in cats['movie/chaines']}
+    try: cats|=catalogue_fr(deja)
+    except Exception as e:
+        print('PANNE catalogue_fr',repr(e)[:200]); pannes.append('catalogue_fr')
+        for k in('series/animes-moment','movie/pepites'):
+            try: cats[k]=[m for m in json.loads(http(f'{SITE}catalog/{k}.json',essais=2))['metas'] if m['id'] not in deja]
+            except Exception: cats[k]=[]
+    C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
     logos=habiller([m for c in cats.values() for m in c]+[m for k,c in C.items() if k not in NV or k=='movie/derniere-chance' for m in c[:15]])
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
-    man={'id':'fr.maxndash.matele','version':'1.3.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':True}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
+    man={'id':'fr.maxndash.matele','version':'1.4.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':True}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':True}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':True}]*(len(cats['movie/chaines'])>=8)+[{'type':'series','id':'animes-moment','name':'Animés du moment','showInHome':True}]*bool(cats['series/animes-moment'])+[{'type':'movie','id':'pepites','name':'Pépites du jour','showInHome':True}]*bool(cats['movie/pepites'])+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
     w=ecrivain(OUT)
     w('manifest.json',man)
-    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'nouveautes':len(cats['movie/nouveau']),'departs':len(C.get('movie/derniere-chance') or []),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':pannes}
-    for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang)),('nika',lambda:nika.run(w,NOW,cache))):
+    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'nouveautes':len(cats['movie/nouveau']),'animes':len(cats['series/animes-moment']),'pepites':len(cats['movie/pepites']),'departs':len(C.get('movie/derniere-chance') or []),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':pannes}
+    for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang,habiller)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
     w('etat.json',etat)

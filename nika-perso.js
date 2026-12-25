@@ -15,11 +15,13 @@ export function condenser(lignes,progres,alias=i=>i){                      // un
   for(const r of progres||[]) if(r.duration>0&&r.position/r.duration>=.88) pose(r,+r.last_watched||0);
   return S }
 // base : 60 nombres par animé = [1er mois, dernier mois, note, épisodes sortis, dernière saison, dernier épisode, terminé, fiche, 18×(trait+1, poids), 8×(recommandé+1, force)]
-const statut=(h,b,o)=>{ if(!h||!h.e.length) return 'neuf'; if(o==null) return 'commence'; const n=h.e.length, max=Math.max(...h.e), der=b[o+4]*1000+b[o+5], tot=b[o+3]; const ajour=((der>0&&max>=der)||(tot>0&&n>=tot))&&n>=Math.min(3,tot||3); return ajour?(b[o+6]?'fini':'ajour'):'commence' };
+const statut=(h,b,o)=>{ if(!h||!h.e.length) return 'neuf'; if(o==null) return 'commence'; const n=h.e.length, max=Math.max(...h.e), s=b[o+4], e=b[o+5], tot=b[o+3];
+  // le dernier épisode suffit, même si les autres n'ont pas été cochés ; numérotation continue (épisode 24 d'une série de 24) acceptée
+  const vue=(s>0&&((Math.floor(max/1000)===s&&max%1000>=e)||(max>s*1000+e&&n>=3)))||(tot>0&&(n>=tot||(max<2000&&max-1000>=tot))); return vue?(b[o+6]?'fini':'ajour'):'commence' };
 export function calculer(H,G,now){
   const {i:I,b}=G, N=I.length, pos=new Map(); for(let k=0;k<N;k++) pos.set(I[k],k*60);
   const P=new Float64Array(G.v.length+1), R=new Float64Array(N+1), vu=new Float64Array(N+1), W=[], st={}, cles=Object.keys(H);
-  for(const i of cles){ const h=H[i], o=pos.get(i); st[i]=statut(h,b,o); if(o==null) continue; const n=h.e.length, tot=b[o+3]||12, ratio=Math.min(1,n/tot), vieux=(now-h.d)/JOUR;
+  for(const i of cles){ const h=H[i], o=pos.get(i); st[i]=statut(h,b,o); if(o==null) continue; const vue=st[i]==='fini'||st[i]==='ajour', tot=b[o+3]||12, n=vue?Math.max(h.e.length,tot):h.e.length, ratio=vue?1:Math.min(1,n/tot), vieux=(now-h.d)/JOUR;
     let p=(.35+.65*ratio)*Math.min(1.6,.5+Math.log2(1+n)/4)*(.45+.55*Math.exp(-vieux/240)); if(n<=2&&ratio<.2&&vieux>30) p=-.25;                        // essayé puis laissé : compte un peu en moins
     W.push([o,p]); vu[o/60+1]=p; for(let j=8;j<44;j+=2) P[b[o+j]]+=p*b[o+j+1]; for(let j=44;j<60;j+=2) R[b[o+j]]+=p*b[o+j+1]/9 }
   P[0]=R[0]=0; let np=0; for(let j=1;j<P.length;j++) np+=P[j]*P[j]; np=(Math.sqrt(np)||1)*1000;
@@ -35,7 +37,7 @@ export function calculer(H,G,now){
   const pour=T.map(([o])=>{ const k=o/60; let m=0,g=-1; V.fill(0); for(let j=8;j<44;j+=2) V[b[o+j]]=b[o+j+1]; V[0]=0;             // la série déjà vue qui explique le mieux la proposition, et leurs points communs
     for(const [q,p] of w){ let s=0; for(let j=q+8,f=q+44;j<f&&b[j];j+=2) s+=b[j+1]*V[b[j]]; s/=1e6; for(let j=q+44,f=q+60;j<f&&b[j];j+=2) if(b[j]===k+1) s+=b[j+1]/14; const z=q/60+1; for(let j=o+44,f=o+60;j<f&&b[j];j+=2) if(b[j]===z) s+=b[j+1]/18; if(s*p>m){m=s*p;g=q} }
     const comm=[]; if(g>=0){ for(let j=8;j<44;j+=2) if(V[b[g+j]]) comm.push([V[b[g+j]],G.v[b[g+j]-1]]); comm.sort((x,y)=>y[0]-x[0]) } return [I[k],b[o+1],g<0?null:I[g/60],comm.slice(0,4).map(x=>x[1])] });
-  const finis=cles.filter(i=>st[i]==='fini').sort((x,y)=>H[y].d-H[x].d).map(i=>[i,H[i].t,H[i].d,H[i].e.length]);
+  const finis=cles.filter(i=>st[i]==='fini').sort((x,y)=>H[y].d-H[x].d).map(i=>[i,H[i].t,H[i].d,Math.max(H[i].e.length,b[pos.get(i)+3])]);
   const titres={}; for(const i of cles) titres[i]=H[i].t; return {aff,st,pour,finis,titres,n:cles.length} }
 export function trier(metas,L,mode){                                     // retire le terminé et le déjà à jour, puis classe : pertinence par paliers, puis date
   const X=[]; metas.forEach((m,o)=>{ const s=L.st[m.id]; if(s==='fini'||s==='ajour') return; if(mode==='suivis'?s!=='commence':(mode==='episodes'&&s==='commence')) return; X.push([m,L.aff[m.id]||0,o]) });
@@ -44,7 +46,7 @@ const TR={'Isekai':'isekai','Fantasy':'fantastique','Action':'action','Adventure
 export function ficheReco([id,z,cause,comm],F,titres){ const f=F[id]; if(!f) return null; const im=u=>u.replace(/^~/,'https://image.tmdb.org/t/p/'), c=comm.map(t=>TR[t]).filter((t,i,a)=>t&&a.indexOf(t)===i);
   const m={id,type:'series',name:f[0],poster:im(f[1]),description:(cause&&titres[cause]?`💜 Parce que tu as vu ${titres[cause]}`:'💜 Pour toi')+(c.length?`\n🔗 En commun : ${c.join(', ')}`:'')+'\n'+f[3],releaseInfo:`${MOIS[(z-1)%12]} ${1950+Math.floor((z-1)/12)}`,genres:c.slice(0,3)}; if(f[2]) m.background=im(f[2]); if(f[4]) m.imdbRating=String(f[4]); return m }
 export function ficheVue([id,t,d,n],F){ const f=F[id], im=u=>u.replace(/^~/,'https://image.tmdb.org/t/p/'), q=new Date(d), dt=`${q.getUTCDate()} ${MOIS[q.getUTCMonth()]} ${q.getUTCFullYear()}`; const tt=/^tt/.test(id);
-  const m={id,type:'series',name:f?f[0]:t||id,poster:f?im(f[1]):tt?`https://images.metahub.space/poster/medium/${id}/img`:'https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp',description:`✅ Terminé le ${dt} · ${n} épisodes vus`+(f?'\n'+f[3]:''),releaseInfo:`Terminé · ${dt}`}; const b=f&&f[2]?im(f[2]):tt?`https://images.metahub.space/background/medium/${id}/img`:''; if(b) m.background=b; return m }
+  const m={id,type:'series',name:f?f[0]:t||id,poster:f?im(f[1]):tt?`https://images.metahub.space/poster/medium/${id}/img`:'https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp',description:`✅ Terminé le ${dt} · ${n} épisodes`+(f?'\n'+f[3]:''),releaseInfo:`Terminé · ${dt}`}; const b=f&&f[2]?im(f[2]):tt?`https://images.metahub.space/background/medium/${id}/img`:''; if(b) m.background=b; return m }
 
 // ---------- étapes : chacune tient dans la limite de calcul du plan gratuit ----------
 const nuvio=(p,corps,jeton)=>fetch(API+p,{method:'POST',headers:{apikey:CLE,'content-type':'application/json',...(jeton?{authorization:'Bearer '+jeton}:{})},body:JSON.stringify(corps)});
@@ -63,9 +65,10 @@ async function etape(n,K){
   if(n===2){ const [H,G,b]=await Promise.all([K.get('histo','json'),gh('gouts.json'),gh('gouts.bin')]); if(b.length!==G.i.length*60) throw new Error('base en cours de mise à jour'); G.b=b; const L=calculer(H||{},G,Date.now()); await K.put('listes',JSON.stringify(L)); return {pour:L.pour.length,finis:L.finis.length} }
   const L=await K.get('listes','json'); if(!L) throw new Error('listes absentes');
   if(n===3){ const [F,...S]=await Promise.all([gh('fiches.json'),...['isekai-episodes','gros-titres','episodes','isekai-recents'].map(c=>gh(`catalog/series/${c}.json`))]); const M=S.map(x=>x.metas), dv=new Set(); const suivis=trier([...M[0],...M[1],...M[2]],L,'suivis').filter(m=>!dv.has(m.id)&&dv.add(m.id));
-    const pour=L.pour.map(x=>ficheReco(x,F,L.titres)).filter(Boolean).slice(0,40), O={suivis,'pour-toi':L.n?pour:[],'isekai-episodes':trier(M[0],L,'episodes'),'gros-titres':trier(M[1],L,'episodes'),episodes:trier(M[2],L,'episodes'),'isekai-recents':trier(M[3],L,'autre'),'deja-vus':L.finis.slice(0,150).map(x=>ficheVue(x,F))};
+    const A=[trier(M[0],L,'episodes'),trier(M[1],L,'episodes'),trier(M[2],L,'episodes'),trier(M[3],L,'autre')], deja=new Set([...suivis,...A.flat()].map(m=>m.id));      // un titre déjà montré dans une ligne ne revient pas dans « Pour toi »
+    const pour=L.pour.filter(x=>!deja.has(x[0])).map(x=>ficheReco(x,F,L.titres)).filter(Boolean), O={suivis,'pour-toi':L.n?pour:[],'isekai-episodes':A[0],'gros-titres':A[1],episodes:A[2],'isekai-recents':A[3],'deja-vus':L.finis.slice(0,150).map(x=>ficheVue(x,F))};
     await Promise.all(Object.entries(O).map(([k,m])=>K.put('cat:'+k,JSON.stringify({metas:m})))); return Object.fromEntries(Object.entries(O).map(([k,m])=>[k,m.length])) }
-  const S=await Promise.all(GENRES.map(g=>gh(`catalog/series/genre-${g}.json`).catch(()=>null))); await Promise.all(GENRES.map((g,i)=>S[i]&&K.put('cat:genre-'+g,JSON.stringify({metas:trier(S[i].metas,L,'autre')})))); await K.put('etat',JSON.stringify({ok:true,le:Date.now()})); return {genres:S.filter(Boolean).length} }
+  const [pt,...S]=await Promise.all([K.get('cat:pour-toi','json'),...GENRES.map(g=>gh(`catalog/series/genre-${g}.json`).catch(()=>null))]), pp=new Set((pt?.metas||[]).map(m=>m.id)); await Promise.all(GENRES.map((g,i)=>S[i]&&K.put('cat:genre-'+g,JSON.stringify({metas:trier(S[i].metas,L,'autre').filter(m=>!pp.has(m.id))})))); await K.put('etat',JSON.stringify({ok:true,le:Date.now()})); return {genres:S.filter(Boolean).length} }
 
 const manifeste=()=>({id:'fr.maxndash.nika',version:'2.0.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false}))]});
 const egal=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&[...a].reduce((s,c,i)=>s|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;

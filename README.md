@@ -8,7 +8,9 @@ Trois addons Nuvio/Stremio statiques (catalogues seulement, aucune source vidéo
 | Accueil Kids : films et dessins animés pour enfants | `https://maxndash-sketch.github.io/ma-tele/kids/manifest.json` |
 | Accueil Nika : animés dont un épisode vient de sortir, isekai d'abord | `https://maxndash-sketch.github.io/ma-tele/nika/manifest.json` |
 
-- Retirer un titre de Kids : l'ajouter dans `donnees/kids-retirer.txt`.
+- Retirer un titre de Kids : l'ajouter dans `donnees/kids-retirer.txt`. En ajouter un que le filtre écarte à tort : `donnees/kids-ajouter.txt`.
+- **Un titre, un seul endroit** : aucune répétition entre les lignes d'un même accueil ; sur Kids et Nika, un titre rangé dans une case n'est pas non plus dans une ligne. `controle.py` compte les doublons dans le journal.
+- Cases Kids (héros et studios) : `kids.py`, d'après les filmographies Wikidata relues chaque semaine (`donnees/kids-studios.json`).
 - `donnees/` garde l'historique hebdomadaire des tops (il fait monter les nouveautés et descendre les titres installés) et la liste des titres enfants.
 - État du dernier calcul : `https://maxndash-sketch.github.io/ma-tele/etat.json`.
 - Commentaires (« Film le plus vu sur Netflix cette semaine ») : `classements.py`, d'après le top 10 hebdomadaire officiel de Netflix France, les tops du jour des autres plateformes et le classement hebdomadaire JustWatch France.

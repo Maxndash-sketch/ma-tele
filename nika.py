@@ -29,9 +29,9 @@ def sorties(now,jours):
         if m['isAdult'] or m['id'] in S: continue          # trié du plus récent au plus ancien : on garde le dernier épisode
         S[m['id']]=dict(m,quand=e['airingAt'],ep=e['episode'])
     return list(S.values())
-def recents(now):
-    a=now-D.timedelta(days=300); L=[]
-    for p in range(1,7):
+def recents(now,jours=300,pages=6):
+    a=now-D.timedelta(days=jours); L=[]
+    for p in range(1,pages+1):
         d=al('query($p:Int,$a:FuzzyDateInt,$b:FuzzyDateInt){Page(page:$p,perPage:50){pageInfo{hasNextPage} media(type:ANIME,isAdult:false,startDate_greater:$a,startDate_lesser:$b,format_in:[TV,ONA],sort:POPULARITY_DESC){'+CH+'}}}',{'p':p,'a':int(a.strftime('%Y%m%d')),'b':int(now.strftime('%Y%m%d'))+1}); L+=d['media']
         if not d['pageInfo']['hasNextPage']: break
     return L
@@ -96,20 +96,28 @@ def run(w,now,cache):
     gros_ancien=lambda m:gros_titre(m) and ((C.get(M.get(m['id'])) or fr(M.get(m['id']),False) or {}).get('v') or [[0,1]])[-1][1]>1   # suite d'une série connue, terminée : on ne la montre plus
     isr=ligne([m for m in sorted(R,key=lambda m:-((m['startDate']['year'] or 0)*400+(m['startDate']['month'] or 0)*32+(m['startDate']['day'] or 0))) if isekai(m) and m['id'] not in enc and M.get(m['id']) and m['popularity']>=9000 and not gros_ancien(m)],24,False)
     cats={'isekai-episodes':('Isekai · nouveaux épisodes',isk),'gros-titres':('Les gros titres avec un nouvel épisode',gros),'episodes':('Autres nouveaux épisodes',reste),'isekai-recents':('Isekai récents à rattraper',isr)}
-    # genres : uniquement ce qui diffuse en ce moment ou a commencé il y a moins d'un an
+    # genres : ce qui a commencé il y a moins de deux ans et n'est pas déjà dans une ligne
     T={}; 
-    for m in S+R: T.setdefault(m['id'],m)
-    P=sorted((m for m in T.values() if m['popularity']>=5000 and not court(m) and not SANS.search(titres(m)) and (m.get('ep') or not (gros_titre(m) and M.get(m['id']) and gros_ancien(m)))),key=lambda m:(-(m.get('quand') or 0)//86400,-m['popularity']))
+    try: R2=recents(now,720,10)      # les cases remontent à deux ans : ce qui est déjà dans une ligne n'y revient pas
+    except Exception as e: print('genres : dix mois seulement',repr(e)[:100]); R2=[]
+    for m in S+R+R2: T.setdefault(m['id'],m)
+    P=sorted((m for m in T.values() if m['popularity']>=3500 and not court(m) and not SANS.search(titres(m)) and (m.get('ep') or not (gros_titre(m) and M.get(m['id']) and gros_ancien(m)))),key=lambda m:(-(m.get('quand') or 0)//86400,-(m['startDate']['year'] or 0)*12-(m['startDate']['month'] or 0),-m['popularity']))
     G={'action':lambda m:'Action' in m['genres'],'aventure':lambda m:'Adventure' in m['genres'],'comedie':lambda m:'Comedy' in m['genres'],'drame':lambda m:'Drama' in m['genres'],'fantastique':lambda m:'Fantasy' in m['genres'],'romance':lambda m:'Romance' in m['genres'],'horreur':lambda m:'Horror' in m['genres'] or 'Thriller' in m['genres'],'tranche-de-vie':lambda m:'Slice of Life' in m['genres'],'mecha':lambda m:'Mecha' in m['genres'] or 'Sci-Fi' in m['genres'],'shounen':lambda m:tag(m,'Shounen',50),'seinen':lambda m:tag(m,'Seinen',50),'shoujo':lambda m:tag(m,'Shoujo',50) or tag(m,'Josei',50)}
     G={'isekai':isekai,**G}
-    for k,f in G.items():
-        L=[]; dv=set()
-        for m in P:
-            if not f(m): continue
-            x=carte(m,m.get('ep'))
-            if x and x['id'] not in dv: dv.add(x['id']); L.append(x)
-            if len(L)>=30: break
-        w(f'nika/catalog/series/genre-{k}.json',{'metas':L}); cats['genre-'+k]=(k,None); 
+    # chaque animé dans une seule case : isekai d'abord, puis la moins remplie de ses cases (les animés qui ont le moins de choix passent en premier)
+    X={}; dv=set()
+    for m in P:
+        x=carte(m,m.get('ep'))
+        if x and x['id'] not in dv and x['id'] not in vus: dv.add(x['id']); X[m['id']]=(m,x)
+    choix={i:[k for k,f in G.items() if f(m)] for i,(m,_) in X.items()}; N={k:0 for k in G}; ou={}
+    for i in X:
+        if 'isekai' in choix[i] and N['isekai']<30: ou[i]='isekai'; N['isekai']+=1
+    for i in sorted(X,key=lambda i:len(choix[i])):
+        o=[k for k in choix[i] if k!='isekai']
+        if i not in ou and o: ou[i]=min(o,key=lambda k:N[k]); N[ou[i]]+=1
+    for k in G:
+        L=[x for i,(m,x) in X.items() if ou.get(i)==k][:30]
+        w(f'nika/catalog/series/genre-{k}.json',{'metas':L}); cats['genre-'+k]=(k,None); print('genre',k,len(L))
     if len(isk)<4 or len(reste)<6: raise RuntimeError('Nika trop maigre')
     # cases « Pour toi » et « Déjà vus » de la collection : version neutre ici, la vraie vient du serveur privé (nika-perso)
     for k,n,l in(('pour-toi','Pour toi',isr),('deja-vus','Déjà vus',[])): w(f'nika/catalog/series/{k}.json',{'metas':l}); cats[k]=(n,None)

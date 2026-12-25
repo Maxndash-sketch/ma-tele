@@ -22,4 +22,14 @@ if len(I)<2000: P.append(f'liste Kids trop courte : {len(I)}')
 for f,n in(('catalog/movie/top-france-films',15),('catalog/series/top-france-series',15),('catalog/movie/tele-semaine',8),('nika/catalog/series/isekai-episodes',1),('kids/catalog/movie/films',20)):
     k=len((lire(f'{D}/{f}.json',{}) or {}).get('metas') or [])
     if k<n: P.append(f'{f} : {k} titres')
+# Kids : tout ce qui est affiché doit venir de la liste fermée. Doublons : signalés dans le journal, sans bloquer.
+connus={x[0] for x in I}
+for d in('','kids/','nika/'):
+    vus,n={},0
+    for c in (lire(f'{D}/{d}manifest.json',{}).get('catalogs') or []):
+        L=(lire(f"{D}/{d}catalog/{c['type']}/{c['id']}.json",{}) or {}).get('metas') or []
+        if d=='kids/': P+=[f"hors liste Kids : {m['name']}" for m in L if m['id'] not in connus]
+        if not c.get('showInHome') and (not d or c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : une case montre tout ce qu'a la plateforme
+        for m in L: n+=m['id'] in vus; vus[m['id']]=c['id']
+    print('doublons',d or 'ma télé',':',n)
 print('Contrôle :',P or 'tout est bon'); sys.exit(1 if P else 0)

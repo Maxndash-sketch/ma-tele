@@ -116,13 +116,15 @@ def fiche_depart(g,now,NOM,meta,seul=False):
     if not m: return None
     an=m['releaseInfo']; nom=NOM[g['p']]; m['releaseInfo']=('' if seul else nom+' · ')+f"jusqu'au {court(g['a'])}"
     m['description']=f"⏳ Quitte {nom} le {long(g['a'],now)}"+(f" · {'Film' if g['t']=='movie' else 'Série'} de {an}" if an else '')+'\n'+m['description'].lstrip('\n'); return m
-def run(now,cache,NOM,MAJ,meta):
+def run(now,cache,NOM,MAJ,meta,deja=()):
     """Rend ({catalogue: titres}, {catalogue: nom}). Le catalogue movie/nouveau est la ligne d'accueil."""
     A=arrivees(now,cache); out,noms={},{}
     for g in A: g['pt']=note(g,now,MAJ)
     A.sort(key=lambda g:-g['pt']); vus=set(); n=defaultdict(int); L=[]
     for g in A:
         i=g['x']['objectId']
+        e=g['x']['content']['externalIds']
+        if (e.get('imdbId') or f"tmdb:{e.get('tmdbId')}") in deja: continue      # déjà dans Top France
         if (g['t'],i) in vus or n[g['p']]>=PLAFOND.get(g['p'],7): continue
         vus.add((g['t'],i)); n[g['p']]+=1; L.append(g)
         if len(L)==36: break

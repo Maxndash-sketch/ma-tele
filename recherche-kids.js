@@ -34,7 +34,7 @@ function pareil(a, s, w, sw, dernier) {           // ressemblance entre un mot t
   if (long && !dernier) return 0;
   const e = ecart(a, long ? w.slice(0, a.length) : w, m); return e <= m ? .75 - .1 * e : 0;
 }
-export function chercher(P, texte, max = 30) {
+export function chercher(P, texte, max = 30, type = '') {
   const w = mots(texte).slice(0, 8), colle = norm(texte).replace(/ /g, ''); if (!w.length || colle.length < 2) return [];
   const N = w.map((a, i) => { const s = son(a), t = new Float32Array(P.vocab.length); for (let k = 0; k < t.length; k++) t[k] = pareil(a, s, P.vocab[k], P.sons[k], i === w.length - 1); return t; });
   const R = [];
@@ -47,14 +47,23 @@ export function chercher(P, texte, max = 30) {
       if (v < 1 && colle.length >= 5 && n.c.includes(colle)) v = 1;
       if (v > b) b = v;
     }
-    if (b > .5) R.push([b + f.p, f.x]);
+    if (b > .5) R.push([b + f.p, f.x, b]);
   }
-  R.sort((a, b) => b[0] - a[0]); const haut = R.length ? R[0][0] : 0;
-  return R.filter(r => r[0] > haut - .45).slice(0, max).map(r => r[1]);
+  R.sort((a, b) => b[0] - a[0]); const haut = R.length ? R[0][0] : 0, net = R.some(r => r[2] >= 1);   // dès qu'un titre correspond vraiment, les simples ressemblances de frappe disparaissent
+  return R.filter(r => r[0] > haut - .45 && (!net || r[2] > .84) && (!type || r[1][1] === type)).slice(0, max).map(r => r[1]);
 }
 const IMG = 'https://images.justwatch.com';
 export const carte = x => ({ id: x[0], type: x[1] === 'm' ? 'movie' : 'series', name: x[2], releaseInfo: String(x[3] || ''), poster: IMG + x[4] });
-const MANIFESTE = { id: 'fr.maxndash.kids.recherche', version: '1.0.0', name: 'Recherche Kids', description: 'Recherche tolérante dans une liste fermée de films et dessins animés pour enfants.', resources: ['catalog'], types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb:'], catalogs: [{ type: 'movie', id: 'recherche', name: 'Films et dessins animés', extra: [{ name: 'search', isRequired: true }] }] };
+const MANIFESTE = { id: 'fr.maxndash.kids.recherche', version: '1.1.0', name: 'Recherche Kids', description: 'Recherche tolérante dans une liste fermée de films et dessins animés pour enfants.', resources: ['catalog', { name: 'meta', types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb:'] }], types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb:'], catalogs: [{ type: 'movie', id: 'films', name: 'Films', extra: [{ name: 'search', isRequired: true }] }, { type: 'series', id: 'series', name: 'Dessins animés et séries', extra: [{ name: 'search', isRequired: true }] }] };
+// Fiches en français (Catalogue FR), et Cinemeta en secours : résumé, saisons, épisodes.
+const FICHES = ['https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/', 'https://v3-cinemeta.strem.io/meta/'];
+async function fiche(chemin) {
+  for (const u of FICHES) try {
+    const r = await fetch(u + chemin, { cf: { cacheTtl: 10800, cacheEverything: true }, signal: AbortSignal.timeout(7000) }), t = r.ok ? await r.text() : '';
+    if (/^\s*\{\s*"meta"\s*:\s*\{\s*"/.test(t)) return new Response(t, { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=10800' } });
+  } catch (e) {}
+  return json({ meta: null }, 404, 60);
+}
 let P = null, quand = 0;
 async function liste() {
   if (P && Date.now() - quand < 36e5) return P;
@@ -66,8 +75,9 @@ export default {
   async fetch(req) {
     const u = new URL(req.url);
     if (u.pathname === '/' || u.pathname === '/manifest.json') return json(MANIFESTE);
-    const m = u.pathname.match(/^\/catalog\/movie\/recherche\/search=(.+?)\.json$/);
+    const f = u.pathname.match(/^\/meta\/((?:movie|series)\/(?:tt|tmdb(?::|%3A))\d+\.json)$/i); if (f) return fiche(f[1]);
+    const m = u.pathname.match(/^\/catalog\/(movie|series)\/(recherche|films|series)\/search=([^&]+?)(?:&.*)?\.json$/);
     if (!m) return json({ metas: [] }, 404, 60);
-    try { return json({ metas: chercher(await liste(), decodeURIComponent(m[1])).map(carte) }); } catch (e) { return json({ metas: [] }, 200, 30); }
+    try { return json({ metas: chercher(await liste(), decodeURIComponent(m[3]), 30, m[2] === 'recherche' ? '' : m[1] === 'movie' ? 'm' : 's').map(carte) }); } catch (e) { return json({ metas: [] }, 200, 30); }
   }
 };

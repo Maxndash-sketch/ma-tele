@@ -51,7 +51,7 @@ def run(w,now,cache,M,recents,fr):
     df=collections.Counter(k for x in E.values() for k in x['f']); V=[k for k,n in df.items() if 12<=n<=len(E)*.75]; pos={k:n for n,k in enumerate(V)}; idf=[round(math.log(len(E)/df[k]),2) for k in V]
     # fiches montrables : récentes et assez suivies, ou très suivies ; au plus 260 nouvelles fiches lues par calcul
     an=auj.year*100+auj.month; P=[i for i in I if E[i]['z'] and E[i]['z']<=an and ((E[i]['z']>=an-500 and E[i]['p']>=9000) or E[i]['p']>=130000)][:900]
-    lues=0; F={}
+    lues=0; F={}; ratees=cache.setdefault('_ratees',{})
     for i in P:
         c=fr(i,False,lire=lues<260)
         if c is None: continue
@@ -61,7 +61,11 @@ def run(w,now,cache,M,recents,fr):
         F[i]=[n,c['p'].replace('https://image.tmdb.org/t/p/','~'),(c.get('b') or '').replace('https://image.tmdb.org/t/p/','~'),d,c.get('note') or '']
         if c.get('v'): E[i]=dict(E[i],der=c['v'][-1][1:3],tot=c.get('tot'))
     for i in I:                                      # dernier épisode sorti, pour savoir si une série est à jour
-        c=None if E[i].get('der') else fr(i,False,lire=False)
+        if E[i].get('der'): continue
+        essai=lues<220 and (auj-D.date.fromisoformat(ratees.get(i,'2000-01-01'))).days>=20; c=fr(i,False,lire=essai)
+        if essai and (c is None or c.pop('_neuf',None)):
+            lues+=1
+            if not c or not c.get('v'): ratees[i]=auj.isoformat()
         if c and c.get('v'): E[i]=dict(E[i],der=c['v'][-1][1:3],tot=c.get('tot'))
     # base compacte : 60 nombres de 16 bits par animé (le serveur gratuit a peu de temps de calcul, il lit ce tableau sans rien décoder)
     rang={i:n for n,i in enumerate(I)}; mois=lambda z:(z//100-1950)*12+z%100 if z else 0; T=array.array('H')
@@ -74,7 +78,7 @@ def run(w,now,cache,M,recents,fr):
     if sys.byteorder!='little': T.byteswap()
     w('nika/gouts.bin',T.tobytes()); w('nika/gouts.json',{'maj':now.isoformat(timespec='minutes'),'v':[k.lstrip('#') for k in V],'i':I}); w('nika/fiches.json',F)
     w('nika/alias.json',alias(rang)); print('gouts :',len(I),'animés,',len(V),'traits,',len(F),'fiches montrables,',lues,'nouvelles fiches')
-    return {'animes':len(I),'fiches':len(F)}
+    return {'animes':len(I),'fiches':len(F),'dernier_connu':sum(bool(x.get('der')) for x in E.values())}
 BRUT=[]
 def alias(rang):
     """Autres identifiants possibles dans l'historique (Kitsu, MyAnimeList, TMDB, TVDB) -> identifiant Nuvio."""
