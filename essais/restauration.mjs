@@ -1,0 +1,7 @@
+import {creer,A} from './faux.mjs';import {nav,ouvrir,connecter,choix,installer,vue} from './page.mjs';
+const b=await nav();const M='max@exemple.fr';const etat=c=>JSON.stringify([c.profils,c.addons,c.coll,c.regl,c.plugins]);
+const E=await creer().demarrer();const c=E.compte(M,'x',structuredClone(A));const {p,J}=await ouvrir(b,E);await connecter(p,M,'x');await p.waitForSelector('#t .l');const av=etat(c);
+let n=0;E.panne=(f)=>f==='sync_push_collections'&&++n===2?[500,'x']:0;console.log((await installer(p)).at(-1));for(const i of[4,5,6])console.log(i,vue(c,i).slice(0,110));E.panne=null;await p.reload();await connecter(p,M,'x');await p.waitForSelector('#t .l');console.log((await choix(p)).slice(3).join(' ; '));console.log((await installer(p)).slice(2));const ok=etat(c);console.log((await installer(p)).at(-1),'identique',etat(c)===ok);
+await p.setInputFiles('#sv',await J.tele[0].d.path());await p.click('#re');await p.waitForTimeout(700);console.log('1re sauvegarde remise : état initial',etat(c)===av);
+const d=E.compte('b@b.fr','x',[{p:{profile_index:1,name:'Papa'},addons:[],plugins:[{url:'https://vieux.example/p.json',name:'v',enabled:true,sort_order:0}]}]);const avd=etat(d);const k=J.tele.length;await p.check('input[value=autre]');await connecter(p,'b@b.fr','x',2);await p.waitForSelector('#s3:not([hidden])');await p.click('#n');await p.fill('[data-nom="2"]','Salon');console.log((await installer(p)).slice(2));for(const i of[1,2])console.log(i,vue(d,i).slice(0,90),'plugins',d.plugins[i]?.map(x=>x.url));
+await b.close();process.exit()
