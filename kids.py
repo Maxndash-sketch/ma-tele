@@ -61,6 +61,11 @@ def cles(t,alias=()):
     if a!=n: out|=ok(a,18)
     for x in re.findall(r'\w+-\w+',sans_accent(t).lower()): out|=ok(x.replace('-',''),18)
     for x in alias: out|=ok(x,18)|{x.title(),x.capitalize()}
+    if "'" in a: out|=ok(re.sub(r"'",'',a),18)
+    if w[0] in VIDE and len(w)>1:
+        for z in(re.sub(r"^\s*(l['’]|\w+\s+)",'',t,flags=re.I),):
+            z=re.sub(r'\s+',' ',re.sub(r"[^\w' -]+",' ',re.split(r'\s*[:–(]\s*|\s-\s',z.replace('’',"'"))[0])).strip()
+            for v in(z,sans_accent(z),z.replace("'",'')): out|={v[:60],v.lower()[:60],(v[:1].upper()+v[1:])[:60],' '.join(q[:1].upper()+q[1:] for q in v.split())[:60]}
     T=re.sub(r'\s+',' ',re.sub(r"[^\w' -]+",' ',t.replace('’',"'"))).strip(); court=re.split(r'\s*[:–(]\s*|\s-\s',t.replace('’',"'"))[0].strip()
     for z in {T,court,n,norm(court)}:
         for u in(z,z.lower(),z[:1].upper()+z[1:],' '.join(q[:1].upper()+q[1:] for q in z.split())): out.add(u[:60])
