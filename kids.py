@@ -1,0 +1,128 @@
+"""Accueil Kids : trois lignes et une recherche, uniquement dans une liste de titres jeunesse.
+Aucune requête vers l'extérieur au moment de la recherche : un titre absent de la liste ne peut pas apparaître."""
+import collections,re,time,json
+from commun import *
+INDEX='donnees/kids-index.json'; IMG='https://images.justwatch.com'
+RETIRER={norm(l) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.strip() and l[0]!='#'}
+PETITS=['Bluey',"La Pat' Patrouille",'Peppa Pig','Gabby et la maison magique','Masha et Michka','Petit Ours Brun',"T'choupi à l'école",'Trotro','Simon','Sam le pompier','Pyjamasques','Barbapapa','Les Octonauts','Spidey et ses amis extraordinaires',"Dora l'exploratrice",'Pocoyo','Oui-Oui',"Maya l'abeille",'Shaun le mouton','Mouk','La maison de Mickey','Bing','Hey Duggee','Ernest et Célestine','Mini-Loup','Molang','Pingu','Didou','Ricky Zoom','Super Wings','Blaze et les Monster Machines','Numberblocks','Paddington','Caillou','Franklin','Babar','Puppy Dog Pals']
+GRANDS=['Pokémon','Le Monde incroyable de Gumball','Les Aventures de Tintin','Bienvenue chez les Loud','Phinéas et Ferb','Alvinnn','Mortelle Adèle','La Bande à Picsou','Raiponce','Oggy et les cafards','Grizzy et les Lemmings','Zig et Sharko','Dragons : Cavaliers de Beurk','Boule et Bill','Titeuf','Scooby-Doo','Kung Fu Panda','Les Schtroumpfs','Inspecteur Gadget','Les Lapins crétins','Marsupilami','Il était une fois','Les Sisters','Chi','Yakari','Le Petit Prince','Le Petit Nicolas','Garfield','Angelo la débrouille','Martine','Lolirock','Wakfu']
+Q='''query P($n:Int!,$a:String,$f:TitleFilter,$s:PopularTitlesSorting!){popularTitles(country:"FR",first:$n,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{objectType content(country:"FR",language:"fr"){title originalReleaseYear runtime shortDescription ageCertification genres{shortName} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl}}}}}}}'''
+def jw(f,a=None,s='POPULAR',n=100):
+    d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q,'variables':{'n':n,'a':a,'f':f,'s':s}}))
+    if not d.get('data'): raise RuntimeError(str(d)[:200])
+    return d['data']['popularTitles']
+def ident(k): i=k['externalIds']; return i.get('imdbId') or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
+def genres(k): return {g['shortName'] for g in k['genres']}
+def enfant(x):
+    """Jeunesse ET tous publics. Un titre sans classification n'est accepté que si c'est un dessin animé familial."""
+    k=x['content']; g=genres(k); c=k['ageCertification'] or ''; v=(k['scoring'] or {}).get('imdbVotes') or 0
+    if not ident(k) or not k.get('posterUrl') or 'fml' not in g or g&{'war','rly'} or norm(k['title']) in RETIRER: return False
+    if 'ani' in g:
+        if c not in('TP','U','') or (c=='' and ('hrr' in g or ('crm' in g and g&{'trl','drm'}))): return False
+        return not(x['objectType']=='MOVIE' and (k.get('runtime') or 99)<20 and v<4000)
+    return c in('TP','U') and bool(g&{'cmy','fnt','act'}) and not g&{'crm','trl','rma','hrr'} and not('drm' in g and not g&{'fnt','act'})
+def poids(x):
+    k=x['content']; v=(k['scoring'] or {}).get('imdbVotes') or 0; y=k['originalReleaseYear'] or 0; g=genres(k)
+    return v*(3 if y>=2022 else 1.5 if y>=2010 else 1)*(4 if 'eur' in g else 1)*(2.5 if x['objectType']=='SHOW' else 1)
+def fiche(x,p=0): k=x['content']; return {'id':ident(k),'type':'movie' if x['objectType']=='MOVIE' else 'series','name':NOMS.get(ident(k)) or k['title'].replace('\xa0',' ').strip(),'an':k['originalReleaseYear'],'poster':k['posterUrl'],'p':int(p)}
+def construire(an):
+    V={}
+    for ot in('MOVIE','SHOW'):
+        for a,b in((1900,1969),(1970,1984),(1985,1994),(1995,1999),(2000,2003),(2004,2006),(2007,2009),(2010,2011),(2012,2013),(2014,2015),(2016,2017),(2018,2019),(2020,2021),(2022,2023),(2024,2025),(2026,an+1)):
+            cur=None
+            for _ in range(6):
+                r=jw({'objectTypes':[ot],'genres':['fml'],'releaseYear':{'min':a,'max':b}},cur)
+                for e in r['edges']:
+                    x=e['node']
+                    if not enfant(x): continue
+                    s=poids(x); ani='ani' in genres(x['content'])
+                    if s>=(1800 if ani else 9000) or (ani and (x['content']['originalReleaseYear'] or 0)>=an-1 and s>=150): V.setdefault(ident(x['content']),fiche(x,s))
+                if not r['pageInfo']['hasNextPage']: break
+                cur=r['pageInfo']['endCursor']; time.sleep(.2)
+    for l,bonus in((PETITS,400000),(GRANDS,300000)):
+        for t in l:
+            for e in jw({'searchQuery':t},n=8)['edges']:
+                x=e['node']; a,b=norm(x['content']['title']),norm(t)
+                if (a==b or a.startswith(b+' ')) and 'ani' in genres(x['content']) and enfant(x): V[ident(x['content'])]=fiche(x,bonus+poids(x))
+            time.sleep(.2)
+    return sorted(V.values(),key=lambda z:(-z['p'],z['id']))
+NOMS={'tt14413964':'Sœurs de sort','tt15837338':"La Pat' Patrouille : La Super Patrouille, le film"}
+ALIAS={'tt3121722':['paw patrol'],'tt15837338':['paw patrol'],'tt2294629':['frozen'],'tt4520988':['frozen'],'tt2580046':['ladybug']}
+VIDE=set('le la les l de du des d et a au aux un une en the of s c qu n y m ma mon sa son ses dans sur pour par ou est ce ii iii'.split())
+def cles(t,alias=()):
+    """Tout ce qu'on peut taper (lettre par lettre) ou dicter pour trouver ce titre."""
+    n=norm(t); w=n.split(); out=set(); ok=lambda p,m:{p[:j] for j in range(2,min(len(p),m)+1) if p[j-1]!=' '}
+    if not w: return out
+    for i in range(len(w)):
+        if i and (w[i] in VIDE or len(w[i])<4 or i>4): continue
+        out|=ok(' '.join(w[i:]),18 if i==0 else 12)
+    if w[0] in VIDE and len(w)>1: out|=ok(' '.join(w[1:]),18)
+    a=re.sub(r'\s+',' ',re.sub(r"[^a-z0-9' -]+",' ',sans_accent(t).lower().replace('’',"'"))).strip()
+    if a!=n: out|=ok(a,18)
+    for x in re.findall(r'\w+-\w+',sans_accent(t).lower()): out|=ok(x.replace('-',''),18)
+    for x in alias: out|=ok(x,18)|{x.title(),x.capitalize()}
+    T=re.sub(r'\s+',' ',re.sub(r"[^\w' -]+",' ',t.replace('’',"'"))).strip(); court=re.split(r'\s*[:–(]\s*|\s-\s',t.replace('’',"'"))[0].strip()
+    for z in {T,court,n,norm(court)}:
+        for u in(z,z.lower(),z[:1].upper()+z[1:],' '.join(q[:1].upper()+q[1:] for q in z.split())): out.add(u[:60])
+    for q in T.split()[:6]:
+        if norm(q) not in VIDE and len(q)>=4: out|={q,q.lower(),q[:1].upper()+q[1:],sans_accent(q)[:1].upper()+sans_accent(q)[1:].lower()}
+    return {o for o in(re.sub(r'[\\/:*?"<>|\x00-\x1f]','',o).strip(' .') for o in out) if len(o)>=2}
+def mini(f): return {'id':f['id'],'type':f['type'],'name':f['name'],'poster':IMG+f['poster'],'releaseInfo':str(f['an'] or '')}
+def recherche(I,w):
+    S=collections.defaultdict(dict)
+    for f in I:
+        for k in cles(f['name'],ALIAS.get(f['id'],())):
+            if len(S[k])<60: S[k][f['id']]=f
+    for k,d in S.items():
+        n=norm(k); l=sorted(d.values(),key=lambda f:(not norm(f['name']).startswith(n) and not re.sub(r'^(le|la|les|l|un|une|the) ','',norm(f['name'])).startswith(n),-f['p']))
+        w(f'kids/catalog/movie/recherche/search={k}.json',{'metas':[mini(f) for f in l[:24]]})
+    return len(S)
+def lignes(I,an,plats,NOM):
+    autorises={f['id'] for f in I}; out={}
+    for typ,ot in(('movie','MOVIE'),('series','SHOW')):
+        pts,node=collections.defaultdict(float),{}
+        for s,p in(('TRENDING',1.0),('POPULAR',.8)):
+            for g in(['fml'],['ani']):
+                for r,e in enumerate(jwo({'objectTypes':[ot],'monetizationTypes':['FLATRATE'],'genres':g},s)):
+                    i=ident(e['content'])
+                    if i in autorises and plats(e): node[i]=e; pts[i]+=p*(100-r)/100
+        L=[]
+        for i,x in node.items():
+            k=x['content']; a=an-(k['originalReleaseYear'] or 1990); n=(k['scoring'] or {}).get('imdbScore')
+            L.append((pts[i]*(1.4 if a<=1 else 1.15 if a<=4 else 1 if a<=12 else .75)*(1 if not n or n>=6 else .6),i))
+        L.sort(key=lambda z:(-z[0],z[1])); out[typ]=[plein(node[i],'📺 '+' · '.join(NOM[p] for p in plats(node[i])[:3])) for _,i in L[:30]]
+    def liste(T,deja):
+        P=[]
+        for t in T:
+            b=norm(t); c=[f for f in I if f['type']=='series' and (norm(f['name'])==b or norm(f['name']).startswith(b+' ')) and f['id'] not in deja]
+            if c: f=min(c,key=lambda f:(norm(f['name'])!=b,-f['p'])); deja.add(f['id']); P.append(mini(f))
+        return P
+    out['petits']=liste(PETITS,set()); vus={m['id'] for m in out['series']+out['petits']}
+    out['series']=(out['series']+liste(GRANDS,vus))[:36]; return out
+QO=Q.replace('}'*7,'}} offers(country:"FR",platform:WEB){monetizationType package{clearName}}'+'}'*5)
+def jwo(f,s):
+    d=json.loads(http('https://apis.justwatch.com/graphql',{'query':QO,'variables':{'n':100,'a':None,'f':f,'s':s}}))
+    if not d.get('data'): raise RuntimeError(str(d)[:200])
+    return [e['node'] for e in d['data']['popularTitles']['edges']]
+def plein(x,pre):
+    k=x['content']; m=mini(fiche(x)); m['description']=pre+'\n'+(k.get('shortDescription') or ''); bd=(k.get('backdrops') or [{}])[0].get('backdropUrl')
+    if bd: m['background']=IMG+bd
+    return m
+def run(w,now,plats,NOM):
+    A=lire(INDEX,{}); age=99
+    if A.get('maj'): age=(now.date()-now.date().fromisoformat(A['maj'])).days
+    if age>=7:
+        try:
+            I=construire(now.year)
+            if len(I)<1200: raise RuntimeError(f'index trop court : {len(I)}')
+            A={'maj':now.date().isoformat(),'titres':I}; garder(INDEX,A)
+        except Exception as e:
+            if not A.get('titres'): raise
+            print('index enfants gardé tel quel :',e)
+    I=[f for f in A['titres'] if norm(f['name']) not in RETIRER]; K=lignes(I,now.year,plats,NOM); n=recherche(I,w)
+    print('kids :',len(I),'titres,',n,'recherches,',{k:len(v) for k,v in K.items()})
+    if min(len(v) for v in K.values())<8: raise RuntimeError('Kids trop maigre')
+    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.1.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants. La recherche ne trouve que des titres jeunesse.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True},{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]})
+    w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
+    return {'titres':len(I),'recherches':n,'index':A['maj']}
