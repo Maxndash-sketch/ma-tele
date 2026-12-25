@@ -2,8 +2,9 @@
 Sources : AniList (calendrier, genres), Fribb/anime-lists (identifiants), Catalogue FR (titres et affiches en français)."""
 import collections,datetime as D,re,time,json
 from commun import *
+import gouts
 AL='https://graphql.anilist.co'; FR='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/'
-CH='id title{romaji english} format status episodes startDate{year month day} popularity averageScore isAdult countryOfOrigin genres tags{name rank}'
+CH='id title{romaji english} format status episodes nextAiringEpisode{episode} startDate{year month day} popularity averageScore isAdult countryOfOrigin genres tags{name rank}'
 GROS=60000
 SAGAS=re.compile(r'dragon ball|one piece|naruto|boruto|bleach|demon slayer|kimetsu|titans|shingeki|tokyo revengers|hero academia|jujutsu|hunter x|ranma|gintama|fairy tail|one.punch|chainsaw|frieren|spy.x.family|solo leveling|sword art|re:zero|slime|mushoku|overlord|konosuba|shield hero|blue lock|haikyu|dr\.? ?stone|vinland|black clover|dandadan|kaiju|oshi no ko|apothecary|kusuriya',re.I)
 SANS=re.compile(r'shin.?chan|doraemon|sazae|maruko|precure|beyblade',re.I)     # séries fleuves pour enfants
@@ -35,8 +36,8 @@ def recents(now):
         if not d['pageInfo']['hasNextPage']: break
     return L
 def correspondances():
-    M={}
-    for x in json.loads(http('https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',t=120)):
+    M={}; gouts.BRUT=json.loads(http('https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',t=120))
+    for x in gouts.BRUT:
         if not x.get('anilist_id'): continue
         i=x.get('imdb_id'); i=i[0] if isinstance(i,list) and i else i if isinstance(i,str) else None
         t=x.get('themoviedb_id'); t=t.get('tv') if isinstance(t,dict) else None; t=t[0] if isinstance(t,list) and t else t
@@ -49,15 +50,16 @@ def run(w,now,cache):
     C=cache.setdefault('_nika',{}); M=correspondances(); S=sorties(now,8)
     if sum(m['popularity']>=8000 for m in S)<20: S=sorties(now,15)   # pause de fin d'année : on remonte un peu plus loin
     R=recents(now); auj=now.date().isoformat()
-    def fr(i,frais):
+    def fr(i,frais,lire=True):
         """Fiche française ; relue chaque nuit pour les séries en cours, tous les 20 jours sinon."""
         c=C.get(i)
         if c and 'v' in c and (c['le']==auj or (not frais and (now.date()-D.date.fromisoformat(c['le'])).days<20)): return c
+        if not lire: return c if c and 'v' in c else None
         try:
             x=json.loads(http(FR+f'series/{i}.json',t=40,essais=2))['meta']
             v=[z for z in x.get('videos') or [] if (z.get('season') or 0)>0 and (z.get('released') or '9')[:10]<=auj]
-            c={'le':auj,'n':x['name'],'p':(x.get('poster') or '').replace('/w500/','/w342/'),'b':(x.get('background') or '').replace('/w1920/','/w1280/').replace('/original/','/w1280/'),'d':re.sub(r'^📺[^\n]*\n','',x.get('description') or '').strip()[:400],'v':[[z['released'][:10],z['season'],z.get('episode')] for z in sorted(v,key=lambda z:(z['season'],z.get('episode') or 0))[-8:]],'id':x.get('imdb_id') or i,'note':x.get('imdbRating')}
-            C[i]=c; time.sleep(.15)
+            c={'le':auj,'n':x['name'],'p':(x.get('poster') or '').replace('/w500/','/w342/'),'b':(x.get('background') or '').replace('/w1920/','/w1280/').replace('/original/','/w1280/'),'d':re.sub(r'^📺[^\n]*\n','',x.get('description') or '').strip()[:400],'v':[[z['released'][:10],z['season'],z.get('episode')] for z in sorted(v,key=lambda z:(z['season'],z.get('episode') or 0))[-8:]],'tot':len(v),'id':x.get('imdb_id') or i,'note':x.get('imdbRating')}
+            C[i]=c; time.sleep(.15); return dict(c,_neuf=1)
         except Exception as e: print('fiche',i,e); return c
         return c
     def carte(m,ep=None,g=False):
@@ -113,4 +115,10 @@ def run(w,now,cache):
         if l is not None: w(f'nika/catalog/series/{k}.json',{'metas':l}); print('\n## nika',n,len(l),'|',' ; '.join(f"{x['name']} [{x['releaseInfo']}]" for x in l))
     w('nika/manifest.json',{'id':'fr.maxndash.nika','version':'1.0.0','name':'Accueil Nika','description':"Animés dont un épisode vient de sortir, isekai d'abord.",'resources':['catalog'],'types':['series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'series','id':k,'name':n if l is not None else 'Genre : '+n,'showInHome':l is not None} for k,(n,l) in cats.items()]})
-    return {'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
+    try: base=gouts.run(w,now,cache,M,S+R,fr)
+    except Exception as e:      # la base de ressemblances manque : on garde celle en ligne
+        print('PANNE gouts',repr(e)[:200]); base=None
+        for f in('gouts','fiches','alias'):
+            try: w(f'nika/{f}.json',json.loads(http(SITE+f'nika/{f}.json',essais=2)))
+            except Exception: pass
+    return {'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
