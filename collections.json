@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26a",
+ "version": "2026-12-26b",
  "jeux": {
   "g": [
    {
@@ -192,7 +192,1342 @@
     "showAllTab": false,
     "focusGlowEnabled": false
    }
+  ],
+  "e": [
+   {
+    "id": "kids-heros",
+    "title": "Mes mondes préférés",
+    "folders": [
+     {
+      "id": "k-noel",
+      "title": "Noël",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "noel"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/noel.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "noel"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/noel.gif"
+     },
+     {
+      "id": "k-encore",
+      "title": "Encore !",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/encore.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/encore.gif"
+     },
+     {
+      "id": "k-dragons",
+      "title": "Dragons et dinosaures",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "dragons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dragons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "dragons"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dragons.gif"
+     },
+     {
+      "id": "k-jouets",
+      "title": "Jouets et robots",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "jouets"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/jouets.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "jouets"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/jouets.gif"
+     },
+     {
+      "id": "k-animaux",
+      "title": "Drôles d'animaux",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "animaux"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/animaux.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "animaux"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/animaux.gif"
+     },
+     {
+      "id": "k-minions",
+      "title": "Minions et petits monstres",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "minions"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/minions.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "minions"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/minions.gif"
+     },
+     {
+      "id": "k-princesses",
+      "title": "Princesses et magie",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "princesses"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/princesses.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "princesses"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/princesses.gif"
+     },
+     {
+      "id": "k-heros",
+      "title": "Super-héros",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "heros"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/heros.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "heros"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/heros.gif"
+     },
+     {
+      "id": "k-compagnons",
+      "title": "Chiens, chats et compagnie",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "compagnons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/compagnons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "compagnons"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/compagnons.gif"
+     },
+     {
+      "id": "k-ocean",
+      "title": "Sous l'océan",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "ocean"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/ocean.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "ocean"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/ocean.gif"
+     },
+     {
+      "id": "k-engins",
+      "title": "Voitures, trains et engins",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "engins"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/engins.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "engins"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/engins.gif"
+     },
+     {
+      "id": "k-contes",
+      "title": "Contes et sorciers",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "contes"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/contes.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "contes"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/contes.gif"
+     },
+     {
+      "id": "k-pirates",
+      "title": "Pirates et aventuriers",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "pirates"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pirates.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "pirates"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pirates.gif"
+     },
+     {
+      "id": "k-chansons",
+      "title": "On chante !",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "chansons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "chansons"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.gif"
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
+   },
+   {
+    "id": "kids-univers",
+    "title": "Mes univers",
+    "folders": [
+     {
+      "id": "k-disney",
+      "title": "Disney",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "disney"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/disney.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "disney"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-pixar",
+      "title": "Pixar",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "pixar"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pixar.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "pixar"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-dreamworks",
+      "title": "DreamWorks",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "dreamworks"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dreamworks.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "dreamworks"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-illumination",
+      "title": "Illumination",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "illumination"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/illumination.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "illumination"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-ghibli",
+      "title": "Studio Ghibli",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "ghibli"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/ghibli.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "ghibli"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-lego",
+      "title": "LEGO",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "lego"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/lego.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "lego"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-pokemon",
+      "title": "Pokémon",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "pokemon"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pokemon.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "pokemon"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-bd",
+      "title": "Héros de BD",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "bd"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/bd.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "bd"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-aardman",
+      "title": "Aardman",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "aardman"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/aardman.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "aardman"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-scooby",
+      "title": "Scooby-Doo",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "scooby"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/scooby.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "scooby"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-barbie",
+      "title": "Barbie",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "barbie"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/barbie.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "barbie"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
+   },
+   {
+    "id": "kids-chaines",
+    "title": "Mes chaînes",
+    "folders": [
+     {
+      "id": "k-sur-disney",
+      "title": "Disney+",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-disney"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-disney.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-disney"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-netflix",
+      "title": "Netflix",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-netflix"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-netflix.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-netflix"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-prime",
+      "title": "Prime Video",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-prime"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-prime.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-prime"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-canal",
+      "title": "Canal+",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-canal"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-canal.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-canal"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-francetv",
+      "title": "france.tv",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-francetv"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-francetv.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-francetv"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-tf1",
+      "title": "TF1+",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-tf1"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-tf1.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-tf1"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-m6",
+      "title": "M6+ et Gulli",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-m6"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-m6.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-m6"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-hbo",
+      "title": "HBO Max",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-hbo"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-hbo.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-hbo"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-paramount",
+      "title": "Paramount+",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-paramount"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-paramount.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-paramount"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-sur-apple",
+      "title": "Apple TV+",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "sur-apple"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/sur-apple.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "sur-apple"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
+   },
+   {
+    "id": "pour-les-grands",
+    "title": "Pour les grands",
+    "folders": [
+     {
+      "id": "grands-frissons",
+      "title": "Petits frissons",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "frissons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/frissons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "frissons"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "grands-aventures",
+      "title": "Grandes aventures",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "aventures"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/aventures.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "aventures"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "grands-humour",
+      "title": "Humour et séries",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.kids",
+        "provider": "addon",
+        "catalogId": "humour"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/humour.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.kids",
+        "catalogId": "humour"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
+   }
   ]
  },
- "retirer": []
+ "retirer": [],
+ "apres": {
+  "le": "2027-01-07",
+  "jeux": {
+   "e": [
+    {
+     "id": "kids-heros",
+     "title": "Mes mondes préférés",
+     "folders": [
+      {
+       "id": "k-encore",
+       "title": "Encore !",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.perso",
+         "provider": "addon",
+         "catalogId": "deja-vus"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/encore.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.perso",
+         "catalogId": "deja-vus"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/encore.gif"
+      },
+      {
+       "id": "k-dragons",
+       "title": "Dragons et dinosaures",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "dragons"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dragons.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "dragons"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dragons.gif"
+      },
+      {
+       "id": "k-jouets",
+       "title": "Jouets et robots",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "jouets"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/jouets.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "jouets"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/jouets.gif"
+      },
+      {
+       "id": "k-animaux",
+       "title": "Drôles d'animaux",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "animaux"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/animaux.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "animaux"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/animaux.gif"
+      },
+      {
+       "id": "k-minions",
+       "title": "Minions et petits monstres",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "minions"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/minions.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "minions"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/minions.gif"
+      },
+      {
+       "id": "k-princesses",
+       "title": "Princesses et magie",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "princesses"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/princesses.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "princesses"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/princesses.gif"
+      },
+      {
+       "id": "k-heros",
+       "title": "Super-héros",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "heros"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/heros.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "heros"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/heros.gif"
+      },
+      {
+       "id": "k-compagnons",
+       "title": "Chiens, chats et compagnie",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "compagnons"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/compagnons.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "compagnons"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/compagnons.gif"
+      },
+      {
+       "id": "k-ocean",
+       "title": "Sous l'océan",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "ocean"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/ocean.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "ocean"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/ocean.gif"
+      },
+      {
+       "id": "k-engins",
+       "title": "Voitures, trains et engins",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "engins"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/engins.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "engins"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/engins.gif"
+      },
+      {
+       "id": "k-contes",
+       "title": "Contes et sorciers",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "contes"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/contes.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "contes"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/contes.gif"
+      },
+      {
+       "id": "k-pirates",
+       "title": "Pirates et aventuriers",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "pirates"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pirates.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "pirates"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pirates.gif"
+      },
+      {
+       "id": "k-chansons",
+       "title": "On chante !",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "chansons"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "chansons"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.gif"
+      },
+      {
+       "id": "k-noel",
+       "title": "Noël",
+       "sources": [
+        {
+         "type": "movie",
+         "genre": "",
+         "addonId": "fr.maxndash.kids",
+         "provider": "addon",
+         "catalogId": "noel"
+        }
+       ],
+       "hideTitle": false,
+       "tileShape": "LANDSCAPE",
+       "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/noel.webp",
+       "catalogSources": [
+        {
+         "type": "movie",
+         "addonId": "fr.maxndash.kids",
+         "catalogId": "noel"
+        }
+       ],
+       "focusGifEnabled": true,
+       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/noel.gif"
+      }
+     ],
+     "pinToTop": true,
+     "viewMode": "TABBED_GRID",
+     "showAllTab": false,
+     "focusGlowEnabled": true
+    }
+   ]
+  }
+ }
 }
