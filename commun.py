@@ -46,6 +46,9 @@ def masquer(out):
     print('listes masquées :',n)
 IDENTIFIANTS='donnees/identifiants.json'; VRAIS=lire(IDENTIFIANTS,{})      # {'series|tt36673540':'tt22181250'} : numéros IMDb de JustWatch inconnus de TMDB, remplacés par le bon
 def vrai(typ,i): return VRAIS.get(f'{typ}|{i}',i)
+# titres français écrits à la main, pour les listes Kids et pour la base des conseils
+NOMS={'tt14413964':'Sœurs de sort','tt1307224':'Kid vs. Kat','tt0487849':'Pocoyo','tt0096657':'Mr Bean','tt8009622':'Twelve Forever','tt1556079':'Futari wa Pretty Cure Max Heart','tt15837338':"La Pat' Patrouille : La Super Patrouille, le film"}
+PROPRES={'tt20917668':'Mermaid Magic','tt14734616':'Mush-Mush et les Champotes','tt12844622':'Santiago des mers','tt36122656':'Wylde Pak','tt11112140':'Dragons : Retrouvailles','tt12015692':"Sirocco et le Royaume des courants d'air"}      # titres que JustWatch laisse en langue étrangère
 def pixels(b):
     """Points (rouge, vert, bleu, opacité) d'une petite image PNG à 8 bits, sans rien installer."""
     if b[:8]!=b'\x89PNG\r\n\x1a\n': raise ValueError('pas un PNG')

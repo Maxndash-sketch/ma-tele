@@ -31,7 +31,6 @@ UNIVERS=[('disney','Disney',''),('pixar','Pixar',''),('dreamworks','DreamWorks',
   ('aardman','Aardman',r'wallace (et )?gromit|shaun le mouton|chicken run'),('scooby','Scooby-Doo',r'(.* )?(scooby doo|scoubidou)'),('barbie','Barbie',r'barbie')]
 PRIORITE=['lego','pokemon','scooby','barbie','aardman','pixar','ghibli','illumination','bd','dreamworks','disney']
 CHAINES=[('sur-disney','Disney+','disney plus','dnp'),('sur-netflix','Netflix','netflix','nfx'),('sur-prime','Prime Video','amazon prime video','prv'),('sur-canal','Canal+','canal+','cpd'),('sur-francetv','france.tv','france.tv','fra'),('sur-tf1','TF1+','tf1+','tf1'),('sur-m6','M6+ et Gulli','m6+','sxp'),('sur-hbo','HBO Max','hbo max','mxx'),('sur-paramount','Paramount+','paramount plus','pmp'),('sur-apple','Apple TV+','apple tv','atp')]      # nom de la plateforme dans generer.py, code JustWatch
-PROPRES={'tt20917668':'Mermaid Magic','tt14734616':'Mush-Mush et les Champotes','tt12844622':'Santiago des mers','tt36122656':'Wylde Pak','tt11112140':'Dragons : Homecoming'}      # titres que JustWatch laisse en langue étrangère
 PLAFOND=60; MINI=12      # titres par thème au plus, par case au moins
 ANCIENNES=[z for z in SAGAS if z[0] not in {m[0] for m in MONDES}]      # à retirer du manifeste quand toutes les télés auront les nouvelles collections
 def ecrits():
@@ -99,7 +98,6 @@ def construire(an):
                 if (a==b or a.startswith(b+' ')) and 'ani' in genres(x['content']) and enfant(x): V[ident(x['content'])]=fiche(x,bonus+poids(x))
             time.sleep(.2)
     return sorted(V.values(),key=lambda z:(-z['p'],z['id']))
-NOMS={'tt14413964':'Sœurs de sort','tt1307224':'Kid vs. Kat','tt0487849':'Pocoyo','tt0096657':'Mr Bean','tt8009622':'Twelve Forever','tt1556079':'Futari wa Pretty Cure Max Heart','tt15837338':"La Pat' Patrouille : La Super Patrouille, le film"}
 ALIAS={'tt3121722':['paw patrol'],'tt15837338':['paw patrol'],'tt2294629':['frozen'],'tt4520988':['frozen'],'tt2580046':['ladybug']}
 VIDE=set('le la les l de du des d et a au aux un une en the of s c qu n y m ma mon sa son ses dans sur pour par ou est ce ii iii'.split())
 def cles(t,alias=()):

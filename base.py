@@ -105,7 +105,7 @@ def construire(now,X,dispo,GI,enfants):
             VO[k,:,0]=R[o]+1; VO[k,:,1]=np.clip(s[o]*1000,1,2000)
     fiches=[]; drap=np.zeros(n,np.uint8)
     for k,(i,z) in enumerate(zip(I,c)):
-        drap[k]=(1 if ok[k] else 0)|(2 if kid[k] else 0)|(4 if ty[k] else 0); nom=z['title'].strip().replace('\xa0',' '); f=[nom]
+        drap[k]=(1 if ok[k] else 0)|(2 if kid[k] else 0)|(4 if ty[k] else 0); t0=f'tt{i:07d}'; nom=NOMS.get(t0) or PROPRES.get(t0) or z['title'].strip().replace('\xa0',' '); f=[nom]
         if ok[k]:
             d=re.sub(r'\s+',' ',z['shortDescription']).strip(); d=d if len(d)<=230 else d[:230].rsplit(' ',1)[0].rstrip(',;:. ')+'…'; g=[FRG[x] for x in sorted(L[i][2] or GEN[k],key=lambda x:df[x]) if x in FRG][:3]
             u=lambda p:p[len(IMG):] if p.startswith(IMG) else p
