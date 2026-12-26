@@ -87,6 +87,10 @@ def run(w,now,cache,M,recents,fr):
     w('nika/alias.json',alias(rang)); print('gouts :',len(I),'animés,',len(V),'traits,',len(F),'fiches montrables,',lues,'nouvelles fiches')
     return {'animes':len(I),'fiches':len(F),'dernier_connu':sum(bool(x.get('der')) for x in E.values())}
 BRUT=[]
+def brut():
+    """Fribb/anime-lists : les numéros de chaque animé chez AniList, IMDb, TMDB… Téléchargé une seule fois par calcul."""
+    if not BRUT: BRUT.extend(json.loads(http('https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',t=120)))
+    return BRUT
 def alias(rang):
     """Autres identifiants possibles dans l'historique (Kitsu, MyAnimeList, TMDB, TVDB) -> identifiant Nuvio."""
     A={}

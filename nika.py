@@ -2,7 +2,7 @@
 Sources : AniList (calendrier, genres), Fribb/anime-lists (identifiants), Catalogue FR (titres et affiches en français)."""
 import collections,datetime as D,re,time,json
 from commun import *
-import gouts
+import animes,gouts
 AL='https://graphql.anilist.co'; FR='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/'
 CH='id title{romaji english} format status episodes nextAiringEpisode{episode} startDate{year month day} popularity averageScore isAdult countryOfOrigin genres tags{name rank}'
 GROS=60000
@@ -36,8 +36,8 @@ def recents(now,jours=300,pages=6):
         if not d['pageInfo']['hasNextPage']: break
     return L
 def correspondances():
-    M={}; gouts.BRUT=json.loads(http('https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',t=120))
-    for x in gouts.BRUT:
+    M={}
+    for x in gouts.brut():
         if not x.get('anilist_id'): continue
         i=x.get('imdb_id'); i=i[0] if isinstance(i,list) and i else i if isinstance(i,str) else None
         t=x.get('themoviedb_id'); t=t.get('tv') if isinstance(t,dict) else None; t=t[0] if isinstance(t,list) and t else t
@@ -47,7 +47,7 @@ def quand(t,now):
     a=D.datetime.fromtimestamp(t,now.tzinfo); j=(now.date()-a.date()).days
     return "aujourd'hui" if j<=0 else 'hier' if j==1 else f'{JOUR[a.weekday()]} {a.day}'
 def run(w,now,cache):
-    C=cache.setdefault('_nika',{}); M=correspondances(); S=sorties(now,8)
+    C=cache.setdefault('_nika',{}); rech=animes.run(w,now,C); M=correspondances(); S=sorties(now,8)
     if sum(m['popularity']>=8000 for m in S)<20: S=sorties(now,15)   # pause de fin d'année : on remonte un peu plus loin
     R=recents(now); auj=now.date().isoformat()
     def fr(i,frais,lire=True):
@@ -136,4 +136,4 @@ def run(w,now,cache):
         for f in('gouts.bin','gouts.json','fiches.json','fiches.bin','alias.json'):
             try: x=http(SITE+'nika/'+f,essais=2); w('nika/'+f,x)
             except Exception: pass
-    return {'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
+    return {'recherche':rech,'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
