@@ -1,8 +1,8 @@
 """Accueil Nika : animés dont un épisode vient de sortir, isekai d'abord. Un gros titre sans nouvel épisode n'apparaît pas.
 Sources : AniList (calendrier, genres), Fribb/anime-lists (identifiants), Catalogue FR (titres et affiches en français)."""
-import collections,datetime as D,re,time,json
+import collections,datetime as D,re,time,json,urllib.parse
 from commun import *
-import gouts
+import animes,gouts
 AL='https://graphql.anilist.co'; FR='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/'
 CH='id title{romaji english} format status episodes nextAiringEpisode{episode} startDate{year month day} popularity averageScore isAdult countryOfOrigin genres tags{name rank}'
 GROS=60000
@@ -36,8 +36,8 @@ def recents(now,jours=300,pages=6):
         if not d['pageInfo']['hasNextPage']: break
     return L
 def correspondances():
-    M={}; gouts.BRUT=json.loads(http('https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',t=120))
-    for x in gouts.BRUT:
+    M={}
+    for x in gouts.brut():
         if not x.get('anilist_id'): continue
         i=x.get('imdb_id'); i=i[0] if isinstance(i,list) and i else i if isinstance(i,str) else None
         t=x.get('themoviedb_id'); t=t.get('tv') if isinstance(t,dict) else None; t=t[0] if isinstance(t,list) and t else t
@@ -46,8 +46,37 @@ def correspondances():
 def quand(t,now):
     a=D.datetime.fromtimestamp(t,now.tzinfo); j=(now.date()-a.date()).days
     return "aujourd'hui" if j<=0 else 'hier' if j==1 else f'{JOUR[a.weekday()]} {a.day}'
+FK='https://streamio.fankai.fr/catalog/anime/fankai_catalog.json'; FKM='https://metadata.fankai.fr/series'
+def leger(u,l): return f"https://wsrv.nl/?url={urllib.parse.quote(u,safe='')}&w={l}&output=webp&q=75" if u else ''
+def fankai(w,now,cache):
+    """Ligne « Fankai » : les mêmes identifiants (fk:N) que l'addon FKStream, qui garde la fiche et la lecture, mais des images cent fois plus légères, redimensionnées par wsrv.nl.
+    La dernière série complétée d'abord. Si Fankai est en panne, la ligne en ligne est gardée."""
+    P='nika/catalog/anime/fankai.json'
+    try:
+        L=json.loads(http(FK,t=40,essais=3))['metas']; F=cache.setdefault('_fankai',{}); auj=now.date().isoformat()
+        try: S={f"fk:{x['id']}":x for x in json.loads(http(FKM,t=40,essais=2))}
+        except Exception as e: print('fankai : dates gardées',repr(e)[:80]); S={}
+        for i,x in S.items():                             # date du dernier épisode publié : relue seulement si la série a bougé
+            if x['last_update']==(F.get(i) or [0])[0] or not any(m['id']==i for m in L): continue
+            try: z=[y['statistics'] for y in json.loads(http(f'{FKM}/{i[3:]}/seasons',t=20,essais=1))['seasons']]; F[i]=[x['last_update'],max((y['last_aired'] for y in z if (y.get('last_aired') or '9')<=auj),default=''),sum(y.get('episode_count') or 0 for y in z)]
+            except Exception as e: print('fankai',i,repr(e)[:80])
+        out=[]
+        for m in L:
+            if not str(m.get('id')).startswith('fk:') or not m.get('poster') or not m.get('name'): continue
+            _,der,n=F.get(m['id']) or (0,'',0); d=re.sub(r'\s+',' ',m.get('description') or '').strip(); d=d if len(d)<=300 else d[:300].rsplit(' ',1)[0].rstrip(',;:. ')+'…'; f=(S.get(m['id'],{}).get('images') or {}).get('fanart') or m['poster'].replace('/image/poster','/image/fanart')
+            if der: d=f"🆕 Dernier ajout : {int(der[8:10])} {MOIS[int(der[5:7])-1]} {der[:4]}"+(f' · {n} épisodes' if n>1 else '')+'\n'+d
+            x={'id':m['id'],'type':'anime','name':m['name'],'poster':leger(m['poster'],342),'posterShape':'poster','background':leger(f,1280),'releaseInfo':str(m.get('releaseInfo') or ''),'genres':(m.get('genres') or [])[:4],'description':d}
+            if m.get('logo'): x['logo']=leger(m['logo'],400)
+            if m.get('imdbRating'): x['imdbRating']=str(m['imdbRating'])
+            out.append((der,x))
+        if len(out)<10: raise RuntimeError(f'{len(out)} titres seulement')
+        out.sort(key=lambda z:z[0],reverse=True); w(P,{'metas':[x for _,x in out]}); print('fankai :',len(out),'|',' ; '.join(f"{x['name']} [{d}]" for d,x in out[:8])); return len(out)
+    except Exception as e:
+        print('PANNE fankai : ligne en ligne gardée',repr(e)[:120])
+        try: x=json.loads(http(SITE+P,essais=2)); w(P,x); return len(x['metas'])
+        except Exception: w(P,{'metas':[]}); return 0
 def run(w,now,cache):
-    C=cache.setdefault('_nika',{}); M=correspondances(); S=sorties(now,8)
+    C=cache.setdefault('_nika',{}); fk=fankai(w,now,cache); rech=animes.run(w,now,C); M=correspondances(); S=sorties(now,8)
     if sum(m['popularity']>=8000 for m in S)<20: S=sorties(now,15)   # pause de fin d'année : on remonte un peu plus loin
     R=recents(now); auj=now.date().isoformat()
     def fr(i,frais,lire=True):
@@ -136,4 +165,4 @@ def run(w,now,cache):
         for f in('gouts.bin','gouts.json','fiches.json','fiches.bin','alias.json'):
             try: x=http(SITE+'nika/'+f,essais=2); w('nika/'+f,x)
             except Exception: pass
-    return {'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}
+    return {'recherche':rech,'fankai':fk,'gouts':base,'isekai':len(isk),'gros':len(gros),'autres':len(reste),'isekai_annee':len(isr)}

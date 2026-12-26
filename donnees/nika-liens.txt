@@ -1,0 +1,53 @@
+# Recherche Nika : films et séries que le rapprochement automatique ne relie pas à leur fiche AniList (noms trop différents).
+# numéro IMDb ou TMDB · film ou série · numéro AniList (anilist.co/anime/…) · nom, pour mémoire
+tt38268282 série 190327 # Steel Ball Run: JoJo's Bizarre Adventure
+tt2358913 film 12115 # Berserk, l'âge d'or, partie 3
+tt2358911 film 12113 # Berserk, l'âge d'or, partie 2
+tt36910115 film 1362 # Street Fighter II, le film
+tt30476486 film 153658 # Haikyû !! La Guerre des Poubelles
+tt38121182 film 204066 # Jujutsu Kaisen : Exécution
+tt2457282 film 11981 # Puella Magi Madoka Magica : Rebellion
+tt0805448 série 1257 # Saint Seiya, chapitre Hadès
+tt0142232 film 987 # Dragon Ball GT : 100 ans après
+tt0805540 film 264 # Hajime no Ippo : Champion Road
+tt5265536 film 21132 # Tokyo Ghoul : Jack
+tt5600616 film 21326 # Tokyo Ghoul : Pinto
+tt1278060 film 4282 # The Garden of Sinners, film 5
+tt3241196 film 20021 # Sword Art Online : Extra Edition
+tt8565186 film 100049 # Re:Zero : Memory Snow
+tt6425816 film 21831 # One Piece : Heart of Gold
+tt6597356 film 21230 # One Piece : Épisode de Sabo
+tt33998607 film 182469 # One Piece Fan Letter
+tt13758684 film 127958 # La chance sourit à madame Nikuko
+tt0160521 film 1935 # Megazone 23
+tt32915652 film 113971 # Mobile Suit Gundam : Hathaway, Circé l'ensorceleuse
+tt5920384 film 21178 # Code Geass : Akito the Exiled 5
+tt28347814 film 162904 # Totto-chan, la petite fille à la fenêtre
+tt12079068 film 116384 # Sol Levante
+tt42186253 film 211308 # L'Héroïne au ruban
+tt22192398 film 154924 # Lupin III vs. Cat's Eye
+tt5799076 film 9515 # High School of the Dead : Drifters of the Dead
+tt0827737 film 1418 # Lupin III : Episode 0
+tt6035666 film 21005 # Le Labyrinthe de la Grisaia
+tt10317978 film 100353 # Mob Psycho 100 : Reigen
+tt17079046 film 134710 # Given : Uragawa no Sonzai
+tt6634906 film 98873 # Overlord, film 1
+tt0211310 film 1479 # Nicky Larson : La Mort de Ryo Saeba
+tt28821523 film 132420 # Girls und Panzer das Finale, partie 4
+tt7966088 film 2119 # Olive et Tom : Le Défi européen, la revanche
+tt9860590 film 107624 # Final Fantasy XV : Episode Ardyn
+tt6848928 film 140113 # Junk Head
+tmdb:643058 film 106494 # Aggretsuko : We Wish You a Metal Christmas
+tt2210479 film 10218 # Berserk, l'âge d'or, partie 1
+tt1155650 film 2593 # The Garden of Sinners, film 1
+tt10068158 film 101343 # Made in Abyss : L'aube du voyage
+tt14531302 film 107203 # Free! The Final Stroke, partie 1
+tt19849494 film 133124 # Free! The Final Stroke, partie 2
+tt5669620 film 103713 # Sailor Moon Eternal, partie 1
+tt19861160 film 148149 # Sailor Moon Cosmos, partie 1
+tt35301440 film 179852 # Mononoke, chapitre 2 : Les Cendres de la rage
+tt36282134 film 179874 # Mononoke, chapitre 3 : La Malédiction du serpent
+tt3355694 film 2994 # Death Note Relight
+tt0093871 film 2182 # Robot Carnival
+tt0388130 film 187 # Initial D : Third Stage
+tt25010142 film 162291 # The Seven Deadly Sins : Grudge of Edinburgh, partie 2
