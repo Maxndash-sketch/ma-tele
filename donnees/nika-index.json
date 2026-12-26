@@ -102849,8 +102849,7 @@
 "@bx178083-bg7pg6TCHwtG.jpg",
 [
 "Tokyo Revengers: War of the Three Titans Arc",
-"Tokyo Revengers: Santen Sensou-hen",
-"Tokyo Revengers (Sequel)"
+"Tokyo Revengers: Santen Sensou-hen"
 ]
 ],
 "178090":[
@@ -106420,7 +106419,7 @@
 69000,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@bx191656-xFHtxM8SUTdU.png",
 [
@@ -106982,7 +106981,7 @@
 120000,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@bx195604-tSZcfKbVqSEG.jpg",
 [
@@ -107615,7 +107614,7 @@
 14000,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@bx199007-8R1HsnflnHJE.jpg",
 [
@@ -108278,7 +108277,7 @@
 8500,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@b203473-pzyaqV432Qko.jpg",
 [
@@ -112300,6 +112299,20 @@
 "Mononoke The Movie: Chapter Ⅲ - The Curse of the Serpent",
 "Mononoke: Hebigami",
 "Mononoke: Dai San Shou - Hebigami"
+]
+],
+"3434":[
+500,
+1985,
+"TV_SHORT",
+"F",
+0,
+"@3434.jpg",
+[
+"Bumpety Boo",
+"Hey! Bumboo",
+"bumboo",
+"Hey! Bunbuu"
 ]
 ]
 },
@@ -133303,6 +133316,300 @@
 "結界師の一輪華",
 2027,
 "/poster/355226512/s332/bride-of-the-barrier-master.webp"
+],
+"stt0088109":[
+21296,
+"Les Aventures de Sherlock Holmes",
+"名探偵ホームズ",
+1984,
+"/poster/354537329/s332/les-aventures-de-sherlock-holmes.webp"
+],
+"stt0096686":[
+57706,
+"Ranma ½",
+"らんま1/2",
+1989,
+"/poster/324479111/s332/ranma-1-2.webp"
+],
+"stt0069576":[
+57911,
+"Doraemon",
+"ドラえもん",
+1979,
+"/poster/243649520/s332/doraemon.webp"
+],
+"stt0294208":[
+22104,
+"Théo ou la batte de la victoire",
+"タッチ",
+1985,
+"/poster/340127199/s332/touch.webp"
+],
+"stt0142909":[
+10826,
+"Astro le Petit Robot",
+"鉄腕アトム",
+1963,
+"/poster/322528274/s332/astro-le-petit-robot.webp"
+],
+"stt0203226":[
+74482,
+"Les Samouraïs de l'Éternel : Gaiden",
+"鎧伝サムライトルーパー外伝",
+1989,
+"/poster/353424448/s332/les-samourais-de-leternel-gaiden.webp"
+],
+"stt0168391":[
+43513,
+"Tom Sawyer",
+"トム・ソーヤーの冒険",
+1980,
+"/poster/309384350/s332/les-aventures-de-tom-sawyer.webp"
+],
+"stt0294100":[
+13488,
+"Boumbo",
+"へーい！ブンブー",
+1985,
+"/poster/248551845/s332/boumbo.webp"
+],
+"stt0168341":[
+37799,
+"Flo et les robinson suisses",
+"家族ロビンソン漂流記 ふしぎな島のフローネ",
+1981,
+"/poster/344467486/s332/flo-et-les-robinson-suisses.webp"
+],
+"stt0374472":[
+9249,
+"Reideen the Brave",
+"勇者ライディーン",
+1975,
+"/poster/213199822/s332/reideen-the-brave.webp"
+],
+"stt0449739":[
+21618,
+"Les Quatre Filles du docteur March",
+"愛の若草物語",
+1987,
+"/poster/309384589/s332/les-quatre-filles-du-docteur-march-1987.webp"
+],
+"stt0168362":[
+43951,
+"Perrine Monogatari",
+"ペリーヌ物語",
+1978,
+"/poster/305308456/s332/the-story-of-perrine.webp"
+],
+"stt0296295":[
+46419,
+"Jeu, set et match !",
+"エースをねらえ!",
+1973,
+"/poster/210150750/s332/jeu-set-et-match.webp"
+],
+"stt0156403":[
+43209,
+"ORGUSS",
+"超時空世紀オーガス",
+1983,
+"/poster/138488459/s332/super-dimension-century-orguss.webp"
+],
+"stmdb:137574":[
+137574,
+"Cat-Eyed Boy",
+"妖怪伝 猫目小僧",
+1976,
+"/poster/338401090/s332/cat-eyed-boy.webp"
+],
+"stt6385818":[
+8962,
+"Marco",
+"母をたずねて三千里",
+1976,
+"/poster/24096044/s332/marco.webp"
+],
+"stt10452436":[
+88048,
+"The Ones Within",
+"ナカノヒトゲノム【実況中】",
+2019,
+"/poster/307068986/s332/naka-no-hito-genome-jikkyouchuu.webp"
+],
+"stt10409756":[
+88065,
+"Kochoki: Wakaki Nobunaga",
+"胡蝶綺 ~若き信長~",
+2019,
+"/poster/312648490/s332/kochoki-wakaki-nobunaga.webp"
+],
+"stmdb:94388":[
+94388,
+"Gibiate",
+"ジビエート",
+2020,
+"/poster/197420780/s332/gibiate-2020.webp"
+],
+"stt12373578":[
+95073,
+"Maesetsu! Opening Act",
+"まえせつ！",
+2020,
+"/poster/208530613/s332/maesetsu.webp"
+],
+"stt12768008":[
+102655,
+"D4DJ First Mix",
+"D4DJ",
+2020,
+"/poster/210343108/s332/d4dj-first-mix.webp"
+],
+"stmdb:90388":[
+90388,
+"Yubisaki kara no Honki no Netsujô",
+"指先から本気の熱情",
+2019,
+"/poster/250747047/s332/yubisaki-kara-no-honki-no-netsujo.webp"
+],
+"stt11094154":[
+96860,
+"A3!",
+"A3!",
+2020,
+"/poster/165223355/s332/a3-season-spring-and-summer.webp"
+],
+"stt11587812":[
+91343,
+"Oda Cinnamon Nobunaga",
+"織田シナモン信長",
+2020,
+"/poster/165084311/s332/oda-cinnamon-nobunaga.webp"
+],
+"stt12584900":[
+105211,
+"Rail Romanesque",
+"レヱル・ロマネスク",
+2020,
+"/poster/209070018/s332/rail-romanesque.webp"
+],
+"stt10545652":[
+95203,
+"VLAD LOVE",
+"Vlad Love",
+2020,
+"/poster/330338709/s332/vlad-love.webp"
+],
+"stt11405408":[
+91585,
+"Asteroid in Love",
+"恋する小惑星",
+2020,
+"/poster/338369783/s332/asteroid-in-love.webp"
+],
+"stmdb:95909":[
+95909,
+"Dropout Idol Fruit Tart",
+"おちこぼれフルーツタルト",
+2020,
+"/poster/208644909/s332/ochikoborehurutsutaruto.webp"
+],
+"stmdb:106126":[
+106126,
+"Toutotsu ni Egypt Kami",
+"とーとつにエジプト神",
+2020,
+"/poster/239554378/s332/toutotsu-ni-egypt-kami.webp"
+],
+"stt10395126":[
+88038,
+"Granbelm",
+"グランベルム",
+2019,
+"/poster/261234258/s332/granbelm.webp"
+],
+"stt12855254":[
+107257,
+"Grand Blues!",
+"ぐらぶるっ！",
+2020,
+"/poster/261396143/s332/grand-blues.webp"
+],
+"stt11428620":[
+91848,
+"number24",
+"number24",
+2020,
+"/poster/340114982/s332/number24.webp"
+],
+"stt9828800":[
+87445,
+"Senryuu Shoujo",
+"Senryuu Girl",
+2019,
+"/poster/123882433/s332/senryuu-shoujo.webp"
+],
+"stt13549930":[
+87693,
+"Strike Witches: 501 Butai Hasshin Shimasu!",
+"ストライクウィッチーズ 501部隊発進しますっ!",
+2019,
+"/poster/242346797/s332/strike-witches-501-butai-hasshin-shimasu.webp"
+],
+"stt10223702":[
+84141,
+"Meiji Tokyo Renka",
+"明治東亰恋伽",
+2019,
+"/poster/312207117/s332/meiji-tokyo-renka.webp"
+],
+"stt13004300":[
+91587,
+"Null Peta",
+"ぬるぺた",
+2019,
+"/poster/139913818/s332/null-peta.webp"
+],
+"stt10671412":[
+87476,
+"Nobunaga-sensei no Osanazuma",
+"ノブナガ先生の幼な妻",
+2019,
+"/poster/340592067/s332/nobunaga-sensei-no-osanazuma.webp"
+],
+"stt12311920":[
+93570,
+"Gal to Kyouryuu",
+"ギャルと恐竜",
+2020,
+"/poster/322629014/s332/gal-to-kyouryuu.webp"
+],
+"stt10044772":[
+87463,
+"Joshi Kausei",
+"女子かう生",
+2019,
+"/poster/138751301/s332/joshi-kausei.webp"
+],
+"stt10820286":[
+0,
+"Ensemble Stars",
+"Ensemble Stars",
+2019,
+"/poster/320271180/s332/ensemble-stars.webp"
+],
+"stt11688122":[
+0,
+"Shironeko Project: Zero Chronicle",
+"Shironeko Project: Zero Chronicle",
+2020,
+"/poster/173433261/s332/shironeko-project-zero-chronicle.webp"
+],
+"stt12415504":[
+0,
+"Kuma Kuma Kuma Bear",
+"Kuma Kuma Kuma Bear",
+2020,
+"/poster/348210174/s332/kuma-kuma-kuma-bear.webp"
 ]
 },
 "liens":{
@@ -135705,6 +136012,18 @@
 "mtmdb:1659389":[
 0,
 739976
+],
+"stt0203226":[
+1265,
+739977
+],
+"stt0294100":[
+3434,
+739977
+],
+"stmdb:90388":[
+0,
+739977
 ]
 },
 "fr":{
@@ -135741,7 +136060,6 @@
 "tt0119698":[
 "Princesse Mononoké",
 "Mononoke Hime",
-"Mononoke-hime",
 "Princesse Mononoke"
 ],
 "tt0210418":[
@@ -135751,8 +136069,7 @@
 "Digimon Digital Monsters"
 ],
 "tt6755926":[
-"Re:Creators",
-"Re:CREATORS"
+"Re:Creators"
 ],
 "tt6142628":[
 "The Great Passage",
@@ -136057,8 +136374,8 @@
 ],
 "tt1114855":[
 "Bakugan Battle Brawlers",
-"Bakugan",
-"Bakugan: New Vestroia"
+"Bakugan: New Vestroia",
+"Bakugan"
 ],
 "tt0142183":[
 "The Super Dimension Fortress Macross",
@@ -136092,9 +136409,7 @@
 "OP"
 ],
 "tt1196094":[
-"Yu-Gi-Oh! 5D's",
-"Yu-gi-oh 5d's",
-"Yu-Gi-Oh! 5D’s"
+"Yu-Gi-Oh! 5D's"
 ],
 "tt1440068":[
 "Tôkyô Magnitude 8.0",
@@ -136192,8 +136507,7 @@
 "Mahō Shōjo Majikaru Desutoroiyāzu"
 ],
 "tt2198397":[
-"Black Rock Shooter",
-"BLACK★ROCK SHOOTER"
+"Black Rock Shooter"
 ],
 "tt1827378":[
 "Black Rock Shooter",
@@ -136255,8 +136569,7 @@
 "tt1300170":[
 "Bōnen no Xamdou",
 "Bounen no Xamdou",
-"Xam'd lost memories",
-"Xam'd: Lost Memories"
+"Xam'd lost memories"
 ],
 "tt0495596":[
 "Les Contes de Terremer",
@@ -136282,8 +136595,7 @@
 "Sacks&Guns!!"
 ],
 "tt1516294":[
-"Nyan koi!",
-"Nyan Koi"
+"Nyan koi!"
 ],
 "tt10068916":[
 "Made in Abyss : L'aurore de l'âme des profondeurs",
@@ -136301,10 +136613,7 @@
 "Jigoku Shōjo"
 ],
 "tt1148261":[
-"Bleach: The Diamond Dust Rebellion",
-"Bleach: the diamond dust rebellion",
-"Bleach: The diamond dust rebellion",
-"Bleach: The DiamondDust Rebellion"
+"Bleach: The Diamond Dust Rebellion"
 ],
 "tt1105263":[
 "Bleach: Memories of Nobody",
@@ -136331,8 +136640,7 @@
 "Great Teacher Onizuka"
 ],
 "tt35437675":[
-"Umamusume: Cinderella Gray",
-"Uma Musume: Cinderella Gray"
+"Umamusume: Cinderella Gray"
 ],
 "tt30648377":[
 "Umamusume: Pretty Derby - Beginning of a New Era",
@@ -137397,8 +137705,7 @@
 ],
 "tt0968239":[
 "Tokimeki Memorial",
-"Tokimeki Memorial ~Only Love~",
-"Tokimeki Memorial Only Love"
+"Tokimeki Memorial ~Only Love~"
 ],
 "tt0493227":[
 "Le Portrait de Petit Cossette",
@@ -137546,8 +137853,7 @@
 ],
 "tt1187349":[
 "Shin Negima!?",
-"Negima ?!",
-"Negima?!"
+"Negima ?!"
 ],
 "tt1203269":[
 "Les Misérables: Shoujo Cosette",
@@ -137585,17 +137891,13 @@
 "Genius Party"
 ],
 "tt0380120":[
-"King of Bandit Jing",
-"King of bandit jing",
-"King Of Bandit Jing"
+"King of Bandit Jing"
 ],
 "tt0077013":[
-"Conan, le fils du futur",
-"Conan le fils du futur"
+"Conan, le fils du futur"
 ],
 "tt0168436":[
 "Papa longues jambes",
-"Papa-longues-jambes",
 "Watashi no ashinaga ojisan"
 ],
 "tt0304012":[
@@ -137661,7 +137963,6 @@
 ],
 "tt0192903":[
 "Jubei-chan",
-"Jubei Chan",
 "Jubei-chan 2"
 ],
 "tt0070968":[
@@ -137679,8 +137980,7 @@
 "Final Fantasy : Les Créatures de l'esprit",
 "Final Fantasy: The Spirits Within",
 "Aki Ross",
-"Final Fantasy : les Creatures de l'esprit",
-"Final Fantasy : Les Créatures de l’esprit"
+"Final Fantasy : les Creatures de l'esprit"
 ],
 "tt1587391":[
 "Battle Programmer Shirase"
@@ -137751,9 +138051,7 @@
 "tt0131160":[
 "Signé Cat's Eyes",
 "Cat's Eyes",
-"Signe Cat's Eyes",
-"Signé cat's eyes",
-"Signé Cat’s Eyes"
+"Signe Cat's Eyes"
 ],
 "tt0288933":[
 "Cherry Miel",
@@ -137826,8 +138124,7 @@
 "Renkin 3-kyu Magical ? Pokan"
 ],
 "tt11645760":[
-"Digimon Adventure:",
-"Digimon Adventure"
+"Digimon Adventure:"
 ],
 "tt12441478":[
 "Aya et la sorcière",
@@ -137881,7 +138178,6 @@
 "tt0988923":[
 "La Corde d'or",
 "Kin'iro no Corda",
-"Kiniro no Corda",
 "La Corda d'Oro"
 ],
 "tt17221100":[
@@ -139012,9 +139308,7 @@
 ],
 "tt0284735":[
 "Il était une fois… la Vie",
-"Il etait une fois la vie",
-"Il était une fois la vie",
-"Il etait une fois... la Vie"
+"Il etait une fois la vie"
 ],
 "tt0083780":[
 "Les Trois Mousquetaires",
@@ -139037,8 +139331,7 @@
 ],
 "tt0055760":[
 "Histoires du coin de la rue",
-"Aru machi kado no monogatari",
-"Aru machikado no monogatari"
+"Aru machi kado no monogatari"
 ],
 "tt0285277":[
 "Kosuke and Rikimaru",
@@ -139064,9 +139357,7 @@
 ],
 "tt0311618":[
 "Rêves d'androïde",
-"A Tree of Palme",
-"A Tree Of Palme",
-"Rêves d’Androïde"
+"A Tree of Palme"
 ],
 "tt0971215":[
 "Shenmue: The Movie",
@@ -139117,9 +139408,7 @@
 "tt0382868":[
 "Nasu, un été andalou",
 "Nasu",
-"Nasu - Un été en Andalousie",
-"Nasu : Un été en Andalousie",
-"Nasu: Un été en Andalousie"
+"Nasu - Un été en Andalousie"
 ],
 "tt0756260":[
 "À la recherche d'une maison",
@@ -139147,8 +139436,7 @@
 "tt0288988":[
 "Vanessa ou la Magie des rêves",
 "Maho no fairy Pelsia",
-"Vanessa et la magie des rêves",
-"Vanessa ou la magie des rêves"
+"Vanessa et la magie des rêves"
 ],
 "tt0264281":[
 "Nazca",
@@ -139197,7 +139485,7 @@
 "Mizar",
 "camp de la Lune noire",
 "Fulguro-poing",
-"Fulguropoing"
+"Golgoths"
 ],
 "tt0260622":[
 "Le Tour du monde de Lydie",
@@ -140397,9 +140685,214 @@
 ],
 "tt5692622":[
 "Detective Conan: Crimson Love Letter"
+],
+"tt0079833":[
+"Le Château de Cagliostro",
+"Château de Cagliostro"
+],
+"tt0086148":[
+"Golgo 13: The Professional"
+],
+"tt0094668":[
+"Appleseed"
+],
+"tt0099272":[
+"City Hunter: Bay City Wars"
+],
+"tt0106421":[
+"Black Jack"
+],
+"tt0124770":[
+"Patlabor 2"
+],
+"tt0142235":[
+"Dragon Ball Z : À la poursuite de Garlic"
+],
+"tt0142239":[
+"Dragon Ball Z : Rivaux dangereux"
+],
+"tt0142243":[
+"Dragon Ball Z : L'Attaque du dragon",
+"Dragon Ball Z - film 13",
+"Dragon ball Z 13 - L'Attaque du dragon"
+],
+"tt0142248":[
+"Dragon Ball : L'Aventure mystique",
+"Dragon Ball - film 3",
+"Dragon Ball 3 - L'aventure mystique"
+],
+"tt0159362":[
+"City Hunter : Complot pour un million de dollars"
+],
+"tt0160558":[
+"Nadia, le Secret de l'Eau Bleue : Le Film",
+"Nadia et le mystère de Fuzzy",
+"Nadia: Le Secret de Suzy"
+],
+"tt0169951":[
+"Galaxy Express 999: Eternal Fantasy"
+],
+"tt0186506":[
+"Destination Danger",
+"Rupan sansei: Rupan ansatsu shirei"
+],
+"tt0189559":[
+"Golgo 13: Queen Bee"
+],
+"tt0235680":[
+"Pokémon : Pikachu & Pichu"
+],
+"tt0237687":[
+"Sakura Wars : Film"
+],
+"tt0275277":[
+"Cowboy Bebop, le film",
+"Cowboy Bebop - Knockin' on Heaven's Door",
+"Cowboy bebop - Knocking on heaven's door"
+],
+"tt0313990":[
+"Doraemon: Nobita no uchū shō-sensō",
+"Doraemon: Nobita no Little Star Wars"
+],
+"tt0323869":[
+"Éris : La Légende de la pomme d'or",
+"Eris - La Legende de la pomme d'or"
+],
+"tt0326101":[
+"Lucifer : Le Dieu des Enfers",
+"Le Temple de Lucifer",
+"Les combattants de la dernière guerre sainte",
+"Saint Seiya - Lucifer : Le Dieu des Enfers"
+],
+"tt0346314":[
+"Ghost in the Shell: Stand Alone Complex"
+],
+"tt0373960":[
+"Elle et son chat",
+"Kanojo to kanojo no neko",
+"She and Her Cat"
+],
+"tt0385668":[
+"Dan et Danny : Project Eden"
+],
+"tt0407924":[
+"Nadesico: Prince of Darkness"
+],
+"tt0418791":[
+"L'histoire du roi singe"
+],
+"tt0419965":[
+"La Légende du bateau de mandarines"
+],
+"tt0422610":[
+"Cutie Honey Flash"
+],
+"tt0431769":[
+"Nucléa 3000"
+],
+"tt0476680":[
+"Naruto et la Princesse des neiges",
+"Les chroniques ninja de la princesse des neiges",
+"Naruto : Les Chroniques ninja de la princesse des neiges",
+"Naruto le film"
+],
+"tt0485323":[
+"Fullmetal Alchemist: Conqueror of Shamballa",
+"Conquerors of Shambala",
+"FullMetal Alchemist - Le Film",
+"Fullmetal alchemist le film: conquérant de Shambala",
+"Fullmetal Alchemist the Movie: Conqueror of Shamballa"
+],
+"tt0807703":[
+"Air"
+],
+"tt0856797":[
+"Ghost in the Shell: SAC Solid State Society"
+],
+"tt0860907":[
+"Evangelion: 3.0 You Can (Not) Redo"
+],
+"tt0923811":[
+"Evangelion: 1.0 You Are (Not) Alone"
+],
+"tt0997274":[
+"Clannad"
+],
+"tt1039651":[
+"Yona, la légende de l'oiseau-sans-aile"
+],
+"tt1043842":[
+"Appleseed Ex Machina",
+"Appleseed 2"
+],
+"tt1067920":[
+"Détective Conan : Le Magicien de la fin du siècle",
+"Magicien de la fin du siècle"
+],
+"tt1071815":[
+"Mission spéciale au pays de la Lune",
+"Naruto : Panique sur l'île du croissant de lune",
+"Naruto Le Film 3",
+"Panique sur l'île du croissant de Lune"
+],
+"tt1133935":[
+"Détective Conan : Croisement dans l'ancienne capitale"
+],
+"tt1146290":[
+"Détective Conan : Jolly Roger et le Cercueil bleu azur"
+],
+"tt1147511":[
+"Doraemon: Nobita no Nippon tanjō"
+],
+"tt1147515":[
+"Doraemon: The Records of Nobita, Spaceblazer"
+],
+"tt1147519":[
+"Doraemon: Nobita no nankai daibōken"
+],
+"tt1147523":[
+"Doraemon: Nobita to kumo no ōkoku"
+],
+"tt1147527":[
+"Doraemon: Nobita to ryū no kishi"
+],
+"tt1566528":[
+"Macross Frontier the Movie: The Wings of Goodbye"
+],
+"tt1587156":[
+"Fate/stay night: Unlimited Blade Works"
+],
+"tt1636815":[
+"Détective Conan : L'Arche du Ciel"
+],
+"tt1753757":[
+"HeartCatch Pretty Cure! Le film : Mission défilé à Paris"
+],
+"tt1794796":[
+"Inazuma Eleven : Tous unis contre l'équipe Ultime Ogre !"
+],
+"tt2458948":[
+"Evangelion: 3.0+1.0 Thrice Upon a Time"
+],
+"tt2549540":[
+"Pokémon, le film : Kyurem vs la Lame de la justice"
+],
+"tt3455204":[
+"Détective Conan : Le Sniper Dimensionnel"
+],
+"tt3717532":[
+"Naruto the Last, le film"
+],
+"tt5284414":[
+"Girls und Panzer der Film"
+],
+"tt7089878":[
+"Liz & l'oiseau bleu",
+"Liz et l'oiseau bleu",
+"Rizu to Aoi tori"
 ]
 },
-"maj":"2026-12-26",
+"maj":"2026-12-27",
 "tmdb":{
 "tmdb:1000040":[
 0,
