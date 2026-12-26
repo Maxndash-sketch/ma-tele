@@ -38,7 +38,7 @@ export function carnet(H,b,now){ const L=H.filter(h=>h.k>=0), dit=h=>{ const f=f
 const CLAUDE='Sélectionné par Claude, inspiré par vous';
 export function selection(X,H,b,enfants,now,deja){ if(!X?.l||now-Date.parse(X.jour)>8*JOUR) return []; const vus=new Set(H.map(h=>h.k)), brut=new Set(H.filter(h=>h.k<0).map(h=>h.k0)), O=[];
   for(const [id,mot,f] of X.l){ const k=rang(b,id,true); const plein=k>=0&&(b.dr[k]&1)===1; if((k>=0?vus.has(k):brut.has(id))||(!plein&&!f)) continue; if(enfants&&(k<0||(b.dr[k]&3)!==3)) continue; if(deja.has(id)||O.some(m=>m.id===id)) continue;
-    const m=plein?carte(b,k,'',''):{id,type:f.t,name:f.n,poster:IMG+f.p,background:f.b?IMG+f.b:undefined,description:f.d,releaseInfo:f.a,genres:f.g||[],...(f.i?{imdbRating:f.i}:{})}; m.description='✨ '+mot+'\n\n'+(m.description||''); O.push(m); if(O.length>=12) break }
+    const m=plein?carte(b,k,'',''):{id,type:f.t,name:f.n,poster:IMG+f.p,background:f.b?IMG+f.b:undefined,description:f.d,releaseInfo:f.a,genres:f.g||[],...(f.i?{imdbRating:f.i}:{})}; m.description='✨ '+mot+'\n\n'+(m.description||''); O.push(m); if(O.length>=20) break }
   return O.length>=4?O:[] }
 const DIT={s:'Suivi en ce moment par ',d:'Dévoré par ',f:'Vu récemment par ',b:'Dans la bibliothèque de '}, ORDRE='sdfb';
 export function entourage(autres,b){ const P=new Map(); for(const {n,s} of autres) for(const [id,t,w] of s){ const k=cherche(b.id,id); if(k<0) continue; const x=P.get(k)||{w:0,q:{}}; x.w=Math.min(1,x.w+w); (x.q[t]=x.q[t]||[]).includes(n)||x.q[t].push(n); P.set(k,x) }
