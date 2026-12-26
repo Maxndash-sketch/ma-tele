@@ -1,5 +1,6 @@
 """Contrôle avant publication. Un problème de sécurité sur Kids bloque tout : la version en ligne reste en place et GitHub envoie un courriel."""
 import json,os,re,sys
+import kids
 from commun import *
 D=sys.argv[1]; apres='--apres' in sys.argv; E=lire(D+'/etat.json',{})
 if apres:                                    # après publication : une source en panne deux calculs de suite mérite un courriel
@@ -32,7 +33,25 @@ for d in('','kids/','nika/'):
     for c in (lire(f'{D}/{d}manifest.json',{}).get('catalogs') or []):
         L=(lire(f"{D}/{d}catalog/{c['type']}/{c['id']}.json",{}) or {}).get('metas') or []
         if d=='kids/': P+=[f"hors liste Kids : {m['name']}" for m in L if m['id'] not in connus]
-        if not c.get('showInHome') and (c['id'] not in('nouveau-films','nouveau-series','derniere-chance','tele-semaine','chaines','animes-moment','pepites') if not d else c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : lignes et cases « À découvrir » ; une case de plateforme montre tout ce qu'elle a
+        if not c.get('showInHome') and (c['id'] not in('nouveau-films','nouveau-series','derniere-chance','tele-semaine','chaines','animes-moment','pepites') if not d else d=='kids/' or c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : lignes et cases « À découvrir » ; une case de plateforme montre tout ce qu'elle a. Kids : les trois lignes, les cases sont contrôlées plus bas
         for m in L: n+=m['id'] in vus; vus[m['id']]=c['id']
     print('doublons',d or 'ma télé',':',n)
+# Kids : chaque case des quatre collections. Une case maigre, un titre dans deux cases d'une même collection, un titre retiré ou mal rangé : rien n'est publié.
+K={c['id'] for c in (lire(D+'/kids/manifest.json',{}).get('catalogs') or [])}
+if 'chansons' in K:      # (absent si une panne a fait reprendre une version d'avant les collections)
+    G={z[0] for L in kids.pour_les_grands().values() for z in L}
+    for nom,cases in(('Mes mondes préférés',kids.MONDES),('Mes univers',kids.UNIVERS),('Mes chaînes',kids.CHAINES),('Pour les grands',kids.PLUS_GRANDS)):
+        ou={}
+        for k,titre,*_ in cases:
+            L=(lire(f'{D}/kids/catalog/movie/{k}.json',{}) or {}).get('metas') or []
+            if k not in K: P.append(f'case absente du manifeste : {titre}')
+            if len(L)<kids.MINI: P.append(f'case trop maigre : {titre}, {len(L)} titres')
+            for m in L:
+                i=m['id']
+                if i in ou: P.append(f"en double dans « {nom} » : {m['name']} ({ou[i]} et {titre})")
+                ou[i]=titre
+                if i not in connus: P.append(f"case {titre}, hors liste Kids : {m['name']}")
+                if i in kids.RETIRER or norm(m['name']) in kids.RETIRER: P.append(f"case {titre}, titre retiré : {m['name']}")
+                if i in G and cases is not kids.PLUS_GRANDS: P.append(f"case {titre}, titre réservé aux grands : {m['name']}")
+        print(nom,':',len(cases),'cases,',len(ou),'titres')
 print('Contrôle :',P or 'tout est bon'); sys.exit(1 if P else 0)

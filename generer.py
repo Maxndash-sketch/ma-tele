@@ -167,12 +167,12 @@ def quand(a):
     d=(a.date()-NOW.date()).days
     return ('Ce soir' if a.hour>=18 else "Aujourd'hui") if d<=0 else 'Demain' if d==1 else f'{J[a.weekday()]} {a.day}'
 FICHES='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/'
-def habiller(L):
-    """Ajoute le logo du titre en français (affiché dans le hero et sur les vignettes). Gardé en mémoire 30 jours."""
-    rate=0; jour=NOW.date().toordinal()
+def habiller(L,secondes=None):
+    """Ajoute le logo du titre en français (affiché dans le hero et sur les vignettes). Gardé en mémoire 30 jours. Passé « secondes », seuls les logos déjà en mémoire sont posés."""
+    rate=0; jour=NOW.date().toordinal(); fin=time.time()+(secondes or 1e9)
     for m in L:
         k='logo|'+m['type']+'|'+m['id']; c=cache.get(k)
-        if (not c or jour-c[1]>(30 if c[0] else 5) or (len(c)<4 and not m.get('description'))) and rate<4:
+        if (not c or jour-c[1]>(30 if c[0] else 5) or (len(c)<4 and not m.get('description'))) and rate<4 and time.time()<fin:
             try: f=json.loads(http(FICHES+m['type']+'/'+m['id']+'.json',t=20,essais=1)).get('meta') or {}; c=cache[k]=[f.get('logo') or '',jour,(f.get('background') or '').replace('/original/','/w1280/').replace('/w1920/','/w1280/'),re.sub(r'^📺[^\n]*\n','',f.get('description') or '').strip()[:400]]; time.sleep(.1)
             except Exception as e: rate+=1; print('logo',m['name'],repr(e)[:80])
         if c and c[0]: m['logo']=c[0]
