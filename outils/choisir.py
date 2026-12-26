@@ -47,7 +47,7 @@ def main():
             o=[i,mot]; plein=B.get(n,0)&(3 if c['s']=='e' else 1)==(3 if c['s']=='e' else 1)
             if not plein:      # fiche absente ou réduite dans la base
                 if not k.get('posterUrl'): non("pas d'affiche"); continue
-                bd=(k.get('backdrops') or [{}])[0].get('backdropUrl') or ''; o.append({'t':'movie' if film else 'series','n':k['title'],'p':k['posterUrl'],'b':bd,'d':(k.get('shortDescription') or '')[:300],'a':str(k.get('originalReleaseYear') or ''),'g':[g['translation'] for g in k.get('genres') or []][:3],**({'e':1} if c['s']=='e' else {}),**({'i':str(k['scoring']['imdbScore'])} if (k.get('scoring') or {}).get('imdbScore') else {})})
+                bd=(k.get('backdrops') or [{}])[0].get('backdropUrl') or ''; o.append({'t':'movie' if film else 'series','n':k['title'],'p':k['posterUrl'],'b':bd,'d':(k.get('shortDescription') or '')[:200],'a':str(k.get('originalReleaseYear') or ''),'g':[g['translation'] for g in k.get('genres') or []][:3],**({'e':1} if c['s']=='e' else {}),**({'i':str(k['scoring']['imdbScore'])} if (k.get('scoring') or {}).get('imdbScore') else {})})
             O.append(o); fois[i]=fois.get(i,0)+1; print(f"  profil {p} + {k['title']} ({k.get('originalReleaseYear')}) {i} {', '.join(sur[:3]) or 'location ou achat'}{' [fiche jointe]' if len(o)>2 else ''}")
         R[p]=O; print(f"profil {p} : {len(O)} titres retenus"+('' if len(O)>=8 else ' — compléter avec d\'autres idées'))
     json.dump(R,open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':')); print('écrit',sys.argv[3],os.path.getsize(sys.argv[3]),'octets')

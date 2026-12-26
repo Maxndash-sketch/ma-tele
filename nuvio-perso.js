@@ -35,7 +35,7 @@ export function signaux(H,b,now){ const O=[]; for(const h of H){ if(h.k<0||h.z) 
   return O.sort((x,y)=>y[3]-x[3]).slice(0,16) }
 // carnet du profil : de quoi choisir pour lui, sans date ni heure (0 = cette semaine, 1 = ce mois, 2 = avant)
 export function carnet(H,b,now){ const L=H.filter(h=>h.k>=0), dit=h=>{ const f=fiche(b,h.k); return [f[0],f[4],h.film?'film':'série',(f[6]||[]).slice(0,3).join(', ')] }, q=d=>(now-d)/JOUR<=7?0:(now-d)/JOUR<=30?1:2;
-  return {vus:L.filter(h=>h.d).sort((x,y)=>y.d-x.d).slice(0,40).map(h=>[...dit(h),h.film?(h.p>=.75?'vu':'commencé'):h.e.size?h.e.size+' épisodes':'commencé',q(h.d)]),biblio:L.filter(h=>h.l).sort((x,y)=>y.l-x.l).slice(0,30).map(dit)} }
+  return {vus:L.filter(h=>h.d).sort((x,y)=>y.d-x.d).slice(0,40).map(h=>[...dit(h),h.film?(h.p>=.75?'vu':'commencé'):h.e.size?h.e.size+(h.e.size>1?' épisodes':' épisode'):'commencé',q(h.d)]),biblio:L.filter(h=>h.l).sort((x,y)=>y.l-x.l).slice(0,30).map(dit)} }
 // sélection du jour, écrite par Claude dans l'espace KV : { jour, l:[[id, phrase, fiche si le titre n'est pas dans la base]] }
 const CLAUDE='Sélectionné par Claude, inspiré par vous';
 export function selection(X,H,b,enfants,now,deja){ if(!X?.l||now-Date.parse(X.jour)>8*JOUR) return []; const vus=new Set(H.map(h=>h.k)), brut=new Set(H.filter(h=>h.k<0).map(h=>h.k0)), O=[];

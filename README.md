@@ -25,3 +25,7 @@ Trois addons Nuvio/Stremio statiques (catalogues seulement, aucune source vidéo
 - `base.py` : base publique de ressemblances entre environ 16 600 films et séries, refaite chaque lundi (`base/base.bin`). Aucune donnée personnelle.
 - `nuvio-perso.js` : serveur Cloudflare privé des conseils « Pour toi » et « Parce que tu as vu… », par profil. L'historique et la connexion restent dans le compte Cloudflare. Déclencheur : `*/30 * * * *`.
 - `installer.html` : page servie par ce serveur pour copier une configuration d'un profil ou d'un compte à l'autre.
+
+## Sélection du jour
+
+`outils/choisir.py` vérifie les titres proposés chaque jour par Claude (trouvés, visibles en France, ni vus ni déjà proposés, catalogue enfants seulement pour Kids). Les choix et les historiques restent dans l'espace privé du serveur, jamais ici.
