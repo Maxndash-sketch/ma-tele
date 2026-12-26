@@ -5,7 +5,7 @@ Aucune clé. Sortie : dossier public/ (manifest.json, catalog/…, semaine.json)
 import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
-from commun import SITE,http,norm,ecrivain,lire,garder,secours,masquer
+from commun import SITE,IDENTIFIANTS,VRAIS,http,norm,ecrivain,lire,garder,secours,masquer,sombre,vrai
 import kids,nika,classements,chaines,nouveautes,genres
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
@@ -56,13 +56,14 @@ def quitte(x,pl):
     return ''
 NOM={'netflix':'Netflix','amazon prime video':'Prime Video','disney plus':'Disney+','canal+':'Canal+','hbo max':'HBO Max','apple tv':'Apple TV+','paramount plus':'Paramount+','crunchyroll':'Crunchyroll','tf1+':'TF1+','m6+':'M6+','france.tv':'france.tv','arte':'Arte'}
 def meta(x,typ,pre=''):
-    c=x['content']; i=c['externalIds']; mid=i.get('imdbId') or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
+    c=x['content']; i=c['externalIds']; mid=i.get('imdbId') or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None); mid=vrai(typ,mid)
     if not mid or not c.get('posterUrl'): return None
     bd=(c.get('backdrops') or [{}])[0].get('backdropUrl')
     m={'id':mid,'type':typ,'name':c['title'].strip()[:1].upper()+c['title'].strip()[1:],'poster':IMG+c['posterUrl'] if c['posterUrl'].startswith('/') else c['posterUrl'],
        'description':(pre+'\n' if pre else '')+(c.get('shortDescription') or ''),'releaseInfo':str(c.get('originalReleaseYear') or ''),
        'genres':[g['translation'] for g in c.get('genres') or []][:3]}
     if bd: m['background']=IMG+bd if bd.startswith('/') else bd
+    if i.get('tmdbId'): m['_t']=str(i['tmdbId'])
     r=(c.get('scoring') or {}).get('imdbScore')
     if r: m['imdbRating']=str(r)
     if typ=='movie' and c.get('runtime'): m['runtime']=f"{c['runtime']} min"
@@ -109,7 +110,7 @@ def tendances(typ,T,note,NOEUDS,SERVICE):
         a=y-(x['content'].get('originalReleaseYear') or 1990); sc=(x['content'].get('scoring') or {}).get('imdbScore')
         frais=(1.35 if a<=0 else 1.2 if a==1 else 1 if a<=3 else .75 if a<=6 else .4 if a<=12 else .22) if typ=='movie' else (1.35 if a<=0 else 1.2 if a==1 else 1.1 if a<=5 else .8 if a<=9 else .35)
         q=1 if not sc else 1.1 if sc>=7.5 else 1 if sc>=6.5 else .8 if sc>=5.8 else .45
-        i=x['content']['externalIds']; i=i.get('imdbId') or f"tmdb:{i.get('tmdbId')}"; vu=sum(i in h for h in H); com=note(typ,[x['content']['externalIds'].get('imdbId'),x['content']['externalIds'].get('tmdbId')])
+        i=x['content']['externalIds']; i=i.get('imdbId') or f"tmdb:{i.get('tmdbId')}"; i=vrai(typ,i); vu=sum(i in h for h in H); com=note(typ,[x['content']['externalIds'].get('imdbId'),x['content']['externalIds'].get('tmdbId')])
         usure=1 if not H else 1.1 if not vu else max(.7,1-.05*max(0,vu-2))
         haut=1.3 if com and com[2]==1 else 1.12 if com and com[2]<=3 else 1
         L.append((pts[k]*frais*q*usure*haut,x,pl,bool(H) and i not in H[-1],com))
@@ -167,18 +168,41 @@ def quand(a):
     d=(a.date()-NOW.date()).days
     return ('Ce soir' if a.hour>=18 else "Aujourd'hui") if d<=0 else 'Demain' if d==1 else f'{J[a.weekday()]} {a.day}'
 FICHES='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/meta/'
+def fiche_fr(typ,i):
+    """Fiche de Catalogue FR (données TMDB), ou None si ce numéro lui est inconnu."""
+    return json.loads(http(FICHES+typ+'/'+i+'.json',t=20,essais=1)).get('meta')
+def resume(f,jour): f=f or {}; return [f.get('logo') or '',jour,(f.get('background') or '').replace('/original/','/w1280/').replace('/w1920/','/w1280/'),re.sub(r'^📺[^\n]*\n','',f.get('description') or '').strip()[:400]]
+def reparer(m,jour):
+    """JustWatch donne parfois un numéro IMDb que TMDB ne connaît pas : l'affiche annotée est alors vide (« Unknown Title ») et la fiche ne s'ouvre pas.
+    On repart du numéro TMDB pour retrouver le bon, une fois pour toutes (donnees/identifiants.json)."""
+    k=m['type']+'|'+m['id']; vu=cache.get('vrai|'+k)
+    if not m.get('_t') or not m['id'].startswith('tt') or (vu and jour-vu<=7): return None
+    f=fiche_fr(m['type'],'tmdb:'+m['_t']); cache['vrai|'+k]=jour; time.sleep(.1)
+    if not f: print('sans fiche :',m['name'],k); return None
+    bon=f.get('imdb_id') or (f['id'] if str(f.get('id')).startswith('tt') else 'tmdb:'+m['_t'])
+    if bon!=m['id']: print('numéro corrigé :',m['name'],m['id'],'->',bon); VRAIS[k]=bon; m['id']=bon
+    c=cache['logo|'+m['type']+'|'+bon]=resume(f,jour); return c
 def habiller(L,secondes=None):
     """Ajoute le logo du titre en français (affiché dans le hero et sur les vignettes). Gardé en mémoire 30 jours. Passé « secondes », seuls les logos déjà en mémoire sont posés."""
-    rate=0; jour=NOW.date().toordinal(); fin=time.time()+(secondes or 1e9)
+    rate=flou=0; jour=NOW.date().toordinal(); fin=time.time()+(secondes or 1e9); seuls=set()
     for m in L:
-        k='logo|'+m['type']+'|'+m['id']; c=cache.get(k)
-        if (not c or jour-c[1]>(30 if c[0] else 5) or (len(c)<4 and not m.get('description'))) and rate<4 and time.time()<fin:
-            try: f=json.loads(http(FICHES+m['type']+'/'+m['id']+'.json',t=20,essais=1)).get('meta') or {}; c=cache[k]=[f.get('logo') or '',jour,(f.get('background') or '').replace('/original/','/w1280/').replace('/w1920/','/w1280/'),re.sub(r'^📺[^\n]*\n','',f.get('description') or '').strip()[:400]]; time.sleep(.1)
-            except Exception as e: rate+=1; print('logo',m['name'],repr(e)[:80])
-        if c and c[0]: m['logo']=c[0]
+        if m.get('_t'): m['id']=vrai(m['type'],m['id'])      # déjà corrigé dans une autre liste
+        k='logo|'+m['type']+'|'+m['id']; c=cache.get(k); va=lambda: rate<4 and time.time()<fin
+        try:
+            if (not c or jour-c[1]>(30 if c[0] else 5) or (len(c)<4 and not m.get('description'))) and va(): c=cache[k]=resume(fiche_fr(m['type'],m['id']),jour); time.sleep(.1)
+            if c and len(c)>3 and not(c[0] or c[2] or c[3]):
+                if not m.get('_t'): seuls.add(f"{m['name']} ({m['id']})")
+                elif va(): c=reparer(m,jour) or c
+        except Exception as e: rate+=1; print('logo',m['name'],repr(e)[:80])
+        if c and c[0] and len(c)==4 and flou<4 and time.time()<fin:                 # logo noir : invisible sur le fond noir de Nuvio, qui écrit alors le titre en toutes lettres
+            n=sombre(c[0]); c+=[n]*(n is not None); flou=0 if n is not None else flou+1      # quatre échecs de suite : on réessaiera au prochain calcul
+            if n: print('logo sombre écarté :',m['name'])
+        if c and c[0] and not(len(c)>4 and c[4]): m['logo']=c[0]
         if c and c[2] and not m.get('background'): m['background']=c[2]
         if c and len(c)>3 and c[3] and not m.get('description'): m['description']=c[3]
+    if seuls: print('inconnus de TMDB, à vérifier à la main :',sorted(seuls)[:40])
     return sum(bool(m.get('logo')) for m in L)
+def tour(D): return [m for r in range(max(map(len,D),default=0)) for L in D for m in L[r:r+1]]      # le haut de chaque liste d'abord
 def catalogue_fr(deja):
     """Animés du moment et Pépites du jour (Catalogue FR), sans les titres déjà montrés plus haut. Les années suivent le calendrier."""
     a=NOW.year; C={'n':'Ma télé','p':[0,1,2,5,4,6,3,8,9,10,7,11],'x':[{'n':'Animés du moment','t':1,'g':[2],'w':[0,1,2,7,11],'l':'ja','y':[a-1,a+1],'v':7,'s':0},{'n':'Pépites du jour','t':2,'w':[0,1,2,3,4,5,6],'y':[a-11,a+1],'v':7.5,'s':3}],'r':['p0','p1'],'sv':1,'sg':1,'tv':2}
@@ -203,6 +227,8 @@ def vogue(T):
                 if re.fullmatch(r'tt\d{5,9}',m['id']): n=int(m['id'][2:]); V[n]=max(V.get(n,0),round(255*(1-r/45)))
     return [z for p in sorted(V.items()) for z in p]
 def main():
+    for k,v in list(VRAIS.items()):      # TMDB apprend parfois le bon numéro IMDb plus tard : les corrections provisoires sont revues chaque semaine
+        if v.startswith('tmdb:') and NOW.date().toordinal()-cache.get('vrai|'+k,0)>7: del VRAIS[k]
     T=tops(); titres,mixte,hors=chaines.lire_tops(NOW,T); SERVICE=chaines.par_service(jw)
     connus={(t,str(x['content']['externalIds'].get('tmdbId'))) for (t,s),L in SERVICE.items() for x in L}; completer(T,titres,connus); NOEUDS=chaines.retrouver(titres,connus,jw)
     rang=classements.charger(NOW,T,mixte); cats={}
@@ -248,6 +274,13 @@ def main():
         print('PANNE genres',repr(e)[:200]); pannes.append('genres'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.sub(r'-(films|series)$','',c['id']) in genres.GENRES]
         GN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; GE={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in GN}
     logos=habiller([m for c in cats.values() for m in c]+[m for k,c in C.items() if k not in NV or k=='movie/derniere-chance' for m in c[:15]]+[m for c in GE.values() for m in c[:6]]); C|=GE; NN|=GN
+    habiller(tour(list(C.values())),150)      # le reste des cases, petit à petit : numéros vérifiés et logos, gardés d'un calcul à l'autre
+    for D in(cats,C):      # deux fiches JustWatch du même titre peuvent se rejoindre après correction
+        for k,L in D.items():
+            U={}
+            for m in L: U.setdefault(m['id'],m)
+            D[k]=list(U.values())
+    garder(IDENTIFIANTS,dict(sorted(VRAIS.items()))); print('numéros corrigés :',len(VRAIS))
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
     man={'id':'fr.maxndash.matele','version':'1.7.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':False}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':False}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':False}]*(len(cats['movie/chaines'])>=8)+[{'type':'series','id':'animes-moment','name':'Animés du moment','showInHome':False}]*bool(cats['series/animes-moment'])+[{'type':'movie','id':'pepites','name':'Pépites du jour','showInHome':False}]*bool(cats['movie/pepites'])+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}

@@ -126,7 +126,7 @@ def run(now,cache,NOM,MAJ,meta,deja=()):
     for g in A:
         i=g['x']['objectId']
         e=g['x']['content']['externalIds']
-        if (e.get('imdbId') or f"tmdb:{e.get('tmdbId')}") in deja: continue      # déjà dans Top France
+        if vrai(g['t'],e.get('imdbId') or f"tmdb:{e.get('tmdbId')}") in deja: continue      # déjà dans Top France
         if (g['t'],i) in vus or n[g['p']]>=PLAFOND.get(g['p'],7): continue
         vus.add((g['t'],i)); n[g['p']]+=1; L.append(g)
         if len(L)==36: break

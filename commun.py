@@ -1,5 +1,5 @@
 """Outils partagés : réseau, texte, écriture, secours."""
-import json,os,re,sys,time,unicodedata,urllib.error,urllib.request
+import json,os,re,sys,time,unicodedata,urllib.error,urllib.request,zlib
 SITE='https://maxndash-sketch.github.io/ma-tele/'
 UA={'User-Agent':'ma-tele-addon (usage personnel)','Accept':'application/json'}
 DERNIER={}
@@ -44,6 +44,45 @@ def masquer(out):
             x=lire(b+'.json',{'metas':[]}); os.makedirs(b,exist_ok=True); json.dump(x,open(b+'/genre=Tout.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':')); n+=1
         if m: json.dump(m,open(p,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     print('listes masquées :',n)
+IDENTIFIANTS='donnees/identifiants.json'; VRAIS=lire(IDENTIFIANTS,{})      # {'series|tt36673540':'tt22181250'} : numéros IMDb de JustWatch inconnus de TMDB, remplacés par le bon
+def vrai(typ,i): return VRAIS.get(f'{typ}|{i}',i)
+def pixels(b):
+    """Points (rouge, vert, bleu, opacité) d'une petite image PNG à 8 bits, sans rien installer."""
+    if b[:8]!=b'\x89PNG\r\n\x1a\n': raise ValueError('pas un PNG')
+    p=8; d=b''; pal=tr=b''
+    while p<len(b):
+        n=int.from_bytes(b[p:p+4],'big'); t=b[p+4:p+8]; v=b[p+8:p+8+n]; p+=12+n
+        if t==b'IHDR': l,h=int.from_bytes(v[:4],'big'),int.from_bytes(v[4:8],'big'); bits,ct,entrelace=v[8],v[9],v[12]
+        elif t==b'PLTE': pal=v
+        elif t==b'tRNS': tr=v
+        elif t==b'IDAT': d+=v
+    if entrelace or (bits!=8 and not(ct==3 and bits in(1,2,4))): raise ValueError('PNG particulier')
+    c={0:1,2:3,3:1,4:2,6:4}[ct]; w=(l*c*bits+7)//8; d=zlib.decompress(d); av=bytearray(w); R=[]
+    for y in range(h):
+        f=d[y*(w+1)]; x=bytearray(d[y*(w+1)+1:(y+1)*(w+1)])
+        for i in range(w):
+            a=x[i-c] if i>=c else 0; u=av[i]; e=av[i-c] if i>=c else 0
+            if f==1: q=a
+            elif f==2: q=u
+            elif f==3: q=(a+u)//2
+            elif f==4: z=a+u-e; A,U,E=abs(z-a),abs(z-u),abs(z-e); q=a if A<=U and A<=E else u if U<=E else e
+            else: q=0
+            x[i]=(x[i]+q)&255
+        av=x
+        for i in range(l):
+            if ct==3:
+                k=x[i] if bits==8 else x[i*bits//8]>>(8-bits-i*bits%8)&((1<<bits)-1); R.append((*pal[3*k:3*k+3],tr[k] if k<len(tr) else 255))
+            else:
+                z=x[i*c:i*c+c]; R.append((z[0],)*3+((z[1] if ct==4 else 255),) if ct in(0,4) else (*z[:3],z[3] if ct==6 else 255))
+    return R
+def sombre(u):
+    """1 si un logo TMDB est presque entièrement noir (illisible sur fond noir), 0 sinon, None si on ne sait pas."""
+    if 'image.tmdb.org' not in u or not u.endswith('.png'): return 0
+    try: P=[p for p in pixels(http(re.sub(r'/t/p/[^/]+/','/t/p/w92/',u),t=15,essais=1)) if p[3]>150]
+    except urllib.error.HTTPError as e: return 0 if e.code==404 else None
+    except ValueError: return 0
+    except Exception: return None
+    return int(len(P)>20 and sum(max(p[:3])<85 for p in P)>.88*len(P))
 def secours(w,dossier):
     """Une source est en panne : on republie la version en ligne au lieu de casser l'addon."""
     m=json.loads(http(SITE+dossier+'/manifest.json')); w(dossier+'/manifest.json',m)

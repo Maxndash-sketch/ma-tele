@@ -57,11 +57,14 @@ def sens(T):
         print('résumés lus :',len(neuf),round(time.time()-t0),'s',flush=True); u=sorted(set(K)); np.savez_compressed(f,k=np.array(u),v=np.stack([M[k] for k in u]))
     return np.stack([M[k] for k in K]).astype(np.float32)
 def bloc(p): return 'jp' if 'JP' in p else 'kr' if 'KR' in p else 'in' if 'IN' in p else 'fr' if 'FR' in p else 'es' if p&{'ES','MX','AR','CO'} else 'en' if p&{'US','GB','CA','AU'} else 'x'
+def juste(x):
+    """Numéro IMDb, corrigé si TMDB ne connaît pas celui de JustWatch (donnees/identifiants.json)."""
+    i=x['content']['externalIds'].get('imdbId'); v=vrai('movie' if x['objectType']=='MOVIE' else 'series',i); return v if str(v).startswith('tt') else i
 def construire(now,X,dispo,GI,enfants):
     """Fichier unique, lisible sans décodage par le serveur gratuit : en-tête, numéros triés, repères, voisins (24 par titre : rang, force), puis fiches."""
     L={}
     for o,x in X.items():
-        c=x['content']; i=numero(c['externalIds'].get('imdbId')); s=c.get('scoring') or {}; so,g=GI.get(c['externalIds'].get('imdbId')) or ['','']; g=set(g.split(','))-{''}
+        c=x['content']; bon=juste(x); i=numero(bon); s=c.get('scoring') or {}; so,g=GI.get(bon) or ['','']; g=set(g.split(','))-{''}
         if not i or (so and so not in genres.SORTES) or g&{'Adult','Talk-Show','News','Game-Show'}: continue
         if o not in dispo and (s.get('imdbVotes') or 0)<(4000 if x['objectType']=='MOVIE' else 1500): continue      # assez connu pour figurer dans un historique
         if i not in L or o in dispo: L[i]=(o,x,g)
@@ -125,7 +128,7 @@ def main():
         X,dispo=recolte(now)
         if essai: json.dump([X,sorted(dispo)],open(essai,'w'))
     if len(X)<8000: sys.exit(f'Récolte trop maigre : {len(X)}')
-    GI=genres.imdb([x['content']['externalIds'].get('imdbId') for x in X.values() if x['content']['externalIds'].get('imdbId')],cache,now); garder('base-cache/imdb.json',cache)
+    GI=genres.imdb([juste(x) for x in X.values() if juste(x)],cache,now); garder('base-cache/imdb.json',cache)
     enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}-{numero(l.split()[0]) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.startswith('tt')}      # un titre retiré l'est aussi des conseils, sans attendre la liste du jour
     construire(now,X,dispo,GI,enfants)
 if __name__=='__main__': main()
