@@ -1,7 +1,7 @@
 """Accueil Kids : trois lignes, onze cases (héros et studios) et une recherche, uniquement dans une liste de titres jeunesse.
 Un titre n'apparaît qu'à un seul endroit : une case, ou une ligne.
 Aucune requête vers l'extérieur au moment de la recherche : un titre absent de la liste ne peut pas apparaître."""
-import collections,itertools,re,time,json,urllib.parse
+import collections,itertools,re,struct,time,json,unicodedata,urllib.parse
 from commun import *
 FIXE=False   # la recherche passe par recherche-kids.js (Cloudflare). True remet l'ancienne recherche en fichiers fixes si ce serveur ferme.
 INDEX='donnees/kids-index.json'; STUDIOS='donnees/kids-studios.json'; IMG='https://images.justwatch.com'
@@ -97,6 +97,31 @@ def sauts(t):
             if n>2: out.add((d+c[-1]).capitalize())
     return out
 def compact(f): return [f['id'],'m' if f['type']=='movie' else 's',f['name'],f['an'],f['poster'],f['p']]+([ALIAS[f['id']]] if f['id'] in ALIAS else [])
+# --- liste préparée pour recherche-kids.js : mêmes règles, à la lettre, que norm(), mots() et son() dans ce fichier ---
+VIDE_JS=set('le la les l de du des d et a au aux un une en the of s c qu n y dans sur pour par ou est'.split())
+def norm_js(s): return re.sub('[^a-z0-9]+',' ',re.sub('[\u0300-\u036f]','',unicodedata.normalize('NFD',s.replace('œ','oe').replace('æ','ae'))).lower()).strip(' ')
+def mots_js(s): w=norm_js(s).split(); return [x for x in w if x not in VIDE_JS] or w
+def son_js(m):
+    r=m
+    for a,b in(('ph','f'),('qu|ck|q','k'),(r'c(?=[aou]|\Z)','k'),('eau|au','o'),(r'(ey|ei|ie|y)\Z','i'),('y','i'),(r'(.)\1+',r'\1')): r=re.sub(a,b,r)
+    return (re.sub(r'(es|e|s|x|t)\Z','',r) if len(m)>3 else r) or m
+def lettres_js(m):
+    l=0
+    for c in m: l|=1<<(ord(c)-97 if c>'9' else 26+ord(c)%6)
+    return l
+def preparer(L):
+    """Tout ce que le petit serveur calculait à son réveil. L'ordre des tableaux est décrit devant ouvrir(), dans recherche-kids.js."""
+    M={}; titre=[]; nb=[]; colles=[]
+    for i,x in enumerate(L):
+        for n in[x[2],*(x[6] if len(x)>6 else [])]:
+            w=mots_js(n)
+            for m in dict.fromkeys(w): M.setdefault(m,[]).append(len(titre))
+            colles.append(norm_js(n).replace(' ','')); titre.append(i); nb.append(len(w))
+    V=sorted(M); S=[son_js(m) for m in V]; ordre=sorted(range(len(V)),key=lambda k:(S[k],k)); rang=sorted(range(len(V)),key=lambda k:(len(V[k]),k)); liens=[n for m in V for n in M[m]]; F=[b'\n'+json.dumps(x[:5],ensure_ascii=False,separators=(',',':')).encode() for x in L]
+    cumul=lambda T,plus=0:list(itertools.accumulate((len(t)+plus for t in T),initial=0)); T=[t.encode('ascii') for t in(' '.join(V),' '.join(S[k] for k in ordre),' '.join(colles))]
+    r=struct.pack('<8I',1,len(V),len(titre),len(L),len(liens),*map(len,T))
+    for t,a in(('I',[x[5] or 0 for x in L]),('I',cumul(F)),('I',[lettres_js(V[k]) for k in rang]),('I',cumul([M[m] for m in V])),('I',cumul(colles,1)[:-1]),('H',liens),('H',ordre),('H',rang),('H',titre),('B',nb),('B',[int(x[1]=='m') for x in L]),('B',[len(V[k]) for k in rang])): r+=struct.pack(f'<{len(a)}{t}',*a)
+    return r+b''.join(T+F)
 def ample(x): return {'id':x[0],'type':'movie' if x[1]=='m' else 'series','name':x[2],'an':x[3],'poster':x[4],'p':x[5]}
 def mini(f): return {'id':f['id'],'type':f['type'],'name':f['name'],'poster':IMG+f['poster'],'releaseInfo':str(f['an'] or '')}
 def recherche(I,w):
@@ -209,6 +234,8 @@ def run(w,now,plats,NOM,note,habiller=lambda L:0):
     for k,L in U.items(): w(f'kids/catalog/movie/{k}.json',{'metas':L})
     w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.5.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
       'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in SAGAS+ATELIERS+PLUS_GRANDS]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
-    w('kids/index.json',{'maj':A['maj'],'titres':[compact(f) for f in I]})
+    T=[compact(f) for f in I]; w('kids/index.json',{'maj':A['maj'],'titres':T})
+    try: w('kids/recherche.bin',preparer(T))
+    except Exception as e: print('PANNE recherche préparée : le serveur lira index.json',repr(e)[:120])
     w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
     return {'titres':len(I),'recherches':n,'index':A['maj'],'cases':{k:len(v) for k,v in U.items()},'logos':n_logos}

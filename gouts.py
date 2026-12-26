@@ -1,7 +1,7 @@
 """Base de ressemblances entre animés (publique, sans aucune donnée personnelle).
 Elle sert au petit serveur « nika-perso » : lui seul connaît l'historique, et il compare avec cette base.
 Sources : AniList (genres, thèmes, recommandations des spectateurs), Fribb/anime-lists (identifiants), Catalogue FR (fiches)."""
-import array,collections,datetime as D,json,math,re,sys,time
+import array,collections,datetime as D,json,math,re,struct,sys,time
 from commun import *
 AL='https://graphql.anilist.co'
 CH='id title{romaji english} format status episodes nextAiringEpisode{episode} startDate{year month} popularity averageScore isAdult genres tags{name rank} recommendations(sort:RATING_DESC,perPage:8){nodes{rating mediaRecommendation{id}}}'
@@ -34,6 +34,13 @@ def regrouper(L,M):
         sortis=sum((m['nextAiringEpisode']['episode']-1) if m.get('nextAiringEpisode') else (m['episodes'] or 0) for m in S if m['status']!='NOT_YET_RELEASED')
         E[i]={'t':ref['title']['english'] or ref['title']['romaji'],'y':min((x for x in d if x>1000),default=0),'z':max(d,default=0),'p':ref['popularity'],'s':ref['averageScore'] or 0,'n':sortis,'fini':all(m['status'] in('FINISHED','CANCELLED','NOT_YET_RELEASED') for m in S),'f':dict(f),'r':dict(r.most_common(8))}
     return E
+def paquet(D):
+    """{nom:[(identifiant,objet)]} -> un seul fichier que nika-perso.js recopie sans le décoder : entête {nom:[début,id,taille,id,taille…]}, puis les objets."""
+    E={}; C=[]; n=0
+    for k,L in D.items():
+        E[k]=[n]
+        for i,o in L: C.append(json.dumps(o,ensure_ascii=False,separators=(',',':')).encode()); E[k]+=[i,len(C[-1])]; n+=len(C[-1])
+    e=json.dumps(E,separators=(',',':')).encode(); e+=b' '*((len(e)+n)%2); return struct.pack('<I',len(e))+e+b''.join(C)      # taille totale paire
 def run(w,now,cache,M,recents,fr):
     """`recents` : séries en cours ou récentes déjà lues par nika.py ; `fr(id)` rend la fiche française (gardée en mémoire)."""
     B=cache.get('_gouts') or {}; auj=now.date()
@@ -76,7 +83,7 @@ def run(w,now,cache,M,recents,fr):
         for L,n in((f,18),(r,8)): t+=[y for k,v in L for y in(k+1,round(1000*v/nf) if n==18 else v)]+[0]*(2*(n-len(L)))
         T.extend(t)
     if sys.byteorder!='little': T.byteswap()
-    w('nika/gouts.bin',T.tobytes()); w('nika/gouts.json',{'maj':now.isoformat(timespec='minutes'),'v':[k.lstrip('#') for k in V],'i':I}); w('nika/fiches.json',F)
+    w('nika/gouts.bin',T.tobytes()); w('nika/gouts.json',{'maj':now.isoformat(timespec='minutes'),'v':[k.lstrip('#') for k in V],'i':I}); w('nika/fiches.json',F); w('nika/fiches.bin',paquet({'fiches':F.items()}))
     w('nika/alias.json',alias(rang)); print('gouts :',len(I),'animés,',len(V),'traits,',len(F),'fiches montrables,',lues,'nouvelles fiches')
     return {'animes':len(I),'fiches':len(F),'dernier_connu':sum(bool(x.get('der')) for x in E.values())}
 BRUT=[]

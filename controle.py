@@ -19,6 +19,9 @@ for q in('saw','deadpool','south park','john wick','game of thrones','squid game
 for q in('pat patrouille mission dino','reine des neiges','peppa pig','bluey','super mario','petit ours brun','miraculous'):
     if not any(all(m in n.split() for m in q.split()) for n in noms): P.append(f'introuvable : {q}')
 if len(I)<2000: P.append(f'liste Kids trop courte : {len(I)}')
+try: b=open(D+'/kids/recherche.bin','rb').read()      # la liste préparée pour le serveur doit contenir exactement les mêmes titres
+except OSError: b=b''; print('recherche.bin absent : le serveur lira index.json')
+if b and [json.loads(l) for l in b.rsplit(b'\n',len(I))[1:]]!=[x[:5] for x in I]: P.append('recherche.bin ne correspond pas à la liste Kids')
 for f,n in(('catalog/movie/top-france-films',15),('catalog/series/top-france-series',15),('catalog/movie/tele-semaine',8),('nika/catalog/series/isekai-episodes',1),('kids/catalog/movie/films',20)):
     k=len((lire(f'{D}/{f}.json',{}) or {}).get('metas') or [])
     if k<n: P.append(f'{f} : {k} titres')
