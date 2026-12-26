@@ -8,25 +8,28 @@ from commun import *
 import genres
 OUT='base'; PAQ=genres.PAQ; OFFRE=genres.OFFRE; IMG='https://images.justwatch.com'; V=24
 C='''objectId objectType content(country:FR,language:"fr"){title originalReleaseYear runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits{role name}}'''
+OF=' offers(country:FR,platform:WEB,filter:{bestOnly:true,monetizationTypes:[FLATRATE,FREE,ADS]}){package{shortName}}'; SERVICE={'nfx':'Netflix','prv':'Prime Video','dnp':'Disney+','cpd':'Canal+','mxx':'HBO Max','atp':'Apple TV+','pmp':'Paramount+','cru':'Crunchyroll','tf1':'TF1+','sxp':'M6+','fra':'france.tv','art':'Arte'}
 Q='query B($f:TitleFilter,$a:String,$s:PopularTitlesSorting!){popularTitles(country:FR,first:100,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{'+C+'}}}}}'
 JG={'act':'Action','ani':'Animation','cmy':'Comedy','crm':'Crime','doc':'Documentary','drm':'Drama','fml':'Family','fnt':'Fantasy','hrr':'Horror','hst':'History','rma':'Romance','scf':'Sci-Fi','trl':'Thriller','war':'War','wsn':'Western','msc':'Music'}
 FRG={'Action':'action','Adventure':'aventure','Animation':'animation','Biography':'biographie','Comedy':'comédie','Crime':'policier','Documentary':'documentaire','Drama':'drame','Family':'famille','Fantasy':'fantastique','History':'histoire','Horror':'horreur','Music':'musique','Musical':'musique','Mystery':'mystère','Romance':'romance','Sci-Fi':'science-fiction','Sport':'sport','Thriller':'thriller','War':'guerre','Western':'western'}
 PLUS=[{'Comedy'},{'Action','Adventure'},{'Crime','Mystery','Thriller'},{'Drama'},{'Sci-Fi'},{'Fantasy'},{'Horror'},{'Romance'},{'Documentary'},{'Animation'},{'War','History'},{'Western'},{'Family'}]      # même ordre que GENRES dans nuvio-perso.js
-def tire(f,pages):
+def tire(f,pages,offres=False):
     a=None; R=[]
     for _ in range(pages):
-        d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q,'variables':{'f':f,'a':a,'s':'POPULAR'}}))
+        d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q.replace('objectId objectType','objectId objectType'+OF) if offres else Q,'variables':{'f':f,'a':a,'s':'POPULAR'}}))
         if not d.get('data'): print('JustWatch',str(d)[:150]); break
         p=d['data']['popularTitles']; R+=[e['node'] for e in p['edges']]; a=p['pageInfo']['endCursor']
         if not p['pageInfo']['hasNextPage']: break
     return R
+def sources(x):
+    D=list(dict.fromkeys(SERVICE[o['package']['shortName']] for o in x.get('offers') or [] if o['package']['shortName'] in SERVICE)); return ' · '.join(sorted(D,key=list(SERVICE.values()).index)[:3])
 def cle(x): return x['objectType']+str(x['objectId'])      # JustWatch numérote films et séries séparément
 def recolte(now):
     """Tout ce qui est assez connu, visible ou non en France (pour reconnaître l'historique), et ce qui est visible aujourd'hui (pour conseiller)."""
     X={}; dispo=set(); y=now.year
     for ot in('MOVIE','SHOW'):
         for g in JG:
-            for x in tire({'genres':[g],'objectTypes':[ot],'packages':PAQ,'monetizationTypes':OFFRE},4 if g not in('wsn','msc','war') else 2): X.setdefault(cle(x),x); dispo.add(cle(x))
+            for x in tire({'genres':[g],'objectTypes':[ot],'packages':PAQ,'monetizationTypes':OFFRE},4 if g not in('wsn','msc','war') else 2,True): X.setdefault(cle(x),x); dispo.add(cle(x))
         for a,b,n in((1920,1969,4),(1970,1979,4),(1980,1986,5),(1987,1991,5),(1992,1995,6),(1996,1999,7),(2000,2002,7),(2003,2005,7),(2006,2008,8),(2009,2010,7),(2011,2012,7),(2013,2014,8),(2015,2016,8),(2017,2018,9),(2019,2020,9),(2021,2022,9),(2023,2023,7),(2024,2024,8),(2025,2025,8),(y,y,8)):
             for x in tire({'releaseYear':{'min':a,'max':b},'objectTypes':[ot]},n): X.setdefault(cle(x),x)
         print(ot,len(X),'titres',flush=True)
@@ -103,7 +106,7 @@ def construire(now,X,dispo,GI,enfants):
         if ok[k]:
             d=re.sub(r'\s+',' ',z['shortDescription']).strip(); d=d if len(d)<=230 else d[:230].rsplit(' ',1)[0].rstrip(',;:. ')+'…'; g=[FRG[x] for x in sorted(L[i][2] or GEN[k],key=lambda x:df[x]) if x in FRG][:3]
             u=lambda p:p[len(IMG):] if p.startswith(IMG) else p
-            f+=[u(z['posterUrl']),u(z['backdrops'][0]['backdropUrl']),d,z.get('originalReleaseYear') or '',(z.get('scoring') or {}).get('imdbScore') or '',g,z.get('runtime') if ty[k] else 0]
+            f+=[u(z['posterUrl']),u(z['backdrops'][0]['backdropUrl']),d,z.get('originalReleaseYear') or '',(z.get('scoring') or {}).get('imdbScore') or '',g,z.get('runtime') if ty[k] else 0,sources(X[L[i][0]])]
         fiches.append(json.dumps(f,ensure_ascii=False,separators=(',',':')).encode())
     off=np.concatenate([[0],np.cumsum([len(f) for f in fiches])]).astype('<u4'); ND=60
     tm=sorted({int(z['externalIds']['tmdbId'])*2+int(ty[k]):k for k,z in enumerate(c) if str(z['externalIds'].get('tmdbId') or '').isdigit()}.items())      # numéro TMDB*2 (+1 pour un film) -> rang

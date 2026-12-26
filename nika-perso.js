@@ -10,19 +10,22 @@ const gh=async (f,texte)=>{const r=await fetch(GH+f,{cf:{cacheTtl:600}}); if(!r.
 // ---------- calculs (sans réseau, testables) ----------
 export function condenser(lignes,progres,alias=i=>i){                      // une entrée par série : épisodes vus et date du dernier
   const S={}, noms=new Map(); const pose=(r,quand)=>{ if(r.content_type!=='series') return; let i=String(r.content_id||'').split(':').slice(0,/^tt/.test(r.content_id)?1:2).join(':'); if(!i||r.season===0) return; i=noms.get(i)||(noms.set(i,alias(i)),noms.get(i));
-    const s=S[i]||(S[i]={e:[],d:0,t:''}); if(r.episode!=null){const k=(r.season??1)*1000+r.episode; if(!s.e.includes(k)) s.e.push(k)} if(quand>s.d) s.d=quand; if(r.title&&!s.t) s.t=r.title };
+    const s=S[i]||(S[i]={e:[],d:0,o:quand,t:''}); if(quand<s.o) s.o=quand; if(r.episode!=null){const k=(r.season??1)*1000+r.episode; if(!s.e.includes(k)) s.e.push(k)} if(quand>s.d) s.d=quand; if(r.title&&!s.t) s.t=r.title };
   for(const r of lignes) pose(r,+r.watched_at||0);
   for(const r of progres||[]) if(r.duration>0&&r.position/r.duration>=.88) pose(r,+r.last_watched||0);
+  for(const i in S){ const s=S[i]; if(s.e.length>2&&s.d-s.o<6e4) s.x=1; delete s.o }      // « Marquer comme vu » dans Nuvio : tous les épisodes à la même minute
   return S }
+// titres cochés sur la page « Déjà vu ? » du serveur nuvio-perso : { id:[sorte, date, nom] }
+export function cocher(H,T){ for(const [i,[,d,n]] of Object.entries(T||{})){ const h=H[i]; H[i]={e:h?.e||[],d:h?.d||d,t:h?.t||n||'',x:2} } return H }
 // base : 60 nombres par animé = [1er mois, dernier mois, note, épisodes sortis, dernière saison, dernier épisode, terminé, fiche, 18×(trait+1, poids), 8×(recommandé+1, force)]
-const statut=(h,b,o)=>{ if(!h||!h.e.length) return 'neuf'; if(o==null) return 'commence'; const n=h.e.length, max=Math.max(...h.e), s=b[o+4], e=b[o+5], tot=b[o+3];
+const statut=(h,b,o)=>{ if(h?.x===2) return 'fini'; if(!h||!h.e.length) return 'neuf'; if(o==null) return 'commence'; const n=h.e.length, max=Math.max(...h.e), s=b[o+4], e=b[o+5], tot=b[o+3];
   // le dernier épisode suffit, même si les autres n'ont pas été cochés ; numérotation continue (épisode 24 d'une série de 24) acceptée
   const vue=(s>0&&((Math.floor(max/1000)===s&&max%1000>=e)||(max>s*1000+e&&n>=3)))||(tot>0&&(n>=tot||(max<2000&&max-1000>=tot))); return vue?(b[o+6]?'fini':'ajour'):'commence' };
 export function calculer(H,G,now){
   const {i:I,b}=G, N=I.length, pos=new Map(), connu=new Set(Object.keys(H)), dedans=new Uint8Array(N); for(let k=0;k<N;k++) if(connu.has(I[k])){ pos.set(I[k],k*60); dedans[k]=1 }
   const P=new Float64Array(G.v.length+1), R=new Float64Array(N+1), vu=new Float64Array(N+1), W=[], st={}, cles=Object.keys(H);
   for(const i of cles){ const h=H[i], o=pos.get(i); st[i]=statut(h,b,o); if(o==null) continue; const vue=st[i]==='fini'||st[i]==='ajour', tot=b[o+3]||12, n=vue?Math.max(h.e.length,tot):h.e.length, ratio=vue?1:Math.min(1,n/tot), vieux=(now-h.d)/JOUR;
-    let p=(.35+.65*ratio)*Math.min(1.6,.5+Math.log2(1+n)/4)*(.45+.55*Math.exp(-vieux/240)); if(n<=2&&ratio<.2&&vieux>30) p=-.25;                        // essayé puis laissé : compte un peu en moins
+    let p=(.35+.65*ratio)*Math.min(1.6,.5+Math.log2(1+n)/4)*(.45+.55*Math.exp(-vieux/240)); if(n<=2&&ratio<.2&&vieux>30) p=-.25; if(h.x) p=.4;                        // essayé puis laissé : compte un peu en moins
     W.push([o,p]); vu[o/60+1]=p; for(let j=8;j<44;j+=2) P[b[o+j]]+=p*b[o+j+1]; for(let j=44;j<60;j+=2) R[b[o+j]]+=p*b[o+j+1]/9 }
   P[0]=R[0]=0; let np=0; for(let j=1;j<P.length;j++) np+=P[j]*P[j]; np=(Math.sqrt(np)||1)*1000;
   const d=new Date(now), an=(d.getUTCFullYear()-1950)*12+d.getUTCMonth()+1, A=new Float64Array(N); let maxi=0;
@@ -42,7 +45,7 @@ export function calculer(H,G,now){
     for(let i=0;i<S.length;i++) S[i]/=1e6; const l=parReco.get(k+1); for(let i=0;i<l.length;i+=2) S[l[i]]+=l[i+1]/14; for(let j=o+44,f=o+60;j<f&&b[j];j+=2){ const i=rang.get(b[j]); if(i!==undefined) S[i]+=b[j+1]/18 }
     for(let i=0;i<S.length;i++) if(S[i]*w[i][1]>m){ m=S[i]*w[i][1]; g=w[i][0] }
     const comm=[]; if(g>=0){ for(let j=8;j<44&&b[g+j];j+=2) if(V[b[g+j]]) comm.push([V[b[g+j]],G.v[b[g+j]-1]]); comm.sort((x,y)=>y[0]-x[0]) } return [I[k],b[o+1],g<0?null:I[g/60],comm.slice(0,4).map(x=>x[1])] });
-  const finis=cles.filter(i=>st[i]==='fini').sort((x,y)=>H[y].d-H[x].d).map(i=>[i,H[i].t,H[i].d,Math.max(H[i].e.length,b[pos.get(i)+3])]);
+  const finis=cles.filter(i=>st[i]==='fini').sort((x,y)=>(H[x].x?1:0)-(H[y].x?1:0)||H[y].d-H[x].d).map(i=>[i,H[i].t,H[i].d,Math.max(H[i].e.length,b[pos.get(i)+3]||0),H[i].x?1:0]);
   const titres={}; for(const i of cles) titres[i]=H[i].t; return {aff,st,pour,finis,titres,n:cles.length} }
 export function trier(metas,L,mode){                                     // retire le terminé et le déjà à jour, puis classe : pertinence par paliers, puis date
   const X=[]; metas.forEach((m,o)=>{ const s=L.st[m.id]; if(s==='fini'||s==='ajour') return; if(mode==='suivis'?s!=='commence':(mode==='episodes'&&s==='commence')) return; X.push([m,L.aff[m.id]||0,o]) });
@@ -56,8 +59,8 @@ const fiches=ids=>gh('fiches.bin').then(x=>{ const F={}; for(const f of ouvrir(x
 const TR={'Isekai':'isekai','Fantasy':'fantastique','Action':'action','Adventure':'aventure','Comedy':'comédie','Drama':'drame','Romance':'romance','Sci-Fi':'science-fiction','Slice of Life':'tranche de vie','Supernatural':'surnaturel','Mystery':'mystère','Magic':'magie','Reincarnation':'réincarnation','Overpowered Protagonist':'héros surpuissant','Demons':'démons','Dungeon':'donjons','Video Games':'jeu vidéo','Swordplay':'épées','Medieval':'médiéval','Male Harem':'harem','Female Harem':'harem','School':'école','Super Power':'pouvoirs','Revenge':'vengeance','Tragedy':'tragédie','Politics':'politique','War':'guerre','Survival':'survie','Gods':'dieux','Dragons':'dragons','Elf':'elfes','Monster Girl':'créatures','Anti-Hero':'antihéros','Guns':'armes','Kingdom Management':'gestion de royaume','Alchemy':'alchimie','Travel':'voyage','Psychological':'psychologique','Horror':'horreur','Thriller':'suspense','Sports':'sport','Music':'musique','Mecha':'mecha','Time Manipulation':'voyage dans le temps','Magic School':'école de magie','Food':'cuisine','Found Family':'famille de cœur','Martial Arts':'arts martiaux','Samurai':'samouraïs','Vampire':'vampires','Gore':'violence','Coming of Age':'passage à l’âge adulte'};
 export function ficheReco([id,z,cause,comm],F,titres){ const f=F[id]; if(!f) return null; const im=u=>u.replace(/^~/,'https://image.tmdb.org/t/p/'), c=comm.map(t=>TR[t]).filter((t,i,a)=>t&&a.indexOf(t)===i);
   const m={id,type:'series',name:f[0],poster:im(f[1]),description:(cause&&titres[cause]?`💜 Parce que tu as vu ${titres[cause]}`:'💜 Pour toi')+(c.length?`\n🔗 En commun : ${c.join(', ')}`:'')+'\n'+f[3],releaseInfo:`${MOIS[(z-1)%12]} ${1950+Math.floor((z-1)/12)}`,genres:c.slice(0,3)}; if(f[2]) m.background=im(f[2]); if(f[4]) m.imdbRating=String(f[4]); return m }
-export function ficheVue([id,t,d,n],F){ const f=F[id], im=u=>u.replace(/^~/,'https://image.tmdb.org/t/p/'), q=new Date(d), dt=`${q.getUTCDate()} ${MOIS[q.getUTCMonth()]} ${q.getUTCFullYear()}`; const tt=/^tt/.test(id);
-  const m={id,type:'series',name:f?f[0]:t||id,poster:f?im(f[1]):tt?`https://images.metahub.space/poster/medium/${id}/img`:'https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp',description:`✅ Terminé le ${dt} · ${n} épisodes`+(f?'\n'+f[3]:''),releaseInfo:`Terminé · ${dt}`}; const b=f&&f[2]?im(f[2]):tt?`https://images.metahub.space/background/medium/${id}/img`:''; if(b) m.background=b; return m }
+export function ficheVue([id,t,d,n,x],F){ const f=F[id], im=u=>u.replace(/^~/,'https://image.tmdb.org/t/p/'), q=new Date(d), dt=`${q.getUTCDate()} ${MOIS[q.getUTCMonth()]} ${q.getUTCFullYear()}`; const tt=/^tt/.test(id);
+  const m={id,type:'series',name:f?f[0]:t||id,poster:f?im(f[1]):tt?`https://images.metahub.space/poster/medium/${id}/img`:'https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp',description:(x?`✅ Coché « déjà vu »${n?` · ${n} épisodes`:''}`:`✅ Terminé le ${dt} · ${n} épisodes`)+(f?'\n'+f[3]:''),releaseInfo:x?'Déjà vu':`Terminé · ${dt}`}; const b=f&&f[2]?im(f[2]):tt?`https://images.metahub.space/background/medium/${id}/img`:''; if(b) m.background=b; return m }
 
 // ---------- étapes : chacune tient dans la limite de calcul du plan gratuit ----------
 const nuvio=(p,corps,jeton)=>fetch(API+p,{method:'POST',headers:{apikey:CLE,'content-type':'application/json',...(jeton?{authorization:'Bearer '+jeton}:{})},body:JSON.stringify(corps)});
@@ -67,28 +70,30 @@ async function historique(jeton,profil,K){
   const p=await lis('sync_pull_watch_progress','content_id,content_type,season,episode,position,duration,last_watched',{p_profile_id:profil,p_limit:200});
   const L=await v.json(), Q=p.ok?await p.json():[]; let T=''; if([...L,...Q].some(x=>x.content_type==='series'&&!/^tt/.test(x.content_id||''))) T=await gh('alias.json',1).catch(()=>'');
   const al=i=>{ if(/^tt/.test(i)) return i; const c=`"${i}":"`, k=T.indexOf(c); return k<0?i:T.slice(k+c.length,T.indexOf('"',k+c.length)) };
-  const H=condenser(L,Q,al); await K.put('histo',JSON.stringify(H)); return {series:Object.keys(H).length,lignes:L.length} }
+  const H=condenser(L,Q,al); const t=JSON.stringify(H); if(t!==await K.get('histo')) await K.put('histo',t); return {series:Object.keys(H).length,lignes:L.length} }
+// marque du travail : change avec l'historique, les titres cochés, et toutes les trois heures (nouveaux épisodes). Même marque : rien à refaire, rien à écrire
+const marque=(h,v)=>{ let z=0; for(const t of [h||'',v||'']) for(let i=0;i<t.length;i++) z=(z*31+t.charCodeAt(i))|0; return Math.floor((Date.now()/36e5-.1)/3)+'.'+z };
 async function etape(n,K){
   if(n===1){ const s=await K.get('session','json'); if(!s) throw new Error('non connecté');
     const r=await nuvio('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}); if(!r.ok){ if(r.status===400||r.status===401) await K.put('etat',JSON.stringify({ok:false,le:Date.now(),quoi:'connexion expirée'})); throw new Error('connexion Nuvio '+r.status) }
     const a=await r.json(); await K.put('session',JSON.stringify({...s,refresh:a.refresh_token}));
     return historique(a.access_token,s.profil,K) }
-  if(n===2){ const [H,G,b]=await Promise.all([K.get('histo','json'),gh('gouts.json'),gh('gouts.bin')]); if(b.length!==G.i.length*60) throw new Error('base en cours de mise à jour'); G.b=b; const L=calculer(H||{},G,Date.now()); await K.put('listes',JSON.stringify(L)); return {pour:L.pour.length,finis:L.finis.length} }
-  const L=await K.get('listes','json'); if(!L) throw new Error('listes absentes');
+  if(n===2){ const [h,v,an]=await Promise.all([K.get('histo'),K.get('vus'),K.get('etat','json')]), z=marque(h,v); if(an?.ok&&an.z===z) return {inchange:true}; const [G,b]=await Promise.all([gh('gouts.json'),gh('gouts.bin')]), H=cocher(JSON.parse(h||'{}'),v?JSON.parse(v).t:null); if(b.length!==G.i.length*60) throw new Error('base en cours de mise à jour'); G.b=b; const L=calculer(H,G,Date.now()); L.z=z; await K.put('listes',JSON.stringify(L)); return {pour:L.pour.length,finis:L.finis.length} }
+  const [L,an]=await Promise.all([K.get('listes','json'),K.get('etat','json')]); if(!L) throw new Error('listes absentes'); if(an?.ok&&L.z&&an.z===L.z) return {inchange:true};
   if(n===3){ const vues=L.finis.slice(0,150), [F,M]=await Promise.all([fiches([...L.pour,...vues].map(x=>x[0])),listes(['isekai-episodes','gros-titres','episodes','isekai-recents'])]); if(M.includes(null)) throw new Error('liste absente'); const dv=new Set(); const suivis=trier([...M[0],...M[1],...M[2]],L,'suivis').filter(m=>!dv.has(m.id)&&dv.add(m.id));
     const A=[trier(M[0],L,'episodes'),trier(M[1],L,'episodes'),trier(M[2],L,'episodes'),trier(M[3],L,'autre')], deja=new Set([...suivis,...A.flat()].map(m=>m.id));      // un titre déjà montré dans une ligne ne revient pas dans « Pour toi »
     const pour=L.pour.filter(x=>!deja.has(x[0])).map(x=>ficheReco(x,F,L.titres)).filter(Boolean).map(octets), O={suivis,'pour-toi':L.n?pour:[],'isekai-episodes':A[0],'gros-titres':A[1],episodes:A[2],'isekai-recents':A[3],'deja-vus':vues.map(x=>octets(ficheVue(x,F)))};
     await Promise.all(Object.entries(O).map(([k,m])=>K.put('cat:'+k,joindre(m)))); return Object.fromEntries(Object.entries(O).map(([k,m])=>[k,m.length])) }
-  const [pt,S]=await Promise.all([K.get('cat:pour-toi','json'),listes(GENRES.map(g=>'genre-'+g))]), pp=new Set((pt?.metas||[]).map(m=>m.id)); await Promise.all(GENRES.map((g,i)=>S[i]&&K.put('cat:genre-'+g,joindre(trier(S[i],L,'autre').filter(m=>!pp.has(m.id)))))); await K.put('etat',JSON.stringify({ok:true,le:Date.now()})); return {genres:S.filter(Boolean).length} }
+  const [pt,S]=await Promise.all([K.get('cat:pour-toi','json'),listes(GENRES.map(g=>'genre-'+g))]), pp=new Set((pt?.metas||[]).map(m=>m.id)); await Promise.all(GENRES.map((g,i)=>S[i]&&K.put('cat:genre-'+g,joindre(trier(S[i],L,'autre').filter(m=>!pp.has(m.id)))))); await K.put('etat',JSON.stringify({ok:true,le:Date.now(),z:L.z})); return {genres:S.filter(Boolean).length} }
 
 const CACHE_TOUT={extra:[{name:'genre',isRequired:true,options:['Tout']}]};      // réservé aux cases : voir masquer() dans commun.py
-const manifeste=()=>({id:'fr.maxndash.nika',version:'2.1.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h,...(h?{}:CACHE_TOUT)})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false,...CACHE_TOUT}))]});
+const manifeste=()=>({id:'fr.maxndash.nika',version:'2.2.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h,...(h?{}:CACHE_TOUT)})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false,...CACHE_TOUT}))]});
 const egal=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&[...a].reduce((s,c,i)=>s|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const serveur={
   async fetch(q,env){ const K=env.K, u=new URL(q.url), [ ,c,...r]=u.pathname.split('/');
     if(q.method==='OPTIONS') return new Response(null,{headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
     if(u.pathname==='/') return new Response(PAGE,{headers:{'content-type':'text/html; charset=utf-8','x-frame-options':'DENY','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://api.nuvio.tv; form-action 'none'; base-uri 'none'"}});
-    if(u.pathname==='/empreinte') return jsonR(await Promise.all([condenser,statut,calculer,trier,octets,ouvrir,joindre,listes,fiches,ficheReco,ficheVue,historique,etape,manifeste,gh,jsonR,nuvio,egal,serveur.fetch,serveur.scheduled,PAGE,[LIGNES,GENRES,MOIS,TR,GH,API,CLE]].map(async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(Array.isArray(x)?JSON.stringify(x):String(x))))].slice(0,3).map(o=>o.toString(16).padStart(2,'0')).join(''))));   // contrôle de la copie
+    if(u.pathname==='/empreinte') return jsonR(await Promise.all([condenser,cocher,marque,statut,calculer,trier,octets,ouvrir,joindre,listes,fiches,ficheReco,ficheVue,historique,etape,manifeste,gh,jsonR,nuvio,egal,serveur.fetch,serveur.scheduled,PAGE,[LIGNES,GENRES,MOIS,TR,GH,API,CLE]].map(async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(Array.isArray(x)?JSON.stringify(x):String(x))))].slice(0,3).map(o=>o.toString(16).padStart(2,'0')).join(''))));   // contrôle de la copie
     if(u.pathname==='/connexion'&&q.method==='POST'){ if((q.headers.get('origin')||'')!==u.origin) return jsonR({erreur:'origine refusée'},403); const b=await q.json().catch(()=>({})); const p=+b.profil; if(!b.refresh||!(p>=1&&p<=6)) return jsonR({erreur:'demande incomplète'},400);
       const a=await nuvio('/auth/v1/token?grant_type=refresh_token',{refresh_token:String(b.refresh)}); if(!a.ok) return jsonR({erreur:'Nuvio a refusé la connexion'},401); const j=await a.json(), s=await K.get('session','json'); if(s&&s.user!==j.user?.id) return jsonR({erreur:'ce serveur est déjà relié à un autre compte'},403);
       const cle=s?.cle||[...crypto.getRandomValues(new Uint8Array(15))].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,28); await K.put('session',JSON.stringify({refresh:j.refresh_token,user:j.user.id,profil:p,cle})); try{ return jsonR({lien:`${u.origin}/${cle}/manifest.json`,...await historique(j.access_token,p,K)}) }catch(e){ return jsonR({erreur:String(e.message||e)},502) } }
@@ -96,7 +101,8 @@ const serveur={
     if(r[0]==='manifest.json') return jsonR(manifeste(),200,{'cache-control':'max-age=600'});
     if(r[0]==='etape'&&q.method==='POST'){ try{ return jsonR(await etape(+r[1],K)) }catch(e){ return jsonR({erreur:String(e.message||e)},500) } }
     if(r[0]==='etat') return jsonR(await K.get('etat')||'{}');
-    if(r[0]==='catalog'&&r[1]==='series'){ const id=decodeURIComponent(r[2]||'').replace(/\.json$/,''); if(!LIGNES.some(l=>l[0]===id)&&!GENRES.includes(id.replace(/^genre-/,''))) return jsonR({metas:[]}); const t=await K.get('cat:'+id); if(t) return jsonR(t,200,{'cache-control':'max-age=600'});
+    if(r[0]==='catalog'&&r[1]==='series'){ const id=decodeURIComponent(r[2]||'').replace(/\.json$/,''); if(!LIGNES.some(l=>l[0]===id)&&!GENRES.includes(id.replace(/^genre-/,''))) return jsonR({metas:[]}); const [t,v]=await Promise.all([K.get('cat:'+id),id==='deja-vus'?null:K.get('vus','json')]); if(t){ const T=v?.t; return jsonR(T&&Date.now()-v.le<9e6?{metas:JSON.parse(t).metas.filter(m=>!T[m.id])}:t,200,{'cache-control':'max-age=300'}) }      // un titre coché disparaît tout de suite, sans attendre le calcul
+     
       const g=await fetch(GH+`catalog/series/${id}.json`); return g.ok?jsonR(await g.text()):jsonR({metas:[]}) }
     return jsonR({erreur:'introuvable'},404) },
   async scheduled(e,env){ await etape(1+Math.floor((new Date(e.scheduledTime).getUTCMinutes()%8)/2),env.K) }           // minutes 8, 10, 12 et 14 : étapes 1 à 4
