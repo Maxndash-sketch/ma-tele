@@ -62,7 +62,7 @@ def noter(L):
     for x in L:
         if x.get('id') and ident(x['content']): NUM[ident(x['content'])]=x['id']
 # JustWatch change parfois l'identifiant IMDb d'un titre pour celui d'un bonus ou d'un livre audio (vérifié auprès de Cinemeta le 26 décembre 2026) : on remet le bon
-VRAIS={'tt14055868':'tt0910970','tt32397687':'tt0295297','tt32397749':'tt0417741','tt51703851':'tt2080835','tt1761662':'tt0487849'}
+VRAIS={'tt14055868':'tt0910970','tt32397687':'tt0295297','tt32397749':'tt0417741','tt51703851':'tt2080835','tt1761662':'tt0487849','tt23640964':'tt0168366','tt38213355':'tt0421482'}
 def ident(k): i=k['externalIds']; j=i.get('imdbId'); return VRAIS.get(j,j) or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
 def genres(k): return {g['shortName'] for g in k['genres']}
 def enfant(x):
@@ -347,6 +347,7 @@ def run(w,now,plats,NOM,note,habiller=lambda L,s=None:0):
         except Exception as e:
             if not A.get('titres'): raise
             print('index enfants gardé tel quel :',e)
+    for f in A['titres']: f['id']=VRAIS.get(f['id'],f['id'])
     I=[f for f in completer(A['titres']) if norm(f['name']) not in RETIRER and f['id'] not in RETIRER and (f['an'] or 0)<=now.year]; trouve=retrouver(I); G={k:[f for z in L if (f:=trouve(z))] for k,L in pour_les_grands().items()}; grands={f['id'] for L in G.values() for f in L}; J=[f for f in I if f['id'] not in grands]; K,U,vogue,NODE=lignes(J,now.year,plats,NOM,note,now.date()); n=recherche(I,w) if FIXE else 0
     U={k:U[k] for k,_,_ in ANCIENNES}|collections_kids(J,G,vogue,NODE,plats,NOM,now.date())
     print('kids :',len(I),'titres,',n,'recherches,',{k:len(v) for k,v in K.items()})

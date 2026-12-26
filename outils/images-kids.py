@@ -193,6 +193,15 @@ def noel(t):
     for i,(x,q,d) in enumerate(((28,4.5,0),(74,3.4,.35),(116,5,.7),(160,3.4,.15),(204,4.6,.5),(244,3.4,.85),(280,4.4,.25),(452,4.6,.6),(330,3.2,.45),(468,3.4,.1))): u=(t+d)%1; s+=c(x+5*sin(u),-8+286*u,q,'#fff')
     return s+titre(['Noël'],taille=60,fond='#5c0a16')
 # --- Pour les grands : même trait, couleurs de nuit ---
+def encore(t):      # case « Encore ! » : ce que l'enfant a déjà regardé (servie par nuvio-perso)
+    b=2*sin(t); s=FOND('#19b3c4')+c(362,130,118,'#4fcbd8')+e(365,268,170,40,'#0d8392')
+    for x,y,q in((58,58,7),(120,34,5),(196,74,6)): s+=c(x,y,q,'#8fe0e8')
+    for i in range(5):      # le pop-corn saute
+        u=(t+i/5)%1; x=330+18*i+(i-2)*22*u; y=112-78*math.sin(math.pi*u); q=9+2*(i%2); s+=c(x-q*.6,y,q*.75,'#fff3c9')+c(x+q*.6,y,q*.75,'#fff3c9')+c(x,y-q*.6,q*.75,'#fffbe8')+c(x,y+q*.3,q*.6,'#ffd97a')
+    for i,x in enumerate((312,334,356,378,400,414)): s+=c(x,118+b+(4 if i%2 else -3),16,'#fff3c9' if i%2 else '#fffbe8')
+    B=f'M298 {122+b:.1f} H428 L412 236 H314Z'; s+=p(B,'#fff')+''.join(p(f'M{298+x0} {122+b:.1f} H{298+x0+22} L{314+x0*.754+16.6:.1f} 236 H{314+x0*.754:.1f}Z','#e8453c') for x0 in(0,43.3,86.6))+l(f'M298 {122+b:.1f} H428','#c42f2f',8)
+    s+=e(363,180+b*.5,38,30,'#fff')+oeil(349,174+b*.5,10,.5<t<.65,1,1)+oeil(377,174+b*.5,10,.5<t<.65,-1,1)+l(f'M350 {191+b*.5:.1f} Q363 {203+b*.5:.1f} 376 {191+b*.5:.1f}','#2b2140',4)+c(334,188+b*.5,5,'#ffb3b3')+c(392,188+b*.5,5,'#ffb3b3')
+    return s+titre(['Encore !'],taille=50,fond='#06444c')
 def frissons(t):
     s=FOND('#37236b')+c(384,86,58,'#ffe9a8')+c(366,72,9,'#f6d98a')+c(402,102,12,'#f6d98a')+c(398,66,6,'#f6d98a')+p('M170 280 Q300 196 490 226 V280Z','#1b1040')
     s+=p('M286 232 V150 L276 150 L322 104 L332 114 V96 H346 V126 L368 150 H358 V232Z','#24154f')+p('M352 232 V172 L344 172 L380 138 L416 172 H408 V232Z','#1f1246')+''.join(r(x,y,15,20,7,'#ffc73a') for x,y in((300,164),(330,164),(372,184)))+p('M312 232 V212 a12 12 0 0 1 24 0 V232Z','#ffc73a')
@@ -210,7 +219,7 @@ def humour(t):
     s+=e(296,140,11,16,'#4fc3f7',transform='rotate(24 296 140)')+e(436,140,11,16,'#4fc3f7',transform='rotate(-24 436 140)')
     for x,y,k,a in((66,66,'HA',-14),(170,50,'HA',9),(236,112,'HA',-6)): s+=f'<text x="{x}" y="{y}" font-family="Comic Relief" font-weight="700" font-size="38" fill="#ffd9b8" stroke="#ffd9b8" stroke-width="3" stroke-linejoin="round" text-anchor="middle" transform="rotate({a} {x} {y})">{k}</text>'
     return s+titre(['Humour','et séries'],taille=46,fond='#5c1a02')
-MONDES=dict(dragons=dragons,jouets=jouets,animaux=animaux,minions=minions,princesses=princesses,heros=heros,compagnons=compagnons,ocean=ocean,engins=engins,contes=contes,pirates=pirates,chansons=chansons,noel=noel)
+MONDES=dict(encore=encore,dragons=dragons,jouets=jouets,animaux=animaux,minions=minions,princesses=princesses,heros=heros,compagnons=compagnons,ocean=ocean,engins=engins,contes=contes,pirates=pirates,chansons=chansons,noel=noel)
 GRANDS=dict(frissons=frissons,aventures=aventures,humour=humour)
 # --- Mes univers : le nom en grand sur un décor abstrait ---
 def nom(t,taille,f,y=135): return titre(t if isinstance(t,list) else [t],y=y+taille*.34-(taille*.51 if isinstance(t,list) and len(t)>1 else 0),taille=taille,x=240,fond=f,ancre='middle')
