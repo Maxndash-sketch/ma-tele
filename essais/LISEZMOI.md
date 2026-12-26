@@ -13,3 +13,8 @@ node restauration.mjs     # panne, relance, puis retour à la première sauvegar
 ```
 
 `HTML=` et `W=` permettent d'essayer une autre page ou un autre serveur (par exemple la version compacte de Cloudflare).
+
+`node serveur.mjs` essaie l'installation faite par le serveur lui-même : essai à blanc, installation, pannes, retour en arrière, copies qui suivent leur modèle, collections mises à jour, influence des proches.
+
+`serveurs/` contient la version compacte de chaque serveur, celle qui est mise en place chez Cloudflare :
+`npx esbuild nuvio-perso.js --minify --charset=utf8 --format=esm --outfile=serveurs/nuvio-perso.js`

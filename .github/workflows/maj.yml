@@ -26,7 +26,7 @@ jobs:
           python generer.py public
           python controle.py public
           mkdir -p public/base
-          if [ -s base/base.bin ]; then cp base/* public/base/; else for f in base.bin base.json; do curl -sf -o public/base/$f https://maxndash-sketch.github.io/ma-tele/base/$f || true; done; fi
+          if [ -s base/base.bin ]; then cp base/* public/base/; else for f in base.bin base.json plus.bin; do curl -sf -o public/base/$f https://maxndash-sketch.github.io/ma-tele/base/$f || true; done; fi
           cp installer.html public/installer.html || true
           cp modele.html public/index.html
           cp page-semaine.json public/semaine.json

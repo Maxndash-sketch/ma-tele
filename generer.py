@@ -255,6 +255,12 @@ def main():
         garder(HIST,dict(sorted(histo.items())[-26:]))
     for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
     # titres déjà montrés : le serveur des conseils personnels ne les répète pas
+    vg={}      # les plus suivis du moment sur chaque plateforme : le serveur des conseils les remonte un peu
+    for k,L in(cats|C).items():
+        if re.search(r'/(netflix|prime|disney|hbo|apple|paramount|canal|tf1|m6|francetv|crunchyroll|top-france)-(films|series)$',k):
+            for r,m in enumerate(L[:40]):
+                if re.fullmatch(r'tt\d{5,9}',m['id']): vg[int(m['id'][2:])]=max(vg.get(int(m['id'][2:]),0),round(255*(1-r/45)))
+    w('vogue.json',{'v':[z for p in sorted(vg.items()) for z in p]})
     w('accueil.json',sorted(deja|{m['id'] for c in cats.values() for m in c}))
     w('kids/accueil.json',sorted({m['id'] for k in('movie/films','series/dessins-animes','series/petits','movie/frissons','movie/aventures','movie/humour') for m in (lire(f'{OUT}/kids/catalog/{k}.json',{}) or {}).get('metas') or []}))
     w('semaine.json',{'maj':NOW.isoformat(timespec='minutes'),'films':[{'titre':z['t'],'affiche':(IMG+z['x']['content']['posterUrl']) if z['x']['content'].get('posterUrl') else None,'annee':z['x']['content'].get('originalReleaseYear'),'note':z['note'] or None,'votes':z['votes'],'genres':[g['translation'] for g in z['x']['content'].get('genres') or []][:3],'realisateur':', '.join(q['name'] for q in (z['x']['content'].get('credits') or [])[:2]),'resume':z['x']['content'].get('shortDescription') or '','imdb':z['x']['content']['externalIds'].get('imdbId'),'plateformes':[NOM[p] for p in plats(z['x'])],'diffusions':[{'debut':a.isoformat(timespec='minutes'),'fin':b.isoformat(timespec='minutes'),'chaine':c} for a,b,c in z['toutes']]} for z in sorted(L,key=lambda z:z['a'])]})

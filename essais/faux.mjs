@@ -23,7 +23,7 @@ export function creer({html=process.env.HTML||D+'installer.html',worker=process.
    case'sync_pull_profiles':return R(structuredClone(c.profils).sort((x,y)=>x.profile_index-y.profile_index));
    case'sync_push_profiles':{const L=b.p_profiles;for(const x of L){const o=c.profils.find(q=>q.profile_index===x.profile_index);const n={name:x.name??'',avatar_color_hex:x.avatar_color_hex??'#1E88E5',uses_primary_addons:x.profile_index===1?false:!!x.uses_primary_addons,uses_primary_plugins:x.profile_index===1?false:!!x.uses_primary_plugins};if(o){Object.assign(o,n);if('avatar_url' in x){o.avatar_url=x.avatar_url||null;o.avatar_id=x.avatar_url?null:x.avatar_id||null}else if(x.avatar_id)o.avatar_id=x.avatar_id}else{c.profils.push({id:id(),profile_index:x.profile_index,...n,avatar_id:x.avatar_id||null,avatar_url:x.avatar_url||null,pin_enabled:false});c.addons[x.profile_index]=n.uses_primary_addons?[]:[{url:'https://v3-cinemeta.strem.io/manifest.json',name:'Cinemeta',enabled:true,sort_order:0},{url:'https://opensubtitles-v3.strem.io',name:'OpenSubtitles v3',enabled:true,sort_order:1}]}}
      if(supprimeOmis)c.profils=c.profils.filter(q=>L.some(x=>x.profile_index===q.profile_index));return R(undefined,204)}
-   case'addons':{const q=+u.searchParams.get('profile_id').replace('eq.','');return R((c.addons[q]||[]).slice().sort((x,y)=>x.sort_order-y.sort_order))}
+   case'addons':{if(!u.searchParams.get('profile_id'))return R(Object.entries(c.addons).flatMap(([q,L])=>L.slice().sort((x,y)=>x.sort_order-y.sort_order).map(x=>({profile_id:+q,...x}))));const q=+u.searchParams.get('profile_id').replace('eq.','');return R((c.addons[q]||[]).slice().sort((x,y)=>x.sort_order-y.sort_order))}
    case'plugins':{const q=+u.searchParams.get('profile_id').replace('eq.','');return R(c.plugins[q]||[])}
    case'sync_push_addons':{const U=b.p_addons.map(x=>x.url);if(new Set(U).size!==U.length)return R({message:'ON CONFLICT DO UPDATE command cannot affect row a second time'},500);c.addons[p]=b.p_addons.map(x=>({url:x.url,name:x.name??null,enabled:x.enabled??true,sort_order:x.sort_order??0}));return R(undefined,204)}
    case'sync_push_plugins':c.plugins[p]=b.p_plugins;return R(undefined,204);
@@ -32,6 +32,7 @@ export function creer({html=process.env.HTML||D+'installer.html',worker=process.
    case'sync_pull_profile_settings_blob':{const x=c.regl[p]?.[b.p_platform];return R(x?[{profile_id:p,settings_json:x}]:[])}
    case'sync_push_profile_settings_blob':(c.regl[p]??={})[b.p_platform]=b.p_settings_json;return R(undefined,204);
    case'sync_pull_watched_items':return R((c.vus[p]||[]).slice((b.p_page-1)*b.p_page_size,b.p_page*b.p_page_size));
+   case'sync_pull_library':return R((c.biblio?.[p]||[]).slice(b.p_offset,b.p_offset+b.p_limit));
    case'sync_pull_watch_progress':return R(c.cours[p]||[]);
   }return R({message:'fonction inconnue '+f},404)};
  // --- KV ---

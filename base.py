@@ -11,6 +11,7 @@ C='''objectId objectType content(country:FR,language:"fr"){title originalRelease
 Q='query B($f:TitleFilter,$a:String,$s:PopularTitlesSorting!){popularTitles(country:FR,first:100,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{'+C+'}}}}}'
 JG={'act':'Action','ani':'Animation','cmy':'Comedy','crm':'Crime','doc':'Documentary','drm':'Drama','fml':'Family','fnt':'Fantasy','hrr':'Horror','hst':'History','rma':'Romance','scf':'Sci-Fi','trl':'Thriller','war':'War','wsn':'Western','msc':'Music'}
 FRG={'Action':'action','Adventure':'aventure','Animation':'animation','Biography':'biographie','Comedy':'comédie','Crime':'policier','Documentary':'documentaire','Drama':'drame','Family':'famille','Fantasy':'fantastique','History':'histoire','Horror':'horreur','Music':'musique','Musical':'musique','Mystery':'mystère','Romance':'romance','Sci-Fi':'science-fiction','Sport':'sport','Thriller':'thriller','War':'guerre','Western':'western'}
+PLUS=[{'Comedy'},{'Action','Adventure'},{'Crime','Mystery','Thriller'},{'Drama'},{'Sci-Fi'},{'Fantasy'},{'Horror'},{'Romance'},{'Documentary'},{'Animation'},{'War','History'},{'Western'},{'Family'}]      # même ordre que GENRES dans nuvio-perso.js
 def tire(f,pages):
     a=None; R=[]
     for _ in range(pages):
@@ -108,9 +109,11 @@ def construire(now,X,dispo,GI,enfants):
     tm=sorted({int(z['externalIds']['tmdbId'])*2+int(ty[k]):k for k,z in enumerate(c) if str(z['externalIds'].get('tmdbId') or '').isdigit()}.items())      # numéro TMDB*2 (+1 pour un film) -> rang
     pop=q*(1-np.clip((now.year-an)/40,0,.8)); defaut=[]                       # valeurs sûres, pour un profil qui n'a encore rien regardé
     for M in(ok&~A&~DOC&(vo>=50000),ok&kid): o=np.where(M)[0]; o=o[np.argsort(-pop[o])][:ND]; defaut+=[int(x)+1 for x in o]+[0]*(ND-len(o))
-    tete=np.array([0x4e50,2,n,V,len(tm),ND,0,0],'<u4')
+    sig=int(now.timestamp())//60; tete=np.array([0x4e50,2,n,V,len(tm),ND,sig,0],'<u4')
     b=tete.tobytes()+np.array(I,'<u4').tobytes()+off.tobytes()+np.array([x for x,_ in tm],'<u4').tobytes()+VO.astype('<u2').tobytes()+np.array([k for _,k in tm],'<u2').tobytes()+np.array(defaut,'<u2').tobytes()+drap.tobytes()+b''.join(fiches)
-    os.makedirs(OUT,exist_ok=True); open(OUT+'/base.bin','wb').write(b); etat={'maj':now.isoformat(timespec='minutes'),'titres':n,'conseillables':int(ok.sum()),'enfants':int((ok&kid).sum()),'octets':len(b)}; json.dump(etat,open(OUT+'/base.json','w')); print(etat); return I,VO,fiches,ok,kid
+    ge=np.array([sum(1<<k for k,G in enumerate(PLUS) if G&(L[i][2] or set(GEN[r]))) for r,i in enumerate(I)],'<u2'); po=np.clip(pop*1000,0,1000).astype('<u2')      # genres et valeur sûre, pour les lignes de genre propres à chaque profil
+    os.makedirs(OUT,exist_ok=True); open(OUT+'/plus.bin','wb').write(np.array([0x4e51,n,sig,0],'<u4').tobytes()+ge.tobytes()+po.tobytes()+np.array([int(((ge>>g)&1)[ok].sum()) for g in range(len(PLUS))],'<u2').tobytes()+np.array([z for g in range(len(PLUS)) for M in [[int(k)+1 for k in np.argsort(-pop,kind='stable') if ok[k] and (ge[k]>>g)&1][:120]] for z in M+[0]*(120-len(M))],'<u2').tobytes());      # puis, par genre, l'effectif et les 120 valeurs sûres
+    open(OUT+'/base.bin','wb').write(b); etat={'maj':now.isoformat(timespec='minutes'),'titres':n,'conseillables':int(ok.sum()),'enfants':int((ok&kid).sum()),'octets':len(b)}; json.dump(etat,open(OUT+'/base.json','w')); print(etat); return I,VO,fiches,ok,kid
 def main():
     from zoneinfo import ZoneInfo
     now=D.datetime.now(ZoneInfo('Europe/Paris')); cache=lire('base-cache/imdb.json',{}); essai=os.environ.get('RECOLTE')      # essai local : relire la dernière récolte
