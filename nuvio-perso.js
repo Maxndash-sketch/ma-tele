@@ -21,13 +21,15 @@ async function base(){ if(B&&Date.now()-BLE<36e5) return B; const [r,q,v]=await 
 export function condenser(vus,encours,b,biblio=[]){                       // une entrée par titre : rang dans la base, film ou série, part vue, nombre d'épisodes, dernière date, présence en bibliothèque
   const S=new Map(), prend=r=>{ const film=r.content_type==='movie', i=String(r.content_id||''); if(!i) return null; const k=rang(b,i,film), c=k<0?i:k; let s=S.get(c); if(!s) S.set(c,s={k,k0:i,film,p:0,e:new Set(),d:0,l:0}); return s },
     pose=(r,quand,part)=>{ if(r.season===0) return; const s=prend(r); if(!s) return; if(quand>s.d) s.d=quand; if(s.film) s.p=Math.max(s.p,part); else if(part>=.75) s.e.add((r.season??1)*1e4+(r.episode??0)); else s.p=Math.max(s.p,part) };
-  for(const r of vus) pose(r,+r.watched_at||0,1); for(const r of encours) if(r.duration>0) pose(r,+r.last_watched||0,r.position/r.duration); for(const r of biblio){ const s=prend(r); if(s) s.l=+r.added_at||1 } return [...S.values()] }
+  for(const r of vus) pose(r,+r.watched_at||0,1); for(const r of encours) if(r.duration>0) pose(r,+r.last_watched||0,r.position/r.duration); for(const r of biblio){ const s=prend(r); if(s) s.l=+r.added_at||1 }
+  // dessins animés du catalogue enfants vus sur un profil d'adulte : un enfant a emprunté la télé, ils comptent trois fois moins (sauf s'ils sont presque la moitié du profil)
+  const H=[...S.values()], fin=H.reduce((m,h)=>Math.max(m,h.d),0), petit=h=>h.k>=0&&(b.dr[h.k]&2)&&b.ge&&(b.ge[h.k]>>9&1), pd=h=>h.d?(h.film?1:Math.min(1.6,.6+h.e.size/8))*Math.exp(-(fin-h.d)/JOUR/60):0; let t=0,q=0; for(const h of H){ const w=pd(h); t+=w; if(petit(h)) q+=w } if(q&&q<.45*t) for(const h of H) if(petit(h)) h.z=.3; return H }
 const hasard=(k,j)=>{ let x=(k*2654435761^j*40503)>>>0; x^=x>>>13; x=Math.imul(x,1274126177)>>>0; return ((x^x>>>16)>>>0)/4294967296 };
 // genres du moment : ce qui vient d'être regardé compte le plus (un mois), la bibliothèque compte moins ; comparé à la place du genre dans le catalogue, pour que « Drames » ne gagne pas toujours
-export function genresDuMoment(H,b,now){ if(!b.ge) return []; const ng=GENRES.length, G=new Float32Array(ng); let t=0; for(const h of H){ if(h.k<0) continue; const n=h.e.size, vu=h.film?h.p>=.5:n>=2; let w=vu&&h.d?(h.film?1:Math.min(1.6,.6+n/8))*(.12+.88*Math.exp(-(now-h.d)/JOUR/30)):0; if(h.l) w+=.3*Math.exp(-(now-h.l)/JOUR/120); if(w<=0) continue; t+=w; for(let g=0,x=b.ge[h.k];x;g++,x>>=1) if(x&1) G[g]+=w }
+export function genresDuMoment(H,b,now){ if(!b.ge) return []; const ng=GENRES.length, G=new Float32Array(ng); let t=0; for(const h of H){ if(h.k<0) continue; const n=h.e.size, vu=h.film?h.p>=.5:n>=2; let w=vu&&h.d?(h.film?1:Math.min(1.6,.6+n/8))*(.12+.88*Math.exp(-(now-h.d)/JOUR/30)):0; if(h.l) w+=.3*Math.exp(-(now-h.l)/JOUR/120); if(h.z) w*=h.z; if(w<=0) continue; t+=w; for(let g=0,x=b.ge[h.k];x;g++,x>>=1) if(x&1) G[g]+=w }
   if(t<.8) return []; const O=[]; for(let g=0;g<ng;g++) if(G[g]>=.12*t) O.push([g,G[g]/(b.df[g]+30)**.4]); return O.sort((x,y)=>y[1]-x[1]).map(x=>x[0]) }
 // ce qu'un profil laisse voir aux autres : ses titres bien suivis du moment, rien d'autre
-export function signaux(H,b,now){ const O=[]; for(const h of H){ if(h.k<0) continue; const a=(now-h.d)/JOUR, n=h.e.size, id=b.id[h.k];
+export function signaux(H,b,now){ const O=[]; for(const h of H){ if(h.k<0||h.z) continue; const a=(now-h.d)/JOUR, n=h.e.size, id=b.id[h.k];
     if(h.film){ if(h.p>=.75&&a<=45) O.push([id,'f',.7,h.d]) } else if(n>=3&&a<=14) O.push([id,'s',Math.min(1,.5+n/20),h.d]); else if(n>=8&&a<=60) O.push([id,'d',.6,h.d]);
     if(h.l&&!n&&h.p<.75&&(now-h.l)/JOUR<=60) O.push([id,'b',.35,h.l]) }
   return O.sort((x,y)=>y[3]-x[3]).slice(0,16) }
@@ -37,7 +39,7 @@ export function carnet(H,b,now){ const L=H.filter(h=>h.k>=0), dit=h=>{ const f=f
 // sélection du jour, écrite par Claude dans l'espace KV : { jour, l:[[id, phrase, fiche si le titre n'est pas dans la base]] }
 const CLAUDE='Sélectionné par Claude, inspiré par vous';
 export function selection(X,H,b,enfants,now,deja){ if(!X?.l||now-Date.parse(X.jour)>8*JOUR) return []; const vus=new Set(H.map(h=>h.k)), brut=new Set(H.filter(h=>h.k<0).map(h=>h.k0)), O=[];
-  for(const [id,mot,f] of X.l){ const k=rang(b,id,true); const plein=k>=0&&(b.dr[k]&1)===1; if((k>=0?vus.has(k):brut.has(id))||(!plein&&!f)) continue; if(enfants&&(k<0||(b.dr[k]&3)!==3)) continue; if(deja.has(id)||O.some(m=>m.id===id)) continue;
+  for(const [id,mot,f] of X.l){ const k=rang(b,id,true); const plein=k>=0&&(b.dr[k]&1)===1; if((k>=0?vus.has(k):brut.has(id))||(!plein&&!f)) continue; if(enfants&&!(k>=0&&(b.dr[k]&3)===3)&&!f?.e) continue;      // Kids : catalogue enfants vérifié, sinon rien if(deja.has(id)||O.some(m=>m.id===id)) continue;
     const m=plein?carte(b,k,'',''):{id,type:f.t,name:f.n,poster:IMG+f.p,background:f.b?IMG+f.b:undefined,description:f.d,releaseInfo:f.a,genres:f.g||[],...(f.i?{imdbRating:f.i}:{})}; m.description='✨ '+mot+'\n\n'+(m.description||''); O.push(m); if(O.length>=20) break }
   return O.length>=4?O:[] }
 const DIT={s:'Suivi en ce moment par ',d:'Dévoré par ',f:'Vu récemment par ',b:'Dans la bibliothèque de '}, ORDRE='sdfb';
@@ -48,8 +50,8 @@ export function conseiller(H,b,enfants,now,deja=new Set(),P=new Map()){
   const {n,V,vo,dr}=b, S=new Float32Array(n), M=new Float32Array(n), C=new Int32Array(n).fill(-1), pris=new Uint8Array(n), j=Math.floor(now/JOUR), veut=enfants?3:1; for(const h of H) if(h.k>=0) pris[h.k]=1;
   for(const i of deja){ const k=rang(b,i,true); if(k>=0) pris[k]=1; const q=/^tmdb/.test(i)?rang(b,i,false):-1; if(q>=0) pris[q]=1 }
   let films=0, series=0, plusSerie=0, plusFilm=0; const forts=[], garde=new Set(), T0=[];      // T0 : titres touchés, pour ne jamais parcourir toute la base
-  for(const h of H){ if(h.k<0||(!h.d&&!h.l)) continue; const age=(now-(h.d||h.l))/JOUR, ne=h.e.size; let w=!h.d?.3:h.film?(h.p>=.75?1:h.p>=.25?.35:age>7?-.15:.1):(ne>=3?Math.min(1.3,.6+Math.log2(ne)/6):ne===2?.4:ne===1?(age>30?-.15:.3):age>30?-.15:.1); if(h.l&&h.d&&w>0) w*=1.15; if(!h.d) garde.add(h.k);
-    if(w>0) w*=.3+.7*Math.exp(-age/90); if(h.d&&w>=.12&&(h.film?h.p>=.75:ne>=1)) forts.push([h.d,h.k,h.film]); if(w>0) h.film?films+=w:series+=w; if(h.film) plusFilm=Math.max(plusFilm,h.d); else plusSerie=Math.max(plusSerie,h.d);
+  for(const h of H){ if(h.k<0||(!h.d&&!h.l)) continue; const age=(now-(h.d||h.l))/JOUR, ne=h.e.size; let w=!h.d?.3:h.film?(h.p>=.75?1:h.p>=.25?.35:age>7?-.15:.1):(ne>=3?Math.min(1.3,.6+Math.log2(ne)/6):ne===2?.4:ne===1?(age>30?-.15:.3):age>30?-.15:.1); if(h.l&&h.d&&w>0) w*=1.15; if(h.z&&w>0) w*=h.z; if(!h.d) garde.add(h.k);
+    if(w>0) w*=.3+.7*Math.exp(-age/90); if(h.d&&w>=.12&&(h.film?h.p>=.75:ne>=1)) forts.push([h.z?h.d-1e13:h.d,h.k,h.film]); if(w>0) h.film?films+=w:series+=w; if(h.z) ; else if(h.film) plusFilm=Math.max(plusFilm,h.d); else plusSerie=Math.max(plusSerie,h.d);
     for(let q=h.k*V*2,f=q+V*2;q<f&&vo[q];q+=2){ const k=vo[q]-1; if((dr[k]&veut)!==veut||pris[k]) continue; const z=Math.max(0,(vo[q+1]-300)/600), s=w*z*z; if(S[k]===0&&s!==0) T0.push(k); S[k]+=s; if(s>M[k]){M[k]=s;C[k]=h.k} } }
   const peu=films+series<1.5, aime=genresDuMoment(H,b,now);
   let masque=0; for(const g of aime.slice(0,3)) if(g!==3) masque|=1<<g;      // un drame de plus ne suffit pas à faire un point commun

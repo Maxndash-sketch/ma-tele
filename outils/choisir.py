@@ -20,7 +20,7 @@ def cherche(titre,an,film):
         if s>=3.4 and (best is None or s>best[0]): best=(s,x)
     return best and best[1]
 def main():
-    C={str(c['p']):c for c in json.load(open(sys.argv[1],encoding='utf-8'))}; I=json.load(open(sys.argv[2],encoding='utf-8')); B=base(); R={}; fois={}
+    C={str(c['p']):c for c in json.load(open(sys.argv[1],encoding='utf-8'))}; I=json.load(open(sys.argv[2],encoding='utf-8')); B=base(); R={}; fois={}; E={t[0] for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{l.split()[0] for l in http('https://raw.githubusercontent.com/Maxndash-sketch/ma-tele/main/donnees/kids-retirer.txt').decode().splitlines() if l.startswith('tt')}
     for p,L in I.items():
         c=C.get(p)
         if not c: print('profil inconnu :',p); continue
@@ -42,12 +42,12 @@ def main():
             if i in acc: non("déjà sur l'accueil"); continue
             if any(o[0]==i for o in O): non('en double'); continue
             if fois.get(i,0)>=2: non('déjà choisi pour deux autres profils'); continue
-            if c['s']=='e' and B.get(n,0)&3!=3: non('hors du catalogue enfants vérifié'); continue
+            if c['s']=='e' and i not in E: non('hors du catalogue enfants vérifié'); continue
             if not 20<=len(mot)<=220: non(f'phrase de {len(mot)} caractères (20 à 220)'); continue
-            o=[i,mot]
-            if not B.get(n,0)&1:      # fiche absente ou réduite dans la base
+            o=[i,mot]; plein=B.get(n,0)&(3 if c['s']=='e' else 1)==(3 if c['s']=='e' else 1)
+            if not plein:      # fiche absente ou réduite dans la base
                 if not k.get('posterUrl'): non("pas d'affiche"); continue
-                bd=(k.get('backdrops') or [{}])[0].get('backdropUrl') or ''; o.append({'t':'movie' if film else 'series','n':k['title'],'p':k['posterUrl'],'b':bd,'d':(k.get('shortDescription') or '')[:300],'a':str(k.get('originalReleaseYear') or ''),'g':[g['translation'] for g in k.get('genres') or []][:3],**({'i':str(k['scoring']['imdbScore'])} if (k.get('scoring') or {}).get('imdbScore') else {})})
+                bd=(k.get('backdrops') or [{}])[0].get('backdropUrl') or ''; o.append({'t':'movie' if film else 'series','n':k['title'],'p':k['posterUrl'],'b':bd,'d':(k.get('shortDescription') or '')[:300],'a':str(k.get('originalReleaseYear') or ''),'g':[g['translation'] for g in k.get('genres') or []][:3],**({'e':1} if c['s']=='e' else {}),**({'i':str(k['scoring']['imdbScore'])} if (k.get('scoring') or {}).get('imdbScore') else {})})
             O.append(o); fois[i]=fois.get(i,0)+1; print(f"  profil {p} + {k['title']} ({k.get('originalReleaseYear')}) {i} {', '.join(sur[:3]) or 'location ou achat'}{' [fiche jointe]' if len(o)>2 else ''}")
         R[p]=O; print(f"profil {p} : {len(O)} titres retenus"+('' if len(O)>=8 else ' — compléter avec d\'autres idées'))
     json.dump(R,open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':')); print('écrit',sys.argv[3],os.path.getsize(sys.argv[3]),'octets')
