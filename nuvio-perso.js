@@ -153,12 +153,15 @@ export async function avancer(K,code,c,q){ const j=c.jeton, cs='sauve:'+code+':'
 const CASES=['comedie','action','policier','drame','science-fiction','fantastique','horreur','romance','documentaire','animation','guerre-histoire','western','famille'];      // même ordre que GENRES
 export function ranger(L,o){ const i=L.findIndex(c=>c.id==='par-genre'); if(i<0) return null; const f=L[i].folders||[], de=x=>CASES.findIndex(c=>[...(x.sources||[]),...(x.catalogSources||[])].some(s=>s.catalogId===c+'-films'||s.catalogId===c+'-series')), base=[...f].sort((x,y)=>ORIGINE.indexOf(de(x))-ORIGINE.indexOf(de(y))), tete=o.map(g=>base.find(x=>de(x)===g)).filter(Boolean), n=[...tete,...base.filter(x=>!tete.includes(x))]; if(n.length!==f.length) return null; return L.map((c,k)=>k===i?{...c,folders:n}:c) }
 const ORIGINE=[0,1,2,3,4,5,6,7,8,11,10,9,12];      // ordre de départ des cases, repris pour les genres sans préférence
-export async function suivre(K,code,c,x,ici){ const j=c.jeton, S=await K.get('suivi:'+code,'json'); let fait=''; const de=S?.[x.p], jour=Math.floor(Date.now()/JOUR);
+export async function suivre(K,code,c,x,ici,N){ const j=c.jeton, S=await K.get('suivi:'+code,'json'); let fait=''; const de=S?.[x.p], jour=Math.floor(Date.now()/JOUR);
   if(de&&ici){ const A=await lisAddons(j), L=preparer(A[de]||[],{ici,code,p:x.p,memeProfil:false}); if((A[de]||[]).length>=3&&!pareil(nu(L),nu(A[x.p]||[]))){ await K.put(`avant:${code}:${x.p}`,JSON.stringify({date:Date.now(),addons:A[x.p]})); await ecrisAddons(j,x.p,L); fait+=' addons' } }
   const V=await fetch(GH+'collections.json',{cf:{cacheTtl:600}}).then(r=>r.ok?r.json():null).catch(()=>null), jeu=V?.jeux?.[x.s]; if(jeu?.length&&x.v!==V.version){ const a=await lisColl(j,x.p), ids=new Set(jeu.map(z=>z.id)), n=[...jeu,...a.filter(z=>!ids.has(z.id)&&!(V.retirer||[]).includes(z.id))]; if(!pareil(a,n)){ await K.put(`avant:${code}:${x.p}:c`,JSON.stringify({date:Date.now(),collections:a})); await ecrisColl(j,x.p,n); if((await lisColl(j,x.p)).length!==n.length){ await ecrisColl(j,x.p,a); throw new Error('collections non relues, remises comme avant') } fait+=' collections' } x.v=V.version; x.og=''; x.oj=0 }
   // cases de « Par genre » dans l'ordre des goûts du profil, une fois par jour au plus
   if(x.s==='g'&&x.oj!==jour){ const r=await K.get(cle(code,x.p,false),'json'), o=r?.g?.slice(0,5)||[]; if(r){ x.oj=jour; if(o.length&&x.og!==o.join()){ const a=await lisColl(j,x.p), n=ranger(a,o); if(n&&!pareil(a,n)){ await ecrisColl(j,x.p,n); if(!pareil(await lisColl(j,x.p),n)){ await ecrisColl(j,x.p,a); throw new Error('ordre des genres non relu, remis comme avant') } fait+=' genres' } x.og=o.join() } } }
+  // Nika : même principe, d'après les genres calculés par nika-perso
+  if(x.s==='n'&&N&&x.oj!==jour){ const g=(await N.get('listes','json'))?.g; if(g?.length){ x.oj=jour; const o=g.slice(0,5); if(x.og!==o.join()){ const a=await lisColl(j,x.p), i=a.findIndex(c=>c.id==='nika-genres'), f=a[i]?.folders||[], de=y=>(y.sources||y.catalogSources||[])[0]?.catalogId?.replace('genre-',''), tete=o.map(q=>f.find(y=>de(y)===q)).filter(Boolean), base=[...f].sort((y,z)=>GENRES_N.indexOf(de(y))-GENRES_N.indexOf(de(z))), n=a.map((c,k)=>k===i?{...c,folders:[...tete,...base.filter(y=>!tete.includes(y))]}:c); if(i>=0&&tete.length&&!pareil(a,n)){ await ecrisColl(j,x.p,n); if(!pareil(await lisColl(j,x.p),n)){ await ecrisColl(j,x.p,a); throw new Error('ordre des genres de Nika non relu, remis comme avant') } fait+=' genres' } x.og=o.join() } } }
   return fait }
+const GENRES_N=['isekai','action','aventure','fantastique','comedie','drame','romance','shounen','seinen','shoujo','tranche-de-vie','mecha','horreur'];
 
 // animés à cocher : les plus proches des goûts de Nika, lus dans l'espace du serveur nika-perso (liaison « N »)
 async function animes(N,M){ if(!N) return []; const [L,F]=await Promise.all([N.get('listes','json'),fetch(GH+'nika/fiches.json',{cf:{cacheTtl:3600}}).then(r=>r.json())]), im=u=>String(u||'').replace(/^~/,'https://image.tmdb.org/t/p/'); if(!L) return []; return Object.keys(F).filter(i=>{ const s=L.st[i]; return s!=='fini'&&s!=='ajour' }).map(i=>[i,L.aff[i]||0]).sort((x,y)=>y[1]-x[1]).slice(0,220).map(([i])=>[i,'s',F[i][0],'',im(F[i][1])]) }
@@ -190,7 +193,7 @@ const serveur={
       if(L.length>1&&L[tour%L.length]!==code) continue;
       try{ const kp='profils:'+code, anc=await K.get(kp), R=anc?JSON.parse(anc):null, rg=Math.floor(tour/L.length), i=R?.l?.length?rg%R.l.length:0;
         if(!R?.le||(i===0&&now-R.le>36e5*6)){ await relire(K,code,c,R,now); continue }
-        const x=R.l[i], f=x.a?await suivre(K,code,c,x,R.ici):''; if(f) console.log('mise à jour',x.p,f);
+        const x=R.l[i], f=x.a?await suivre(K,code,c,x,R.ici,env.N):''; if(f) console.log('mise à jour',x.p,f);
         await tenir(K,code,c,x,now);
         const t=JSON.stringify(R); if(t!==anc) await K.put(kp,t) }catch(x){ console.log('passage',String(x.message||x)) } } }
 };

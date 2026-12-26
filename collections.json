@@ -1,1 +1,198 @@
-{"version":"0","jeux":{},"retirer":[]}
+{
+ "version": "2026-12-26a",
+ "jeux": {
+  "g": [
+   {
+    "id": "a-decouvrir",
+    "title": "À découvrir",
+    "folders": [
+     {
+      "id": "nouveautes",
+      "title": "Nouveautés",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "nouveau-films"
+       },
+       {
+        "type": "series",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "nouveau-series"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/nouveautes.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "nouveau-films"
+       },
+       {
+        "type": "series",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "nouveau-series"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "a-la-tele",
+      "title": "À la télé cette semaine",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "tele-semaine"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/a-la-tele.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "tele-semaine"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "gratuit",
+      "title": "Gratuit",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "chaines"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/gratuit.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "chaines"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "animes-moment",
+      "title": "Animés du moment",
+      "sources": [
+       {
+        "type": "series",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "animes-moment"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/animes.webp",
+      "catalogSources": [
+       {
+        "type": "series",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "animes-moment"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "pepites",
+      "title": "Pépites du jour",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "pepites"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/pepites.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "pepites"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "bientot-retires",
+      "title": "Bientôt retirés",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "derniere-chance"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/bientot-retires.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "derniere-chance"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "deja-vus",
+      "title": "Déjà vus",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": false
+   }
+  ]
+ },
+ "retirer": []
+}

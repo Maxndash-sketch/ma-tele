@@ -46,7 +46,11 @@ export function calculer(H,G,now){
     for(let i=0;i<S.length;i++) if(S[i]*w[i][1]>m){ m=S[i]*w[i][1]; g=w[i][0] }
     const comm=[]; if(g>=0){ for(let j=8;j<44&&b[g+j];j+=2) if(V[b[g+j]]) comm.push([V[b[g+j]],G.v[b[g+j]-1]]); comm.sort((x,y)=>y[0]-x[0]) } return [I[k],b[o+1],g<0?null:I[g/60],comm.slice(0,4).map(x=>x[1])] });
   const finis=cles.filter(i=>st[i]==='fini').sort((x,y)=>(H[x].x?1:0)-(H[y].x?1:0)||H[y].d-H[x].d).map(i=>[i,H[i].t,H[i].d,Math.max(H[i].e.length,b[pos.get(i)+3]||0),H[i].x?1:0]);
-  const titres={}; for(const i of cles) titres[i]=H[i].t; return {aff,st,pour,finis,titres,n:cles.length} }
+  const titres={}; for(const i of cles) titres[i]=H[i].t;
+  // genres du moment, pour l'ordre des cases (rangées par nuvio-perso) : ce qui est regardé, comparé à la place du genre dans le catalogue, ce dernier mois surtout
+  const mot={isekai:'Isekai',action:'Action',aventure:'Adventure',comedie:'Comedy',drame:'Drama',fantastique:'Fantasy',romance:'Romance',horreur:'Horror','tranche-de-vie':'Slice of Life',mecha:'Mecha',shounen:'Shounen',seinen:'Seinen',shoujo:'Shoujo'}, Q=new Float64Array(G.v.length+1), Z=new Float64Array(G.v.length+1); for(const i of cles){ const o=pos.get(i), h=H[i]; if(o==null||h.e.length<2&&!h.x) continue; const p=h.x?.15:.1+.9*Math.exp(-(now-h.d)/JOUR/30); for(let j=o+8;j<o+44&&b[j];j+=2) Q[b[j]]+=p*Math.min(1,b[j+1]/500) }
+  for(let k=0,o=0;k<N;k++,o+=60) for(let j=o+8;j<o+44&&b[j];j+=2) Z[b[j]]++; const g=Object.keys(mot).map(k=>{ const t=G.v.indexOf(mot[k])+1; return [k,t?Q[t]/(Z[t]+20)**.5:0] }).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  return {aff,st,pour,finis,titres,g,n:cles.length} }
 export function trier(metas,L,mode){                                     // retire le terminé et le déjà à jour, puis classe : pertinence par paliers, puis date
   const X=[]; metas.forEach((m,o)=>{ const s=L.st[m.id]; if(s==='fini'||s==='ajour') return; if(mode==='suivis'?s!=='commence':(mode==='episodes'&&s==='commence')) return; X.push([m,L.aff[m.id]||0,o]) });
   if(mode!=='suivis'&&L.n) X.sort((a,b)=>Math.floor(b[1]/20)-Math.floor(a[1]/20)||a[2]-b[2]); return X.map(x=>x[0]) }
