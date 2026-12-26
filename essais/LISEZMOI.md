@@ -20,3 +20,5 @@ node restauration.mjs     # panne, relance, puis retour à la première sauvegar
 `npx esbuild nuvio-perso.js --minify --charset=utf8 --format=esm --outfile=serveurs/nuvio-perso.js`
 
 Sans accès au site, `node base-fausse.mjs` crée dans `donnees/` une petite base inventée : `node serveur.mjs` tourne alors en entier hors ligne (72 contrôles).
+
+`python3 essais/generer.py` fait tourner tout le calcul des listes avec des titres inventés, sans réseau : à lancer avant chaque envoi qui touche aux programmes Python.

@@ -202,6 +202,12 @@ def habiller(L,secondes=None):
         if c and len(c)>3 and c[3] and not m.get('description'): m['description']=c[3]
     if seuls: print('inconnus de TMDB, à vérifier à la main :',sorted(seuls)[:40])
     return sum(bool(m.get('logo')) for m in L)
+def uniques(listes):
+    """Deux fiches JustWatch du même titre peuvent se rejoindre après correction : on garde la première."""
+    for k,L in listes.items():
+        U={}
+        for m in L: U.setdefault(m['id'],m)
+        listes[k]=list(U.values())
 def tour(D): return [m for r in range(max(map(len,D),default=0)) for L in D for m in L[r:r+1]]      # le haut de chaque liste d'abord
 def catalogue_fr(deja):
     """Animés du moment et Pépites du jour (Catalogue FR), sans les titres déjà montrés plus haut. Les années suivent le calendrier."""
@@ -275,11 +281,7 @@ def main():
         GN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; GE={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in GN}
     logos=habiller([m for c in cats.values() for m in c]+[m for k,c in C.items() if k not in NV or k=='movie/derniere-chance' for m in c[:15]]+[m for c in GE.values() for m in c[:6]]); C|=GE; NN|=GN
     habiller(tour(list(C.values())),150)      # le reste des cases, petit à petit : numéros vérifiés et logos, gardés d'un calcul à l'autre
-    for D in(cats,C):      # deux fiches JustWatch du même titre peuvent se rejoindre après correction
-        for k,L in D.items():
-            U={}
-            for m in L: U.setdefault(m['id'],m)
-            D[k]=list(U.values())
+    uniques(cats); uniques(C)
     garder(IDENTIFIANTS,dict(sorted(VRAIS.items()))); print('numéros corrigés :',len(VRAIS))
     if min(len(cats['movie/top-france-films']),len(cats['series/top-france-series']),len(row))<8: sys.exit('Résultat trop maigre : rien n’est publié, la version précédente reste en place.')
     man={'id':'fr.maxndash.matele','version':'1.7.0','name':'Ma télé','description':'Tendances France toutes plateformes et films à la télé, mis à jour chaque jour.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
