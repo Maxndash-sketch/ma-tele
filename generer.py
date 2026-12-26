@@ -5,8 +5,8 @@ Aucune clé. Sortie : dossier public/ (manifest.json, catalog/…, semaine.json)
 import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
-from commun import SITE,IDENTIFIANTS,VRAIS,http,norm,ecrivain,lire,garder,secours,masquer,sombre,vrai
-import kids,nika,classements,chaines,nouveautes,genres
+from commun import SITE,IDENTIFIANTS,VRAIS,http,norm,ecrivain,lire,garder,secours,masquer,sombre,vrai,est_anime
+import kids,nika,classements,chaines,nouveautes,genres,famille
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
 FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType availableTo package{clearName}}'''
@@ -64,6 +64,7 @@ def meta(x,typ,pre=''):
        'genres':[g['translation'] for g in c.get('genres') or []][:3]}
     if bd: m['background']=IMG+bd if bd.startswith('/') else bd
     if i.get('tmdbId'): m['_t']=str(i['tmdbId'])
+    if est_anime(mid,c): m['_a']=1
     r=(c.get('scoring') or {}).get('imdbScore')
     if r: m['imdbRating']=str(r)
     if typ=='movie' and c.get('runtime'): m['runtime']=f"{c['runtime']} min"
@@ -292,6 +293,11 @@ def main():
     for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang,habiller)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
+    try: etat['sans_animes']=famille.run(w,OUT,man,cats|C)
+    except Exception as e: print('PANNE sans-animes',repr(e)); etat['pannes'].append('sans-animes')
+    if 'sans_animes' not in etat:      # la version en ligne est reprise ; si elle manque aussi, controle.py bloque la publication
+        try: secours(w,famille.DOSSIER)
+        except Exception as e: print('PANNE sans-animes, reprise impossible',repr(e)[:120])
     w('etat.json',etat)
     if not histo or (NOW.date()-D.date.fromisoformat(max(histo))).days>=7:
         histo[NOW.date().isoformat()]={t:[m['id'] for m in cats[c]] for t,c in(('movie','movie/top-france-films'),('series','series/top-france-series'))}

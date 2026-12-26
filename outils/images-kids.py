@@ -268,6 +268,30 @@ CHAINES={
  'sur-hbo':lambda t:tele(['HBO Max'],'#7a3fe0','#9159ec','#24104f','#d6bcff',61,'#120629'),
  'sur-paramount':lambda t:tele(['Paramount+'],'#19b5c9','#46c8d8','#0b3a66','#fff',50,'#051d36'),
  'sur-apple':lambda t:tele(['Apple TV+'],'#c9d1dc','#dbe1e9','#3a4150','#8a94a6',55,'#171b24')}
+# --- profil d'adulte partagé avec un enfant : cases sans personnage connu, mêmes couleurs vives ---
+def visage(x,y,q=1,joue='#ff9db3'): return oeil(x-20*q,y,9*q)+oeil(x+20*q,y,9*q)+c(x-34*q,y+15*q,6*q,joue)+c(x+34*q,y+15*q,6*q,joue)+l(f'M{x-13*q:.1f} {y+17*q:.1f} Q{x} {y+31*q:.1f} {x+13*q:.1f} {y+17*q:.1f}','#2b2140',4*q)
+def esprit(t):
+    s=FOND('#ff7a59')+c(362,122,118,'#ff9b80')+e(360,276,210,46,'#d9533a')
+    for x,y,q in((52,50,10),(140,82,8),(212,36,9)): s+=etoile(x,y,q,'#ffd9a0')
+    coeur=lambda f:p('M0 46 C-74 -4 -52 -62 0 -30 C52 -62 74 -4 0 46Z',f,stroke=f,stroke_width=8,stroke_linejoin='round')
+    s+=g(coeur('#ffd84d'),312,150,-14,1.12)+g(visage(0,-6,.86,'#ffb03a'),312,150,-14)+g(coeur('#ff5fa2'),412,138,13,1.0)+g(visage(0,-6,.8,'#ff9fce'),412,138,13)
+    return s+''.join(eclat(x,y,9) for x,y in((362,50),(290,70),(456,66)))+titre(['Dans le','même esprit'],fond='#6b1d0c')
+def mieux(t):
+    s=FOND('#3d6bff')+c(362,124,118,'#6189ff')+e(360,276,210,46,'#2648c4')
+    for x,y,q in((56,48,10),(150,78,8),(222,34,9)): s+=etoile(x,y,q,'#a9c0ff')
+    s+=l('M306 92 C262 88 268 150 322 152 M418 92 C462 88 456 150 402 152','#f5a800',13)+p('M300 70 H424 C424 140 402 176 362 178 C322 176 300 140 300 70Z','#ffd03a')+r(292,60,140,20,10,'#ffe27a')+r(351,174,22,30,4,'#f5a800')+r(318,200,88,22,9,'#8a4b1f')+r(330,192,64,14,6,'#f5a800')
+    return s+visage(362,112,1,'#ffad4d')+etoile(362,36,17,'#fff')+''.join(eclat(x,y,9) for x,y in((288,46),(444,50),(456,172)))+titre(['Le meilleur'],fond='#0d1f66')
+def une(t):
+    s=FOND('#8a4fe0')+c(364,126,118,'#a873ef')+e(360,276,210,46,'#6430b5')
+    for x,y,q in((52,52,10),(144,84,8),(214,38,9)): s+=etoile(x,y,q,'#cfb0ff')
+    s+=l('M340 60 L316 28 M390 60 L414 28','#ff8a3d',8)+c(315,26,9,'#ffd84d')+c(415,26,9,'#ffd84d')+r(280,58,168,130,26,'#ff8a3d')+r(296,74,136,98,16,'#fff3d6')+r(310,186,20,26,8,'#d9651d')+r(398,186,20,26,8,'#d9651d')
+    return s+visage(364,112,1.15)+titre(['À la une'],fond='#2a0c5c')
+def petits(t):
+    s=FOND('#6fd3f2')+c(362,126,118,'#a3e5f8')+e(120,278,250,40,'#48b06a')+e(400,274,190,42,'#48b06a')
+    for x,y in((52,56),(146,36),(222,80)): s+=e(x,y,27,10,'#d6f4fc')+e(x+12,y-6,16,10,'#d6f4fc')
+    s+=e(338,234,15,8,'#ff8a1f')+e(384,234,15,8,'#ff8a1f')+e(362,184,64,52,'#ffd43a')+g(e(0,0,20,30,'#f5b800'),306,180,28)+g(e(0,0,20,30,'#f5b800'),418,180,-28)+c(362,104,50,'#ffd43a')+l('M362 56 C358 42 346 40 344 30 M364 55 C366 42 376 40 380 32','#f5b800',7)
+    return s+oeil(342,98,10)+oeil(382,98,10)+c(326,116,7,'#ffa94d')+c(398,116,7,'#ffa94d')+p('M346 112 Q362 102 378 112 Q362 132 346 112Z','#ff8a1f',stroke='#ff8a1f',stroke_width=4,stroke_linejoin='round')+titre(['Pour','les petits'],fond='#0c4a63')
+FAMILLE={'da-esprit':esprit,'da-mieux':mieux,'da-une':une,'da-petits':petits}
 # --- rendu ---
 def rendre(svg):      # dessiné en double taille puis réduit : contours nets
     b=subprocess.run(['rsvg-convert','-z','2'],input=page(svg).encode(),capture_output=True,check=True).stdout; return Image.open(io.BytesIO(b)).convert('RGB').resize((480,270),Image.LANCZOS)
@@ -289,6 +313,6 @@ def animation(L,k):
     open(os.path.join(ICI,k+'.gif'),'wb').write(b.getvalue()); return b.tell(),n
 if __name__=='__main__':
     os.makedirs(ICI,exist_ok=True); seuls=set(sys.argv[1:])
-    for k,f in(MONDES|GRANDS|UNIVERS|CHAINES).items():
+    for k,f in(MONDES|GRANDS|UNIVERS|CHAINES|FAMILLE).items():
         if seuls and k not in seuls: continue
         im=rendre(f(0)); w=couverture(im,k); a=animation([im]+[rendre(f(i/N)) for i in range(1,N)],k) if k in MONDES else ''; print(k,w,a,flush=True)

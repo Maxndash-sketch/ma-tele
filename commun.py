@@ -36,7 +36,7 @@ def masquer(out):
     """Listes réservées aux cases des collections. L'application mobile stable (1.0.1) ignore « showInHome » : un genre obligatoire les cache partout.
     Les collections les appellent avec genre=Tout ; l'ancienne adresse reste valable."""
     n=0
-    for d in('','kids/','nika/'):
+    for d in('','kids/','nika/','sans-animes/'):
         p=os.path.join(out,d+'manifest.json'); m=lire(p,None)
         for c in (m or {}).get('catalogs') or []:
             if c.get('showInHome') is not False or any(e.get('isRequired') and e['name']!='genre' for e in c.get('extra',[])): continue
@@ -46,6 +46,12 @@ def masquer(out):
     print('listes masquées :',n)
 IDENTIFIANTS='donnees/identifiants.json'; VRAIS=lire(IDENTIFIANTS,{})      # {'series|tt36673540':'tt22181250'} : numéros IMDb de JustWatch inconnus de TMDB, remplacés par le bon
 def vrai(typ,i): return VRAIS.get(f'{typ}|{i}',i)
+# animés : dessins animés produits en Asie sans pays occidental, titres de la recherche Nika, et corrections à la main (donnees/animes.txt)
+ASIE={'JP','KR','CN','TW'}; OUEST={'US','GB','CA','AU','NZ','IE','FR','BE','LU','CH','ES','IT','DE','AT','NL','DK','SE','NO','FI'}
+AMAIN={l.split()[1]:l[0]=='+' for l in (open('donnees/animes.txt',encoding='utf-8') if os.path.exists('donnees/animes.txt') else []) if l[:2] in('+ ','- ')}
+def est_anime(i,c,connus=()):
+    if i in AMAIN: return AMAIN[i]
+    p=set(c.get('productionCountries') or []); return i in connus or (any(g.get('shortName')=='ani' for g in c.get('genres') or []) and bool(p&ASIE) and not p&OUEST)
 # titres français écrits à la main, pour les listes Kids et pour la base des conseils
 NOMS={'tt14413964':'Sœurs de sort','tt1307224':'Kid vs. Kat','tt0487849':'Pocoyo','tt0096657':'Mr Bean','tt8009622':'Twelve Forever','tt1556079':'Futari wa Pretty Cure Max Heart','tt15837338':"La Pat' Patrouille : La Super Patrouille, le film"}
 PROPRES={'tt20917668':'Mermaid Magic','tt14734616':'Mush-Mush et les Champotes','tt12844622':'Santiago des mers','tt36122656':'Wylde Pak','tt11112140':'Dragons : Retrouvailles','tt12015692':"Sirocco et le Royaume des courants d'air"}      # titres que JustWatch laisse en langue étrangère

@@ -1,6 +1,6 @@
 """Contrôle avant publication. Un problème de sécurité sur Kids bloque tout : la version en ligne reste en place et GitHub envoie un courriel."""
 import json,os,re,sys
-import kids
+import kids,famille
 from commun import *
 D=sys.argv[1]; apres='--apres' in sys.argv; E=lire(D+'/etat.json',{})
 if apres:                                    # après publication : une source en panne deux calculs de suite mérite un courriel
@@ -47,6 +47,15 @@ for d in('','kids/','nika/'):
         if not c.get('showInHome') and (c['id'] not in('nouveau-films','nouveau-series','derniere-chance','tele-semaine','chaines','animes-moment','pepites') if not d else d=='kids/' or c['id'] in('pour-toi','deja-vus')): continue      # Ma télé : lignes et cases « À découvrir » ; une case de plateforme montre tout ce qu'elle a. Kids : les trois lignes, les cases sont contrôlées plus bas
         for m in L: n+=m['id'] in vus; vus[m['id']]=c['id']
     print('doublons',d or 'ma télé',':',n)
+# Ma télé sans animés : aucune liste vide, aucun animé connu, aucun titre pour enfants hors de la liste Kids
+SA=lire(f'{D}/{famille.DOSSIER}/manifest.json',{}).get('catalogs') or []; AN=famille.connus(D)
+if not SA: P.append('sans-animes : manifeste absent')
+for c in SA:
+    L=(lire(f"{D}/{famille.DOSSIER}/catalog/{c['type']}/{c['id']}.json",{}) or {}).get('metas') or []
+    if famille.retiree(f"{c['type']}/{c['id']}"): P.append(f"sans-animes : liste d'animés {c['id']}")
+    if len(L)<(8 if c['id'].startswith('da-') else 12 if c['id'].startswith('top-france') else 0): P.append(f"sans-animes : {c['id']}, {len(L)} titres")
+    P+=[f"sans-animes : animé {m['name']} dans {c['id']}" for m in L if AMAIN.get(m['id'],m['id'] in AN)]
+    if c['id'].startswith('da-'): P+=[f"sans-animes, hors liste Kids : {m['name']}" for m in L if m['id'] not in connus]
 # Kids : chaque case des quatre collections. Une case maigre, un titre dans deux cases d'une même collection, un titre retiré ou mal rangé : rien n'est publié.
 K={c['id'] for c in (lire(D+'/kids/manifest.json',{}).get('catalogs') or [])}
 if 'chansons' in K:      # (absent si une panne a fait reprendre une version d'avant les collections)

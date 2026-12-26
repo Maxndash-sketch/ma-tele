@@ -1160,6 +1160,532 @@
     "showAllTab": false,
     "focusGlowEnabled": true
    }
+  ],
+  "f": [
+   {
+    "id": "a-decouvrir",
+    "title": "À découvrir",
+    "folders": [
+     {
+      "id": "nouveautes",
+      "title": "Nouveautés",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "nouveau-films"
+       },
+       {
+        "type": "series",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "nouveau-series"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/nouveautes.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "nouveau-films"
+       },
+       {
+        "type": "series",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "nouveau-series"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "a-la-tele",
+      "title": "À la télé cette semaine",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "tele-semaine"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/a-la-tele.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "tele-semaine"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "gratuit",
+      "title": "Gratuit",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "chaines"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/gratuit.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "chaines"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "pepites",
+      "title": "Pépites du jour",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "pepites"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/pepites.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "pepites"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "bientot-retires",
+      "title": "Bientôt retirés",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "derniere-chance"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/bientot-retires.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "derniere-chance"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "deja-vus",
+      "title": "Déjà vus",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/deja-vus.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "deja-vus"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": false
+   },
+   {
+    "id": "dessins-animes",
+    "title": "Dessins animés",
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": false,
+    "folders": [
+     {
+      "id": "da-encore",
+      "title": "Encore !",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "famille-vus"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/encore.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "famille-vus"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-esprit",
+      "title": "Dans le même esprit",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "famille-esprit"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/da-esprit.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "famille-esprit"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-mieux",
+      "title": "Le meilleur",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "famille-mieux"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/da-mieux.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "famille-mieux"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-une",
+      "title": "À la une",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-films"
+       },
+       {
+        "type": "series",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-series"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/da-une.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-films"
+       },
+       {
+        "type": "series",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-series"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-petits",
+      "title": "Pour les petits",
+      "sources": [
+       {
+        "type": "series",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-petits"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/da-petits.webp",
+      "catalogSources": [
+       {
+        "type": "series",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-petits"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-princesses",
+      "title": "Princesses et magie",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-princesses"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/princesses.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-princesses"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-disney",
+      "title": "Disney",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-disney"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/disney.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-disney"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-pixar",
+      "title": "Pixar",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-pixar"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/pixar.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-pixar"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-dreamworks",
+      "title": "DreamWorks",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-dreamworks"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/dreamworks.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-dreamworks"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-illumination",
+      "title": "Illumination",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-illumination"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/illumination.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-illumination"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-animaux",
+      "title": "Drôles d'animaux",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-animaux"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/animaux.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-animaux"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-compagnons",
+      "title": "Chiens, chats et compagnie",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-compagnons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/compagnons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-compagnons"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-chansons",
+      "title": "On chante !",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-chansons"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-chansons"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "da-heros",
+      "title": "Super-héros",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "da-heros"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/heros.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "da-heros"
+       }
+      ],
+      "focusGifEnabled": false
+     }
+    ]
+   }
   ]
  },
  "retirer": [],

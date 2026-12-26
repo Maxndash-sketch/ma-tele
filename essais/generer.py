@@ -22,9 +22,24 @@ class R(dict):
 M.classements.charger=lambda *a:R(); M.chaines.lire_tops=lambda N,T:({},set(),set())
 def nv(NOW,cache,NOM,MAJ,meta,deja): L=[meta(X(i),'movie') for i in range(100,130)]; return {'movie/nouveau':L,'movie/nouveau-films':L[:20],'series/nouveau-series':[meta(X(700+i,False),'series') for i in range(12)],'movie/derniere-chance':L[5:]},{'movie/nouveau-films':'N','series/nouveau-series':'N','movie/derniere-chance':'D'}
 M.nouveautes.run=nv; M.genres.run=lambda NOW,cache,jwp,plats,q,meta,NOM,deja:({'movie/drame-films':[meta(X(i),'movie') for i in range(200,230)]},{'movie/drame-films':'Drame'}); M.catalogue_fr=lambda d:{'series/animes-moment':[],'movie/pepites':[]}
-M.kids.run=lambda w,*a:{'titres':1}; M.nika.run=lambda w,*a:{'x':1}
+ENF=[{'id':f'tt{6000000+i}','type':'movie','name':f'Enfant {i}'} for i in range(12)]+[{'id':'tt9000001','type':'series','name':'Animé pour enfants'},{'id':'tt0133295','type':'series','name':"Maya l'abeille"}]
+def kids_faux(w,*a):
+    for k in {s for _,_,S in M.famille.DESSINS for s in S}: w(f'kids/catalog/{k}.json',{'metas':ENF})
+    return {'titres':1}
+def nika_faux(w,*a): w('nika/index.json',{'titres':[[f'tt{9000000+i}','s','x',2000,'',0,[]] for i in range(2100)]+[['tt0133295','s','Maya',1975,'',0,[]]]}); return {'x':1}
+M.kids.run=kids_faux; M.nika.run=nika_faux; X0=X
+def X(i,mv=True):
+    x=X0(i,mv)
+    if i in(7,507): x['content'].update(genres=[{'shortName':'ani','translation':'Animation'}],productionCountries=['JP'],title=f'Animé {i}')
+    return x
 json.dump({'2026-12-01':{'movie':[],'series':[]}},open('donnees/historique.json','w')); M.histo.clear(); M.histo.update({'2026-12-01':{'movie':[],'series':[]}})
 import io,contextlib; b=io.StringIO()
 with contextlib.redirect_stdout(b): M.main()
 E=json.load(open('public/etat.json')); print('ok   programme entier terminé, pannes :',E['pannes'],'| requêtes',n[0]); I=json.load(open('donnees/identifiants.json')); print('numéros',I)
 F=[f for d,_,g in os.walk('public/catalog') for f in g]; t=json.load(open('public/catalog/movie/top-france-films.json'))['metas']; print('ok  ' if 'tt5000003' not in json.dumps([json.load(open(os.path.join(d,f))) for d,_,g in os.walk('public/catalog') for f in g]) and 'tt773' in json.dumps(t) else 'RATÉ','mauvais numéro absent partout'); print('ok  ' if not any(k[0]=='_' for m in t for k in m) else 'RATÉ','champs internes retirés',len(F),'listes')
+
+lis=lambda p:json.load(open('public/'+p)); m1,m2=lis('manifest.json'),lis('sans-animes/manifest.json'); tt=lambda d:{m['name'] for q,_,g in os.walk('public/'+d+'catalog') for f in g for m in json.load(open(os.path.join(q,f)))['metas']}
+A,B=tt(''),tt('sans-animes/'); print('ok  ' if any('Animé' in x for x in A) and not any('Animé' in x for x in B) else 'RATÉ','animés présents dans Ma télé, absents de la version sans animés')
+print('ok  ' if "Maya l'abeille" in B and 'Enfant 3' in B else 'RATÉ','dessins animés pour enfants présents, exception gardée')
+i1,i2=[c['id'] for c in m1['catalogs']],[c['id'] for c in m2['catalogs']]; print('ok  ' if m2['id']==m1['id'] and [c for c in i1 if not M.famille.retiree('x/'+c) and c!='animes-moment']==[c for c in i2 if c[:3]!='da-'] and len([c for c in i2 if c[:3]=='da-'])==len(M.famille.DESSINS) else 'RATÉ','même addon, mêmes listes dans le même ordre, plus',len([c for c in i2 if c[:3]=='da-']),'listes de dessins animés')
+print('ok  ' if all((c.get('showInHome') or os.path.exists(f"public/sans-animes/catalog/{c['type']}/{c['id']}/genre=Tout.json")) for c in m2['catalogs']) and not any(k[0]=='_' for q,_,g in os.walk('public/sans-animes/catalog') for f in g for m in json.load(open(os.path.join(q,f)))['metas'] for k in m) else 'RATÉ','listes cachées de l’accueil partout, champs internes retirés')

@@ -60,7 +60,7 @@ def bloc(p): return 'jp' if 'JP' in p else 'kr' if 'KR' in p else 'in' if 'IN' i
 def juste(x):
     """Numéro IMDb, corrigé si TMDB ne connaît pas celui de JustWatch (donnees/identifiants.json)."""
     i=x['content']['externalIds'].get('imdbId'); v=vrai('movie' if x['objectType']=='MOVIE' else 'series',i); return v if str(v).startswith('tt') else i
-def construire(now,X,dispo,GI,enfants):
+def construire(now,X,dispo,GI,enfants,animes=()):
     """Fichier unique, lisible sans décodage par le serveur gratuit : en-tête, numéros triés, repères, voisins (24 par titre : rang, force), puis fiches."""
     L={}
     for o,x in X.items():
@@ -90,7 +90,7 @@ def construire(now,X,dispo,GI,enfants):
                 for j in S:
                     if j!=k: CR[k][j]+=.16 if r=='d' else .07
     an=np.array([z.get('originalReleaseYear') or 2000 for z in c],np.float32); vo=np.array([(z.get('scoring') or {}).get('imdbVotes') or 0 for z in c],np.float32); no=np.array([(z.get('scoring') or {}).get('imdbScore') or 6 for z in c],np.float32)
-    ty=np.array([x['objectType']=='MOVIE' for x in X1]); B=np.array([bloc(set(z.get('productionCountries') or [])) for z in c]); A=np.array(['Animation' in g for g in GEN]); DOC=np.array(['Documentary' in g for g in GEN]); RT=np.array(['Reality-TV' in L[i][2] or any(g['shortName']=='rly' for g in L[i][1]['content'].get('genres') or []) for i in I])
+    ANI=np.array([est_anime(f'tt{i:07d}',z,animes) for i,z in zip(I,c)]); ty=np.array([x['objectType']=='MOVIE' for x in X1]); B=np.array([bloc(set(z.get('productionCountries') or [])) for z in c]); A=np.array(['Animation' in g for g in GEN]); DOC=np.array(['Documentary' in g for g in GEN]); RT=np.array(['Reality-TV' in L[i][2] or any(g['shortName']=='rly' for g in L[i][1]['content'].get('genres') or []) for i in I])
     ok=np.array([L[i][0] in dispo and bool(z.get('posterUrl')) and bool((z.get('backdrops') or [{}])[0].get('backdropUrl')) and bool(z.get('shortDescription')) for i,z in zip(I,c)])&~RT&((no>=5.6)|(vo<300)); kid=np.array([i in enfants for i in I])
     q=np.clip((no-5.5)/3,-.3,1)*np.clip(np.log10(vo+1)/5,.2,1); R=np.where(ok)[0]; VO=np.zeros((n,V,2),np.uint16); EK=E[R]; GK=GM[R]; kr=kid[R]
     for a in range(0,n,512):
@@ -105,7 +105,7 @@ def construire(now,X,dispo,GI,enfants):
             VO[k,:,0]=R[o]+1; VO[k,:,1]=np.clip(s[o]*1000,1,2000)
     fiches=[]; drap=np.zeros(n,np.uint8)
     for k,(i,z) in enumerate(zip(I,c)):
-        drap[k]=(1 if ok[k] else 0)|(2 if kid[k] else 0)|(4 if ty[k] else 0); t0=f'tt{i:07d}'; nom=NOMS.get(t0) or PROPRES.get(t0) or z['title'].strip().replace('\xa0',' '); f=[nom]
+        drap[k]=(1 if ok[k] else 0)|(2 if kid[k] else 0)|(4 if ty[k] else 0)|(8 if ANI[k] else 0); t0=f'tt{i:07d}'; nom=NOMS.get(t0) or PROPRES.get(t0) or z['title'].strip().replace('\xa0',' '); f=[nom]
         if ok[k]:
             d=re.sub(r'\s+',' ',z['shortDescription']).strip(); d=d if len(d)<=230 else d[:230].rsplit(' ',1)[0].rstrip(',;:. ')+'…'; g=[FRG[x] for x in sorted(L[i][2] or GEN[k],key=lambda x:df[x]) if x in FRG][:3]
             u=lambda p:p[len(IMG):] if p.startswith(IMG) else p
@@ -119,7 +119,7 @@ def construire(now,X,dispo,GI,enfants):
     b=tete.tobytes()+np.array(I,'<u4').tobytes()+off.tobytes()+np.array([x for x,_ in tm],'<u4').tobytes()+VO.astype('<u2').tobytes()+np.array([k for _,k in tm],'<u2').tobytes()+np.array(defaut,'<u2').tobytes()+drap.tobytes()+b''.join(fiches)
     ge=np.array([sum(1<<k for k,G in enumerate(PLUS) if G&(L[i][2] or set(GEN[r]))) for r,i in enumerate(I)],'<u2'); po=np.clip(pop*1000,0,1000).astype('<u2')      # genres et valeur sûre, pour les lignes de genre propres à chaque profil
     os.makedirs(OUT,exist_ok=True); open(OUT+'/plus.bin','wb').write(np.array([0x4e51,n,sig,0],'<u4').tobytes()+ge.tobytes()+po.tobytes()+np.array([int(((ge>>g)&1)[ok].sum()) for g in range(len(PLUS))],'<u2').tobytes()+np.array([z for g in range(len(PLUS)) for M in [[int(k)+1 for k in np.argsort(-pop,kind='stable') if ok[k] and (ge[k]>>g)&1][:120]] for z in M+[0]*(120-len(M))],'<u2').tobytes());      # puis, par genre, l'effectif et les 120 valeurs sûres
-    open(OUT+'/base.bin','wb').write(b); etat={'maj':now.isoformat(timespec='minutes'),'titres':n,'conseillables':int(ok.sum()),'enfants':int((ok&kid).sum()),'octets':len(b)}; json.dump(etat,open(OUT+'/base.json','w')); print(etat); return I,VO,fiches,ok,kid
+    open(OUT+'/base.bin','wb').write(b); json.dump([f'tt{i:07d}' for i,a in zip(I,ANI) if a],open(OUT+'/animes.json','w')); etat={'maj':now.isoformat(timespec='minutes'),'titres':n,'conseillables':int(ok.sum()),'enfants':int((ok&kid).sum()),'animes':int((ok&ANI).sum()),'octets':len(b)}; json.dump(etat,open(OUT+'/base.json','w')); print(etat); return I,VO,fiches,ok,kid
 def main():
     from zoneinfo import ZoneInfo
     now=D.datetime.now(ZoneInfo('Europe/Paris')); cache=lire('base-cache/imdb.json',{}); essai=os.environ.get('RECOLTE')      # essai local : relire la dernière récolte
@@ -130,5 +130,7 @@ def main():
     if len(X)<8000: sys.exit(f'Récolte trop maigre : {len(X)}')
     GI=genres.imdb([juste(x) for x in X.values() if juste(x)],cache,now); garder('base-cache/imdb.json',cache)
     enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}-{numero(l.split()[0]) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.startswith('tt')}      # un titre retiré l'est aussi des conseils, sans attendre la liste du jour
-    construire(now,X,dispo,GI,enfants)
+    try: animes={t[0] for t in json.loads(http(SITE+'nika/index.json'))['titres']}
+    except Exception as e: animes=set(); print('liste Nika illisible : pays de production seulement',repr(e)[:80])
+    construire(now,X,dispo,GI,enfants,animes)
 if __name__=='__main__': main()

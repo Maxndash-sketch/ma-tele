@@ -1,0 +1,12 @@
+# Animés japonais, coréens ou chinois : retirés des profils qui n'en veulent pas (dossier « sans-animes » et conseils).
+# La règle automatique suffit presque toujours : dessin animé produit en Asie sans pays occidental, ou titre de la recherche Nika.
+# « - » : dessin animé à garder malgré tout (coproductions connues comme des dessins animés). « + » : à retirer aussi.
+- tt0133295 Maya l'abeille
+- tt0284735 Il était une fois... la vie
+- tt7498270 Pingu In The City
+- tt0795256 Pucca
+- tt0247117 Les moomins
+- tt0131190 Ulysse 31
+- tt0122356 Les Mystérieuses Cités d'Or
+- tt0296386 Le Merveilleux Voyage de Nils Holgersson
+- tt0104740 Little Nemo : Les aventures au pays de Slumberland
