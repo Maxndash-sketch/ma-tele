@@ -16,9 +16,12 @@ PLUS=[{'Comedy'},{'Action','Adventure'},{'Crime','Mystery','Thriller'},{'Drama'}
 def tire(f,pages,offres=False):
     a=None; R=[]
     for _ in range(pages):
-        d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q.replace('objectId objectType','objectId objectType'+OF) if offres else Q,'variables':{'f':f,'a':a,'s':'POPULAR'}}))
-        if not d.get('data'): print('JustWatch',str(d)[:150]); break
-        p=d['data']['popularTitles']; R+=[e['node'] for e in p['edges']]; a=p['pageInfo']['endCursor']
+        for k in range(4):      # JustWatch rend parfois une page vide : on redemande avant d'abandonner
+            d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q.replace('objectId objectType','objectId objectType'+OF) if offres else Q,'variables':{'f':f,'a':a,'s':'POPULAR'}})); p=(d.get('data') or {}).get('popularTitles') or {}
+            if p.get('edges') is not None and p.get('pageInfo'): break
+            print('JustWatch, page vide, nouvel essai',str(d)[:120],flush=True); time.sleep(6*(k+1))
+        else: break
+        R+=[e['node'] for e in p['edges']]; a=p['pageInfo']['endCursor']
         if not p['pageInfo']['hasNextPage']: break
     return R
 def sources(x):
