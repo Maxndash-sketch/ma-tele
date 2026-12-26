@@ -13,7 +13,7 @@ jobs:
   maj:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -34,6 +34,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with: {path: public}
       - id: d
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Attendre avant un second essai de mise en ligne
+        if: steps.d.outcome == 'failure'
+        run: sleep 120
+      - id: d2
+        if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: Garder les données de la semaine (historique des tops, liste de titres enfants)
         run: |

@@ -1,0 +1,52 @@
+# Collection « Pour les grands » du profil Kids : films et séries un peu sombres, ou plutôt pour les 8-12 ans.
+# Un titre écrit ici sort des autres listes Kids et des conseils ; la recherche le trouve toujours.
+# Ajouter ou retirer une ligne « identifiant titre » sous la bonne case suffit.
+[frissons]
+tt0327597 Coraline
+tt0121164 Les Noces funèbres
+tt1142977 Frankenweenie
+tt1623288 L'Étrange Pouvoir de Norman
+tt0107688 L'Étrange Noël de monsieur Jack
+tt1051904 Chair de poule - Le Film
+tt0787474 Les Boxtrolls
+tt0339291 Les Désastreuses Aventures des orphelins Baudelaire
+tt0106220 Les Valeurs de la famille Addams
+tt9860690 Gremlins : Secrets du mogwai
+tt5313906 Zombillénium
+tt2386826 Contes grinçants et grimaçants
+tt9518312 The Haunted House
+tt29544253 Une Nuit Au Zoo
+[aventures]
+tt4633694 Spider-Man : New Generation
+tt9362722 Spider-Man : Across the Spider-Verse
+tt1488589 Pinocchio par Guillermo del Toro
+tt6905542 Dark Crystal : Le Temps de la résistance
+tt0083791 Dark Crystal
+tt4302938 Kubo et l'armure magique
+tt19500164 Nimona
+tt0363771 Le Monde de Narnia : Le Lion, la sorcière blanche et l'armoire magique
+tt0499448 Le Monde de Narnia : Le Prince caspian
+tt0980970 Le Monde de Narnia : L'Odyssée du passeur d'aurore
+tt0814255 Percy Jackson : Le Voleur de foudre
+tt1695360 Avatar : La Légende de Korra
+tt8688814 Le Prince des dragons
+tt2140203 Les Enfants loups, Ame & Yuki
+tt2930604 Star Wars Rebels
+tt1185834 Star Wars : The Clone Wars
+tt0361243 Star Wars Vintage : Clone Wars
+tt14391088 Monkey King Reborn
+[humour]
+tt7979580 Les Mitchell contre les machines
+tt4116284 Lego Batman, le film
+tt2771780 Teen Titans Go!
+tt7424200 Teen Titans GO! Le film
+tt8050756 Luz à Osville
+tt8050740 Amphibia
+tt10482560 Kipo et l'âge des Animonstres
+tt6385540 Hilda
+tt15777864 Hilda et le Roi de la montagne
+tt11165358 Adventure Time: Distant Lands
+tt32603995 Adventure Time : Les Quêtes Bonus
+tt32604054 Regular Show : Les cassettes oubliées
+tt4920274 Regular Show : Le Film
+tt0118360 Appelez moi Johnny Bravo

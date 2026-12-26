@@ -10,6 +10,14 @@ AJOUTER=dict(l.split('#')[0].strip().split(' ',1) for l in open('donnees/kids-aj
 # cases de la collection : la première qui prend un titre le garde. Les sagas passent avant les studios.
 SAGAS=[('toy-story','Toy Story',r'toy story'),('dragons','Dragons',r'dragons( \d| (cavaliers|par dela|le cadeau|premiere|les (gardiens|neuf)|nouvelle|rescue)|$)'),('minions','Moi, moche et méchant',r'moi moche et|(les |des )?minions'),('madagascar','Madagascar',r'(joyeux noel )?madagascar|les pingouins de madagascar'),('age-de-glace',"L'Âge de glace",r'l age de glace'),('shrek','Shrek',r'(joyeux noel )?shrek|le chat potte'),('harry-potter','Harry Potter',r'harry potter|les animaux fantastiques')]
 ATELIERS=[('pixar','Pixar','Q127552',40),('ghibli','Studio Ghibli','Q182950',30),('dreamworks','DreamWorks','Q500088',40),('disney','Disney','Q1047410 wd:Q2081339 wd:Q191224',60)]   # numéros Wikidata des studios
+PLUS_GRANDS=[('frissons','Petits frissons'),('aventures','Grandes aventures'),('humour','Humour et séries')]      # collection « Pour les grands », titres dans donnees/kids-grands.txt
+def pour_les_grands():
+    G,k=collections.OrderedDict((z[0],[]) for z in PLUS_GRANDS),None
+    for l in open('donnees/kids-grands.txt',encoding='utf-8'):
+        l=l.strip()
+        if l.startswith('['): k=l.strip('[]')
+        elif re.match(r'tt\d+\b',l) and k in G: G[k].append(l.split()[0])
+    return G
 PETITS=['Bluey',"La Pat' Patrouille",'Peppa Pig','Gabby et la maison magique','Masha et Michka','Petit Ours Brun',"T'choupi à l'école",'Trotro','Simon','Sam le pompier','Pyjamasques','Barbapapa','Les Octonauts','Spidey et ses amis extraordinaires',"Dora l'exploratrice",'Pocoyo','Oui-Oui',"Maya l'abeille",'Shaun le mouton','Mouk','La maison de Mickey','Bing','Hey Duggee','Ernest et Célestine','Mini-Loup','Molang','Pingu','Didou','Ricky Zoom','Super Wings','Blaze et les Monster Machines','Numberblocks','Paddington','Caillou','Franklin','Babar','Puppy Dog Pals']
 GRANDS=['Pokémon','Le Monde incroyable de Gumball','Les Aventures de Tintin','Bienvenue chez les Loud','Phinéas et Ferb','Alvinnn','Mortelle Adèle','La Bande à Picsou','Raiponce','Oggy et les cafards','Grizzy et les Lemmings','Zig et Sharko','Dragons : Cavaliers de Beurk','Boule et Bill','Titeuf','Scooby-Doo','Kung Fu Panda','Les Schtroumpfs','Inspecteur Gadget','Les Lapins crétins','Marsupilami','Il était une fois','Les Sisters','Chi','Yakari','Le Petit Prince','Le Petit Nicolas','Garfield','Angelo la débrouille','Martine','Lolirock','Wakfu']
 Q='''query P($n:Int!,$a:String,$f:TitleFilter,$s:PopularTitlesSorting!){popularTitles(country:"FR",first:$n,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{objectType us:content(country:"US",language:"en"){ageCertification} content(country:"FR",language:"fr"){title originalReleaseYear runtime shortDescription originalReleaseDate ageCertification genres{shortName} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl}}}}}}}'''
@@ -192,15 +200,15 @@ def run(w,now,plats,NOM,note,habiller=lambda L:0):
         except Exception as e:
             if not A.get('titres'): raise
             print('index enfants gardé tel quel :',e)
-    I=[f for f in completer(A['titres']) if norm(f['name']) not in RETIRER and f['id'] not in RETIRER and (f['an'] or 0)<=now.year]; K,U=lignes(I,now.year,plats,NOM,note,now.date()); n=recherche(I,w) if FIXE else 0
+    I=[f for f in completer(A['titres']) if norm(f['name']) not in RETIRER and f['id'] not in RETIRER and (f['an'] or 0)<=now.year]; G=pour_les_grands(); grands={i for L in G.values() for i in L}; K,U=lignes([f for f in I if f['id'] not in grands],now.year,plats,NOM,note,now.date()); P={f['id']:f for f in I}; U|={k:[mini(P[i]) for i in L if i in P] for k,L in G.items()}; n=recherche(I,w) if FIXE else 0
     print('kids :',len(I),'titres,',n,'recherches,',{k:len(v) for k,v in K.items()})
     if min(len(v) for v in K.values())<8: raise RuntimeError('Kids trop maigre')
     print('cases :',{k:len(v) for k,v in U.items()})
     if min(len(v) for v in U.values())<3: raise RuntimeError('case Kids vide')
     n_logos=habiller([m for L in(*K.values(),*U.values()) for m in L])
     for k,L in U.items(): w(f'kids/catalog/movie/{k}.json',{'metas':L})
-    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.4.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in SAGAS+ATELIERS]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
+    w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.5.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
+      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in SAGAS+ATELIERS+PLUS_GRANDS]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
     w('kids/index.json',{'maj':A['maj'],'titres':[compact(f) for f in I]})
     w('kids/catalog/movie/films.json',{'metas':K['movie']}); w('kids/catalog/series/dessins-animes.json',{'metas':K['series']}); w('kids/catalog/series/petits.json',{'metas':K['petits']})
     return {'titres':len(I),'recherches':n,'index':A['maj'],'cases':{k:len(v) for k,v in U.items()},'logos':n_logos}
