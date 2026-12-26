@@ -31,9 +31,11 @@ export function creer({html=process.env.HTML||D+'installer.html',worker=process.
    case'sync_push_collections':c.coll[p]=b.p_collections_json??[];return R(undefined,204);
    case'sync_pull_profile_settings_blob':{const x=c.regl[p]?.[b.p_platform];return R(x?[{profile_id:p,settings_json:x}]:[])}
    case'sync_push_profile_settings_blob':(c.regl[p]??={})[b.p_platform]=b.p_settings_json;return R(undefined,204);
-   case'sync_pull_watched_items':return R((c.vus[p]||[]).slice((b.p_page-1)*b.p_page_size,b.p_page*b.p_page_size));
+   case'sync_pull_watched_items':{const z=b.p_page_size,L=(c.vus[p]||[]).slice((b.p_page-1)*z,b.p_page*z);return R(L.slice(0,1000))}      // le vrai service ne rend jamais plus de mille lignes
+   case'sync_get_watched_items_delta_cursor':return R((c.journal||[]).length);
+   case'sync_pull_watched_items_delta':return R((c.journal||[]).map((x,i)=>({event_id:i+1,...x})).filter(x=>x.event_id>b.p_since_event_id&&x.p===p).slice(0,b.p_limit));
    case'sync_pull_library':return R((c.biblio?.[p]||[]).slice(b.p_offset,b.p_offset+b.p_limit));
-   case'sync_pull_watch_progress':return R(c.cours[p]||[]);
+   case'sync_pull_watch_progress':return R((c.cours[p]||[]).slice(0,b.p_limit));
   }return R({message:'fonction inconnue '+f},404)};
  // --- KV ---
  const M=new Map();E.kv=M;E.kvEcrits=0;E.kvHist=[];const K={get:async(k,t)=>{const v=M.get(k);return v===undefined?null:t==='json'?JSON.parse(v):v},put:async(k,v)=>{E.kvEcrits++;E.kvHist.push(k.replace(/[0-9a-z]{32}/,'…'));M.set(k,v)},list:async({prefix})=>({keys:[...M.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name}))})};E.K=K;
