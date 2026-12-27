@@ -2,7 +2,7 @@
 Le serveur privé « nuvio-perso » y cherche ce qui ressemble à ce qu'un profil a regardé ; lui seul connaît l'historique.
 Ressemblance : genres et thèmes précis, saga ou univers commun, sens du résumé (modèle multilingue libre), recommandations de JustWatch, réalisateur et acteurs, pays, époque, note.
 Sources : JustWatch (titres, fiches, disponibilité en France, titres similaires), données publiques d'IMDb (genres officiels, usage personnel), Wikidata (thèmes et sagas, CC0)."""
-import array,collections,datetime as D,hashlib,json,math,os,re,sys,time,urllib.parse,urllib.request
+import array,collections,datetime as D,hashlib,json,math,os,re,sys,time,urllib.error,urllib.parse,urllib.request
 import numpy as np
 from commun import *
 import genres
@@ -93,11 +93,30 @@ def similaires(K):
             V=[cle(e['node']) for e in ((d.get(f'a{i}') or {}).get('similarTitlesV2') or {}).get('edges') or [] if e.get('node')]
             if V: S[k]=V
     old=lire(f,{}); S={**{k:v for k,v in old.items() if k in set(K)},**S}; garder(f,S); print('similaires :',len(S),'titres',flush=True); return S
+def poids(u,tete=False):
+    """Taille d'une image, 0 si elle n'existe pas, None si on ne sait pas."""
+    try:
+        r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 ma-tele'},method='HEAD' if tete else 'GET'),timeout=30); return 1 if tete else len(r.read())
+    except urllib.error.HTTPError as e: return 0 if e.code==404 else None
+    except Exception: return None
+def affiches_vides(T,jour):
+    """Titres dont l'affiche de la télé serait un rectangle noir (TMDB n'a pas d'image large). Metahub dit vite ce qui manque, PostersPlus confirme : moins de 20 ko. Gardé 60 jours, 7 jours pour les vides."""
+    from concurrent.futures import ThreadPoolExecutor as TP
+    f='base-cache/affiches.json'; C=lire(f,{}); A='https://postersplus.cc/poster?stremio_id={}&type={}&label_language=fr&logo_language=fr&shape=landscape'; Q=[z for z in sorted(set(T)) if z[0] not in C or jour-C[z[0]][1]>(7 if C[z[0]][0] else 60)]
+    with TP(8) as p: M=list(p.map(lambda z:poids(f'https://images.metahub.space/background/small/{z[0]}/img',True),Q))
+    D=[z for z,m in zip(Q,M) if m==0]
+    if len(D)>max(60,.2*len(Q)): print('Metahub : trop d’images absentes, contrôle remis à la semaine prochaine',len(D),'sur',len(Q)); return {i for i,c in C.items() if c[0]}
+    with TP(4) as p: P=dict(zip(D,p.map(lambda z:poids(A.format(*z)),D)))
+    for z,m in zip(Q,M):
+        if m==1 or P.get(z) is not None: C[z[0]]=[int(m==0 and P[z]<20000),jour]
+    garder(f,C); V={i for i,c in C.items() if c[0]}; print('affiches vides :',len(V),'sur',len(C),'| vérifiées',len(Q),flush=True); return V
+DOUBLE=re.compile(r"\bversion (longue|int[ée]grale|non censur|courte)|\bextended (edition|cut|version)|director.?s cut|\bfinal cut\)|[ée]dition (spéciale|longue|collector)$|\bredux$",re.I)      # autre montage d'un film déjà là : souvent sans affiche, et un doublon de toute façon
+FAMILLE=re.compile(r"^g:(family|children's|children|preschool.*|fairy tale)$")
 def bloc(p): return 'jp' if 'JP' in p else 'kr' if 'KR' in p else 'in' if 'IN' in p else 'fr' if 'FR' in p else 'es' if p&{'ES','MX','AR','CO'} else 'en' if p&{'US','GB','CA','AU'} else 'x'
 def juste(x):
     """Numéro IMDb, corrigé si TMDB ne connaît pas celui de JustWatch (donnees/identifiants.json)."""
     i=x['content']['externalIds'].get('imdbId'); v=vrai('movie' if x['objectType']=='MOVIE' else 'series',i); return v if str(v).startswith('tt') else i
-def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={}):
+def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={},VIDES=()):
     """Fichier unique, lisible sans décodage par le serveur gratuit : en-tête, numéros triés, repères, voisins (24 par titre : rang, force), puis fiches."""
     L={}
     for o,x in X.items():
@@ -140,7 +159,7 @@ def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={}):
                     if j!=k: CR[k][j]+=.16 if r=='d' else .07
     an=np.array([z.get('originalReleaseYear') or 2000 for z in c],np.float32); vo=np.array([(z.get('scoring') or {}).get('imdbVotes') or 0 for z in c],np.float32); no=np.array([(z.get('scoring') or {}).get('imdbScore') or 6 for z in c],np.float32)
     ANI=np.array([est_anime(f'tt{i:07d}',z,animes) for i,z in zip(I,c)]); ty=np.array([x['objectType']=='MOVIE' for x in X1]); B=np.array([bloc(set(z.get('productionCountries') or [])) for z in c]); A=np.array(['Animation' in g for g in GEN]); DOC=np.array(['Documentary' in g for g in GEN]); RT=np.array(['Reality-TV' in L[i][2] or any(g['shortName']=='rly' for g in L[i][1]['content'].get('genres') or []) for i in I])
-    ok=np.array([L[i][0] in dispo and bool(z.get('posterUrl')) and bool((z.get('backdrops') or [{}])[0].get('backdropUrl')) and bool(z.get('shortDescription')) for i,z in zip(I,c)])&~RT&((no>=5.6)|(vo<300)); kid=np.array([i in enfants for i in I])
+    ok=np.array([L[i][0] in dispo and not DOUBLE.search(z['title']) and f'tt{i:07d}' not in VIDES and bool(z.get('posterUrl')) and bool((z.get('backdrops') or [{}])[0].get('backdropUrl')) and bool(z.get('shortDescription')) for i,z in zip(I,c)])&~RT&((no>=5.6)|(vo<300)); kid=np.array([i in enfants for i in I]); FA=kid|np.array([any(g['shortName']=='fml' for g in x['content'].get('genres') or []) or any(FAMILLE.match(g) for g in t) for x,(t,_) in zip(X1,TT)])      # pour toute la famille
     q=np.clip((no-5.5)/3,-.3,1)*np.clip(np.log10(vo+1)/5,.2,1); R=np.where(ok)[0]; VO=np.zeros((n,V,2),np.uint16); EK=E[R]; GK=GM[R]; kr=kid[R]
     INV=collections.defaultdict(list)      # thème -> [(rang dans R, poids)]
     for r,k in enumerate(R):
@@ -154,7 +173,7 @@ def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={}):
     for a in range(0,n,512):
         Gc=GM[a:a+512]@GK.T; S=.40*E[a:a+512]@EK.T+.30*Gc+.14*q[R][None]
         for t in range(S.shape[0]):
-            k=a+t; s=S[t]+.10*(B[R]==B[k])-.10*np.clip(abs(an[R]-an[k])/30,0,1)+.05*(ty[R]==ty[k])-.35*(A[R]!=A[k])-.25*(DOC[R]!=DOC[k])
+            k=a+t; s=S[t]+.10*(B[R]==B[k])-.10*np.clip(abs(an[R]-an[k])/30,0,1)+.05*(ty[R]==ty[k])-.35*(A[R]!=A[k])-.25*(DOC[R]!=DOC[k])-(.20*~FA[R] if FA[k] else .06*FA[R])      # Le Seigneur des anneaux ne se conseille pas après un film familial
             g0=Gc[t]; th=.75*g0
             if aT[k]:
                 z=np.zeros(len(R),np.float32)
@@ -201,5 +220,5 @@ def main():
     enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}-{numero(l.split()[0]) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.startswith('tt')}      # un titre retiré l'est aussi des conseils, sans attendre la liste du jour
     try: animes={t[0] for t in json.loads(http(SITE+'nika/index.json'))['titres']}
     except Exception as e: animes=set(); print('liste Nika illisible : pays de production seulement',repr(e)[:80])
-    construire(now,X,dispo,GI,enfants,animes,themes([juste(x) for x in X.values() if str(juste(x)).startswith('tt')],now),similaires(list(X)))
+    construire(now,X,dispo,GI,enfants,animes,themes([juste(x) for x in X.values() if str(juste(x)).startswith('tt')],now),similaires(list(X)),affiches_vides([(str(juste(x)),'movie' if x['objectType']=='MOVIE' else 'series') for k,x in X.items() if k in dispo and str(juste(x)).startswith('tt')],now.date().toordinal()))
 if __name__=='__main__': main()
