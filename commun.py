@@ -23,6 +23,9 @@ def norm(s): return re.sub(r'[^a-z0-9]+',' ',sans_accent(s).lower()).strip()
 def ecrivain(out):
     def w(p,o):
         p=os.path.join(out,p); os.makedirs(os.path.dirname(p) or '.',exist_ok=True)
+        if isinstance(o,dict) and isinstance(o.get('metas'),list):      # titres sans aucune image large : la télé n'en montre qu'un rectangle noir (generer.sans_image)
+            R=[m for m in o['metas'] if not m.get('_vide')]
+            if len(R)<len(o['metas']) and len(R)>=3: o={**o,'metas':R}
         if isinstance(o,bytes): open(p,'wb').write(o); return
         with open(p,'w',encoding='utf-8') as f: json.dump(o,f,ensure_ascii=False,separators=(',',':'))
     return w

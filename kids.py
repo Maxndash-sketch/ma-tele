@@ -77,7 +77,7 @@ def noter(L):
     for x in L:
         if x.get('id') and ident(x['content']): NUM[ident(x['content'])]=x['id']; AGES[ident(x['content'])]=niveau(x)
 # JustWatch change parfois l'identifiant IMDb d'un titre pour celui d'un bonus ou d'un livre audio (vérifié auprès de Cinemeta le 26 décembre 2026) : on remet le bon
-VRAIS={'tt14055868':'tt0910970','tt32397687':'tt0295297','tt32397749':'tt0417741','tt51703851':'tt2080835','tt1761662':'tt0487849','tt23640964':'tt0168366','tt38213355':'tt0421482','tt1873992':'tt1871731','tt33338853':'tt2356791'}
+VRAIS={**{k.split('|')[1]:v for k,v in VRAIS.items()},'tt14055868':'tt0910970','tt32397687':'tt0295297','tt32397749':'tt0417741','tt51703851':'tt2080835','tt1761662':'tt0487849','tt23640964':'tt0168366','tt38213355':'tt0421482','tt1873992':'tt1871731','tt33338853':'tt2356791'}
 def ident(k): i=k['externalIds']; j=i.get('imdbId'); return VRAIS.get(j,j) or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
 def genres(k): return {g['shortName'] for g in k['genres']}
 def enfant(x):
@@ -197,7 +197,7 @@ def completer(I):
     vus=set(); out=[]
     for f in sorted(I,key=lambda z:(-z['p'],z['id'])):
         k=(f['type'],norm(f['name']),f['an'])
-        if k not in vus: vus.add(k); out.append(f)
+        if k not in vus and f['id'] not in vus: vus|={k,f['id']}; out.append(f)
     return out
 def studios(auj):
     """Filmographies des studios (Wikidata), relues chaque semaine ; la liste précédente reste en place si la source tombe ou maigrit."""

@@ -8,6 +8,7 @@ def http(u,data=None,t=60,essais=5):
     n[0]+=1
     if '/meta/' in u:
         i=u.split('/')[-1][:-5]; return json.dumps({'meta':None if i in('tt5000003','tt5000004') else fic(i,0)}).encode()
+    if 'postersplus' in u: return b'x'*(7000 if 'tt5000007' in u else 60000)
     if 'manifest.json' in u: return json.dumps({'catalogs':[]}).encode()
     raise RuntimeError('réseau '+u[:60])
 commun.http=http; commun.time.sleep=lambda s:0
@@ -64,3 +65,6 @@ pr=[m['id'] for m in lis('sans-animes/catalog/movie/da-princesses.json')['metas'
 KD=M.famille.kids; nd=lambda i,t,us,g,d=90,film=True:{'objectType':'MOVIE' if film else 'SHOW','us':{'ageCertification':us},'content':{'title':t,'originalReleaseYear':2010,'runtime':d,'ageCertification':'TP','genres':[{'shortName':x} for x in g],'externalIds':{'imdbId':i}}}
 N=[KD.niveau(x) for x in(nd('tt1','Un film doux','G',['ani','fml']),nd('tt2','Aventure animée','PG',['ani','fml','act']),nd('tt3','Aventure animée longue','PG',['ani','fml'],115),nd('tt4','Peppa Pig','TV-Y',['ani','fml'],5,False),nd('tt5','Série bagarre','TV-Y7',['ani','act'],22,False),nd('tt6','Film en vrais décors','PG',['fml','fnt']),nd('tt7','Dessin animé qui fait peur','PG',['ani','hrr']),nd('tt0245429','Le Voyage de Chihiro','PG',['ani'],125))]
 print('ok  ' if N==[4,5,6,3,7,7,7,8] else 'RATÉ','âges de départ',N); KD.AGES.clear(); KD.AGES.update({f'tt{i}':3+i%7 for i in range(1,71)}); PA=KD.par_age([{'id':f'tt{i}','type':'movie' if i%2 else 'series','name':f'T{i}'} for i in range(1,71)]); tous=[f['id'] for L in PA.values() for f in L]; print('ok  ' if len(tous)==len(set(tous))==60 and all(9!=KD.AGES[i] for i in tous) else 'RATÉ','paliers sans titre commun, trop grands écartés',{k:len(L) for k,L in PA.items()})
+# affiche vide sur la télé : le titre quitte les listes, les autres restent
+z=[{'id':f'tt500000{i}','type':'movie','name':f'V{i}'} for i in range(5,10)]; M.cache.clear(); M.habiller(z); M.ecrivain('public')('essai/vide.json',{'metas':z}); v=[m['id'] for m in json.load(open('public/essai/vide.json',encoding='utf8'))['metas']]
+print('ok  ' if len(v)==4 and 'tt5000007' not in v else 'RATÉ','affiche vide retirée',v)

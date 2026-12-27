@@ -183,9 +183,17 @@ def reparer(m,jour):
     bon=f.get('imdb_id') or (f['id'] if str(f.get('id')).startswith('tt') else 'tmdb:'+m['_t'])
     if bon!=m['id']: print('numéro corrigé :',m['name'],m['id'],'->',bon); VRAIS[k]=bon; m['id']=bon
     c=cache['logo|'+m['type']+'|'+bon]=resume(f,jour); return c
+AFFICHE='https://postersplus.cc/poster?stremio_id={}&type={}&label_language=fr&logo_language=fr&shape=landscape'
+def sans_image(m,jour):
+    """TMDB n'a aucune image large de ce titre : l'affiche de la télé est alors un rectangle noir, qui pèse moins de 20 ko (40 à 100 pour une vraie). Revu chaque semaine."""
+    k='image|'+m['type']+'|'+m['id']; c=cache.get(k)
+    if not c or jour-c[1]>7:
+        try: c=cache[k]=[int(len(http(AFFICHE.format(m['id'],m['type']),t=40,essais=1))<20000),jour]; time.sleep(.2)
+        except Exception as e: print('affiche non vérifiée :',m['name'],repr(e)[:60]); return False
+    return bool(c[0])
 def habiller(L,secondes=None):
     """Ajoute le logo du titre en français (affiché dans le hero et sur les vignettes). Gardé en mémoire 30 jours. Passé « secondes », seuls les logos déjà en mémoire sont posés."""
-    rate=flou=0; jour=NOW.date().toordinal(); fin=time.time()+(secondes or 1e9); seuls=set()
+    rate=flou=0; vides=set(); jour=NOW.date().toordinal(); fin=time.time()+(secondes or 1e9); seuls=set()
     for m in L:
         if m.get('_t'): m['id']=vrai(m['type'],m['id'])      # déjà corrigé dans une autre liste
         k='logo|'+m['type']+'|'+m['id']; c=cache.get(k); va=lambda: rate<4 and time.time()<fin
@@ -201,7 +209,9 @@ def habiller(L,secondes=None):
         if c and c[0] and not(len(c)>4 and c[4]): m['logo']=c[0]
         if c and c[2] and not m.get('background'): m['background']=c[2]
         if c and len(c)>3 and c[3] and not m.get('description'): m['description']=c[3]
+        if c and len(c)>3 and not c[2] and m['id'].startswith('tt') and sans_image(m,jour): m['_vide']=1; vides.add(m['name'])
     if seuls: print('inconnus de TMDB, à vérifier à la main :',sorted(seuls)[:40])
+    if vides: print('retirés, affiche vide sur la télé :',sorted(vides)[:60])
     return sum(bool(m.get('logo')) for m in L)
 def uniques(listes):
     """Deux fiches JustWatch du même titre peuvent se rejoindre après correction : on garde la première."""

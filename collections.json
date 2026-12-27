@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27c",
+ "version": "2026-12-27d",
  "jeux": {
   "g": [
    {
@@ -52,13 +52,6 @@
         "addonId": "fr.maxndash.perso",
         "provider": "addon",
         "catalogId": "c-cine-maison"
-       },
-       {
-        "type": "movie",
-        "genre": "",
-        "addonId": "fr.maxndash.perso",
-        "provider": "addon",
-        "catalogId": "c-cine-maison-recents"
        }
       ],
       "hideTitle": false,
@@ -69,11 +62,6 @@
         "type": "movie",
         "addonId": "fr.maxndash.perso",
         "catalogId": "c-cine-maison"
-       },
-       {
-        "type": "movie",
-        "addonId": "fr.maxndash.perso",
-        "catalogId": "c-cine-maison-recents"
        }
       ],
       "focusGifEnabled": false
@@ -1330,13 +1318,6 @@
         "addonId": "fr.maxndash.perso",
         "provider": "addon",
         "catalogId": "c-cine-maison"
-       },
-       {
-        "type": "movie",
-        "genre": "",
-        "addonId": "fr.maxndash.perso",
-        "provider": "addon",
-        "catalogId": "c-cine-maison-recents"
        }
       ],
       "hideTitle": false,
@@ -1347,11 +1328,6 @@
         "type": "movie",
         "addonId": "fr.maxndash.perso",
         "catalogId": "c-cine-maison"
-       },
-       {
-        "type": "movie",
-        "addonId": "fr.maxndash.perso",
-        "catalogId": "c-cine-maison-recents"
        }
       ],
       "focusGifEnabled": false
