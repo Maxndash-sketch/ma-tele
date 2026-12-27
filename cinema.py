@@ -13,9 +13,9 @@ def lire_films(types,annee,pages):
         p=gql(Q,{'a':a,'f':{'objectTypes':['MOVIE'],'monetizationTypes':types,'releaseYear':{'min':annee}}})['popularTitles']; L+=[e['node'] for e in p['edges'] if e['node'].get('objectId')]; a=p['pageInfo']['endCursor']
         if not p['pageInfo']['hasNextPage']: break
     return L
-def arrivee(x,sortie,now):
+def arrivee(x,sortie,now,abonnement=()):
     """Jour où le film est devenu visible chez soi : la troisième boutique qui l'ouvre. Les deux premières ne sont souvent que des précommandes. None s'il n'est pas encore disponible."""
-    B={}
+    B={}; S=[local(o['availableFromTime']) if o.get('availableFromTime') else jour(o['dateCreated']) for o in x['offers'] if abonnement and o['monetizationType'] in('FLATRATE','FREE','ADS') and (o.get('availableFromTime') or o.get('dateCreated'))]; S=[d for d in S if sortie<=d<=now.date()]
     for o in x['offers']:
         if o['monetizationType'] not in('RENT','BUY'): continue
         de=local(o['availableFromTime']) if o.get('availableFromTime') else None
@@ -23,7 +23,7 @@ def arrivee(x,sortie,now):
         d=de if de and (de-sortie).days>=30 else jour(o['dateCreated']) if o.get('dateCreated') else now.date()      # certaines boutiques donnent la date de sortie en salle
         if (d-sortie).days<30: d=None                                                                          # fiche ouverte dès la sortie en salle : précommande
         p=o['package']['shortName']; B[p]=min(filter(None,(B.get(p),d)),default=None)
-    if len(B)<BOUTIQUES: return None
+    if len(B)<BOUTIQUES: return (min(S) if S else sortie) if abonnement else None
     J=sorted(d for d in B.values() if d); return J[min(2,len(J)-1)] if J else None
 def prix(x):
     P=[float(m[1].replace(',','.')) for o in x['offers'] if o['monetizationType']=='RENT' and (m:=re.search(r'(\d+(?:[.,]\d+)?)',(o.get('retailPrice') or '').replace('\xa0',' ')))]
@@ -49,7 +49,7 @@ def run(now,cache,plats,NOM,meta):
         if not s or not c.get('posterUrl') or not c.get('shortDescription') or g&{'doc','rly','spt'} or not en_salle(x,vus,cle(x)) or (n and n<(4.5 if fr else 5.2)): continue
         s=jour(s)
         if not 0<=(auj-s).days<=30.5*MOISMAX: continue
-        d=arrivee(x,s,now)
+        d=arrivee(x,s,now,plats(x))
         if not d: pre.append(c['title']); continue
         k=cle(x); d=min(d,jour(dates[k])) if k in dates else d; dates[k]=d.isoformat()      # la source rafraîchit parfois ses dates : on garde la première
         G.append({'x':x,'r':r,'n':n,'de':d,'salle':any(o['monetizationType']=='CINEMA' for o in x['offers'])})

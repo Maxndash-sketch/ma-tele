@@ -300,7 +300,7 @@ def main():
     for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang,habiller)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
-    try: etat['sans_animes']=famille.run(w,OUT,man,cats|C)
+    try: etat['sans_animes']=famille.run(w,OUT,man,cats|C,plats,NOM,habiller)
     except Exception as e: print('PANNE sans-animes',repr(e)); etat['pannes'].append('sans-animes')
     if 'sans_animes' not in etat:      # la version en ligne est reprise ; si elle manque aussi, controle.py bloque la publication
         try: secours(w,famille.DOSSIER)

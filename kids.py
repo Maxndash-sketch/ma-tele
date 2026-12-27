@@ -33,10 +33,10 @@ PRIORITE=['lego','pokemon','scooby','barbie','aardman','pixar','ghibli','illumin
 CHAINES=[('sur-disney','Disney+','disney plus','dnp'),('sur-netflix','Netflix','netflix','nfx'),('sur-prime','Prime Video','amazon prime video','prv'),('sur-canal','Canal+','canal+','cpd'),('sur-francetv','france.tv','france.tv','fra'),('sur-tf1','TF1+','tf1+','tf1'),('sur-m6','M6+ et Gulli','m6+','sxp'),('sur-hbo','HBO Max','hbo max','mxx'),('sur-paramount','Paramount+','paramount plus','pmp'),('sur-apple','Apple TV+','apple tv','atp')]      # nom de la plateforme dans generer.py, code JustWatch
 PLAFOND=60; MINI=12      # titres par thème au plus, par case au moins
 ANCIENNES=[z for z in SAGAS if z[0] not in {m[0] for m in MONDES}]      # à retirer du manifeste quand toutes les télés auront les nouvelles collections
-def ecrits():
+def ecrits(fichier='donnees/kids-mondes.txt'):
     """donnees/kids-mondes.txt : {case: ([(identifiant, titre, année)…], {titres à ne jamais y mettre})}."""
     G,k=collections.defaultdict(lambda:([],[])),None
-    for l in open('donnees/kids-mondes.txt',encoding='utf-8'):
+    for l in open(fichier,encoding='utf-8'):
         m=re.match(r'\[([a-z]+)\]',l); t=re.match(r'(- *)?((?:tt|tmdb:)\d+)\s+(.*?)\s*(?:\((\d{4})\))?\s*$',l)
         if m: k=m[1]
         elif t and k: G[k][bool(t[1])].append((t[2],norm(t[3]),int(t[4] or 0)))
@@ -51,7 +51,7 @@ def pour_les_grands():
     return G      # {case: [(identifiant, titre, 0)…]}
 PETITS=['Bluey',"La Pat' Patrouille",'Peppa Pig','Gabby et la maison magique','Masha et Michka','Petit Ours Brun',"T'choupi à l'école",'Trotro','Simon','Sam le pompier','Pyjamasques','Barbapapa','Les Octonauts','Spidey et ses amis extraordinaires',"Dora l'exploratrice",'Pocoyo','Oui-Oui',"Maya l'abeille",'Shaun le mouton','Mouk','La maison de Mickey','Bing','Hey Duggee','Ernest et Célestine','Mini-Loup','Molang','Pingu','Didou','Ricky Zoom','Super Wings','Blaze et les Monster Machines','Numberblocks','Paddington','Caillou','Franklin','Babar','Puppy Dog Pals']
 GRANDS=['Pokémon','Le Monde incroyable de Gumball','Les Aventures de Tintin','Bienvenue chez les Loud','Phinéas et Ferb','Alvinnn','Mortelle Adèle','La Bande à Picsou','Raiponce','Oggy et les cafards','Grizzy et les Lemmings','Zig et Sharko','Dragons : Cavaliers de Beurk','Boule et Bill','Titeuf','Scooby-Doo','Kung Fu Panda','Les Schtroumpfs','Inspecteur Gadget','Les Lapins crétins','Marsupilami','Il était une fois','Les Sisters','Chi','Yakari','Le Petit Prince','Le Petit Nicolas','Garfield','Angelo la débrouille','Martine','Lolirock','Wakfu']
-Q='''query P($n:Int!,$a:String,$f:TitleFilter,$s:PopularTitlesSorting!){popularTitles(country:"FR",first:$n,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{id objectType us:content(country:"US",language:"en"){ageCertification} content(country:"FR",language:"fr"){title originalReleaseYear runtime shortDescription originalReleaseDate ageCertification genres{shortName} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl}}}}}}}'''
+Q='''query P($n:Int!,$a:String,$f:TitleFilter,$s:PopularTitlesSorting!){popularTitles(country:"FR",first:$n,after:$a,filter:$f,sortBy:$s){pageInfo{endCursor hasNextPage} edges{node{... on MovieOrShow{id objectType us:content(country:"US",language:"en"){ageCertification} content(country:"FR",language:"fr"){title originalReleaseYear runtime shortDescription originalReleaseDate ageCertification productionCountries genres{shortName} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl}}}}}}}'''
 def jw(f,a=None,s='POPULAR',n=100):
     d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q,'variables':{'n':n,'a':a,'f':f,'s':s}}))
     if not d.get('data'): raise RuntimeError(str(d)[:200])
