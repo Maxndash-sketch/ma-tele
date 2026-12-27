@@ -319,7 +319,7 @@ def main():
     if not histo or (NOW.date()-D.date.fromisoformat(max(histo))).days>=7:
         histo[NOW.date().isoformat()]={t:[m['id'] for m in cats[c]] for t,c in(('movie','movie/top-france-films'),('series','series/top-france-series'))}
         garder(HIST,dict(sorted(histo.items())[-26:]))
-    for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
+    for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v if not m.get('_vide')]})
     # titres déjà montrés : le serveur des conseils personnels ne les répète pas
     w('vogue.json',{'v':vogue(cats|C)})
     w('accueil.json',sorted(deja|{m['id'] for c in cats.values() for m in c}))
