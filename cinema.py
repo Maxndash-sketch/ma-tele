@@ -59,4 +59,8 @@ def run(now,cache,plats,NOM,meta,note=lambda *a:None):
     G.sort(key=lambda g:-math.exp(-(auj-g['de']).days/300)*(.8 if (g['n'] or 6)<5.5 else 1)/(g['r']+20)); G=G[:VEUT]; f=lambda L:[m for g in L if (m:=fiche(g,plats,NOM,meta,now,note))]
     if len(G)<15: raise RuntimeError(f'{len(G)} films seulement')
     print('ciné à la maison :',len(G),'films ; pas encore visibles :',pre[:30])
-    return {'movie/cine-maison':f(G),'movie/cine-maison-recents':f(sorted(G,key=lambda g:(-g['de'].toordinal(),g['r']))[:40])},{'movie/cine-maison':'Les plus regardés','movie/cine-maison-recents':'Derniers arrivés'}
+    N=sorted(G,key=lambda g:(-g['de'].toordinal(),g['r'])); M=[]      # une seule liste : un film très regardé, un film tout juste arrivé, et ainsi de suite (la télé nomme tous les onglets « Films »)
+    for a,b in zip(G,N):
+        for g in(a,b):
+            if g not in M: M.append(g)
+    return {'movie/cine-maison':f(M),'movie/cine-maison-recents':f(N[:40])},{'movie/cine-maison':'Les plus regardés','movie/cine-maison-recents':'Derniers arrivés'}
