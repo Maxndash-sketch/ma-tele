@@ -79,9 +79,9 @@ def themes(ids,now):
         if len(T)<.8*len(old): raise RuntimeError(f'{len(T)} titres au lieu de {len(old)}')
         T={i:[sorted(set(a)),sorted(set(b))] for i,(a,b) in T.items()}; garder(f,T); print('thèmes :',len(T),'titres',flush=True); return T
     except Exception as e: print('Wikidata indisponible, thèmes gardés :',len(old),repr(e)[:120],flush=True); return old
-def similaires(K):
-    """Titres que JustWatch recommande à côté de chacun : {clé: [clés]}. Douze au plus, cent titres par demande."""
-    f='base-cache/similaires.json'; S={}; idn=lambda k:('tm' if k.startswith('MOVIE') else 'ts')+re.sub(r'\D','',k); rate=0
+def similaires(K,semaine=None):
+    """Titres que JustWatch recommande à côté de chacun : {clé: [clés]}. Douze au plus, cent titres par demande. Les titres nouveaux, et un quart des autres chaque semaine : JustWatch freine au-delà."""
+    f='base-cache/similaires.json'; old=lire(f,{}); tous=set(K); S={}; K=[k for k in K if semaine is None or k not in old or int(hashlib.md5(k.encode()).hexdigest(),16)%4==semaine%4]; idn=lambda k:('tm' if k.startswith('MOVIE') else 'ts')+re.sub(r'\D','',k); rate=0
     for a in range(0,len(K),100):
         L=K[a:a+100]
         try: d=json.loads(http('https://apis.justwatch.com/graphql',{'query':'{'+' '.join(f'a{i}:node(id:"{idn(k)}"){{... on MovieOrShow{{similarTitlesV2(country:FR){{edges{{node{{... on MovieOrShow{{objectId objectType}}}}}}}}}}}}' for i,k in enumerate(L))+'}','variables':{}},essais=3)).get('data') or {}
@@ -92,7 +92,7 @@ def similaires(K):
         for i,k in enumerate(L):
             V=[cle(e['node']) for e in ((d.get(f'a{i}') or {}).get('similarTitlesV2') or {}).get('edges') or [] if e.get('node')]
             if V: S[k]=V
-    old=lire(f,{}); S={**{k:v for k,v in old.items() if k in set(K)},**S}; garder(f,S); print('similaires :',len(S),'titres',flush=True); return S
+    S={**{k:v for k,v in old.items() if k in tous},**S}; garder(f,S); print('similaires :',len(S),'titres, demandés',len(K),flush=True); return S
 def poids(u,tete=False):
     """Taille d'une image, 0 si elle n'existe pas, None si on ne sait pas."""
     try:
@@ -220,5 +220,5 @@ def main():
     enfants={numero(t[0]) for t in json.loads(http(SITE+'kids/index.json'))['titres']}-{None}-{numero(l.split()[0]) for l in open('donnees/kids-retirer.txt',encoding='utf-8') if l.startswith('tt')}      # un titre retiré l'est aussi des conseils, sans attendre la liste du jour
     try: animes={t[0] for t in json.loads(http(SITE+'nika/index.json'))['titres']}
     except Exception as e: animes=set(); print('liste Nika illisible : pays de production seulement',repr(e)[:80])
-    construire(now,X,dispo,GI,enfants,animes,themes([juste(x) for x in X.values() if str(juste(x)).startswith('tt')],now),similaires(list(X)),affiches_vides([(str(juste(x)),'movie' if x['objectType']=='MOVIE' else 'series') for k,x in X.items() if k in dispo and str(juste(x)).startswith('tt')],now.date().toordinal()))
+    construire(now,X,dispo,GI,enfants,animes,themes([juste(x) for x in X.values() if str(juste(x)).startswith('tt')],now),similaires(list(X),now.isocalendar()[1]),affiches_vides([(str(juste(x)),'movie' if x['objectType']=='MOVIE' else 'series') for k,x in X.items() if k in dispo and str(juste(x)).startswith('tt')],now.date().toordinal()))
 if __name__=='__main__': main()

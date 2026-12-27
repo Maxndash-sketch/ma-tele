@@ -27,3 +27,8 @@ print('ok  ' if v=={'tt5000071'} and a1==162 and a2==1 and a3==3 else 'RATÉ','a
 BA.poids=lambda u,tete=False:0 if tete else 6000; shutil.rmtree('base-cache',ignore_errors=True); print('ok  ' if BA.affiches_vides(T,1000)==set() else 'RATÉ','source en panne : rien n’est retiré')
 X['MOVIE73']['content']['title']='Un film (version longue)'; X['MOVIE81']['content']['genres'].append({'shortName':'fml','translation':'x'}); X['MOVIE83']['content']['genres'].append({'shortName':'fml','translation':'x'}); base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{},v)
 b=open('base/base.bin','rb').read(); o=32+4*n; o+=4*(n+1)+4*nt+2*n*V*2+2*nt+2*nd*2; dr=np.frombuffer(b[o:o+n],'u1'); caches={int(i) for i,d in zip(ids,dr) if not d&1}; print('ok  ' if caches=={5000071,5000073} else 'RATÉ','affiche vide et version longue écartées',caches); print('ok  ' if voisins(5000081)[0][0]==5000083 else 'RATÉ','famille avec famille',voisins(5000081)[0][:3])
+# titres similaires : tout la première fois, puis un quart par semaine et les nouveaux ; les anciens restent
+dem=[]; BA.http=lambda u,d=None,**z:(dem.append(d['query'].count('node(id')),json.dumps({'data':{f'a{i}':{'similarTitlesV2':{'edges':[{'node':{'objectId':1,'objectType':'MOVIE'}}]}} for i in range(100)}}).encode())[1]
+shutil.rmtree('base-cache',ignore_errors=True); K=[f'MOVIE{i}' for i in range(400)]; a=BA.similaires(K,1); n1=sum(dem); L=[]
+for w in (1,2,3,4): dem.clear(); b=BA.similaires(K[1:]+['MOVIE999'],w); L.append(sum(dem))
+print('ok  ' if n1==400 and len(a)==400 and L[0]<=140 and 395<=sum(L)<=405 and len(b)==400 and 'MOVIE0' not in b else 'RATÉ','recommandations relues par quart',n1,L)
