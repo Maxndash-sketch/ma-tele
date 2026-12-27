@@ -31,6 +31,8 @@ export function creer({html=process.env.HTML||D+'installer.html',worker=process.
    case'sync_push_collections':c.coll[p]=b.p_collections_json??[];return R(undefined,204);
    case'sync_pull_profile_settings_blob':{const x=c.regl[p]?.[b.p_platform];return R(x?[{profile_id:p,settings_json:x}]:[])}
    case'sync_push_profile_settings_blob':(c.regl[p]??={})[b.p_platform]=b.p_settings_json;return R(undefined,204);
+   case'sync_pull_home_catalog_settings':return R(b.p_platform==='home_catalog_shared'&&c.home[p]?[{profile_id:p,settings_json:c.home[p]}]:[]);
+   case'sync_push_home_catalog_settings':if(b.p_platform!=='home_catalog_shared')return R({message:'plateforme'},400);c.home[p]=b.p_settings_json;return R(undefined,204);
    case'sync_pull_watched_items':{const z=b.p_page_size,L=(c.vus[p]||[]).slice((b.p_page-1)*z,b.p_page*z);return R(L.slice(0,1000))}      // le vrai service ne rend jamais plus de mille lignes
    case'sync_get_watched_items_delta_cursor':return R((c.journal||[]).length);
    case'sync_pull_watched_items_delta':return R((c.journal||[]).map((x,i)=>({event_id:i+1,...x})).filter(x=>x.event_id>b.p_since_event_id&&x.p===p).slice(0,b.p_limit));
