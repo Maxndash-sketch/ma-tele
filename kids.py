@@ -290,6 +290,8 @@ def fiche_case(f,x,plats,NOM,ici=None):
     m['description']='\n'.join(z for z in('📺 '+' · '.join(S) if S else '',r) if z)
     if not m['description']: del m['description']
     if bd: m['background']=IMG+bd
+    n=(k.get('scoring') or {}).get('imdbScore')
+    if n: m['imdbRating']=str(n)
     return m
 def publiee(k):
     """La case telle qu'elle est en ligne, pour remplacer ce qu'une panne empêche de refaire."""

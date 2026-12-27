@@ -32,13 +32,15 @@ def en_salle(x,vus,k):
     """Vraiment passé au cinéma : vu dans les séances françaises, ou assez connu pour ne pas être un film sorti directement en vidéo."""
     s=x['content'].get('scoring') or {}; v=s.get('imdbVotes') or 0; fr='FR' in (x['content'].get('productionCountries') or [])
     return k in vus or v>=(250 if fr else 15000)
-def fiche(g,plats,NOM,meta,now):
+def fiche(g,plats,NOM,meta,now,note):
     m=meta(g['x'],'movie')
     if not m: return None
     d=g['de']; an=m['releaseInfo']; pl=plats(g['x']); p=prix(g['x']); m0=nouveautes.MOIS[d.month-1]; m['releaseInfo']=f'{an} · chez toi depuis {m0}'
     m['description']=f"🏠 À voir chez soi depuis {nouveautes.LONG[d.month-1]} {d.year}"+(' · encore au cinéma' if g['salle'] else '')+'\n📺 '+('Compris dans '+' · '.join(NOM[q] for q in pl[:3]) if pl else 'En location'+(f' dès {p}' if p else '')+' ou à l’achat' if any(o['monetizationType']=='RENT' for o in g['x']['offers']) else 'À l’achat, pas encore en location')+'\n'+m['description'].lstrip('\n')
+    i=g['x']['content']['externalIds']; c=note('movie',[i.get('imdbId'),i.get('tmdbId')])
+    if c: m['description']=c[1]+'\n'+m['description']; m['releaseInfo']=f'{c[0]} · {an}'
     return m
-def run(now,cache,plats,NOM,meta):
+def run(now,cache,plats,NOM,meta,note=lambda *a:None):
     """Rend ({liste: titres}, {liste: nom}) : les plus regardés, puis les derniers arrivés."""
     auj=now.date(); an=(auj-D.timedelta(days=30*MOISMAX)).year; vus=cache.setdefault('cinema_vus',{}); dates=cache.setdefault('cinema_dates',{}); cle=lambda x:str(x['objectId'])
     for x in lire_films(['CINEMA'],an,4): vus[cle(x)]=auj.isoformat()
@@ -54,7 +56,7 @@ def run(now,cache,plats,NOM,meta):
         k=cle(x); d=min(d,jour(dates[k])) if k in dates else d; dates[k]=d.isoformat()      # la source rafraîchit parfois ses dates : on garde la première
         G.append({'x':x,'r':r,'n':n,'de':d,'salle':any(o['monetizationType']=='CINEMA' for o in x['offers'])})
     for k in [k for k,v in dates.items() if (auj-jour(v)).days>800]: del dates[k]
-    G.sort(key=lambda g:-math.exp(-(auj-g['de']).days/300)*(.8 if (g['n'] or 6)<5.5 else 1)/(g['r']+20)); G=G[:VEUT]; f=lambda L:[m for g in L if (m:=fiche(g,plats,NOM,meta,now))]
+    G.sort(key=lambda g:-math.exp(-(auj-g['de']).days/300)*(.8 if (g['n'] or 6)<5.5 else 1)/(g['r']+20)); G=G[:VEUT]; f=lambda L:[m for g in L if (m:=fiche(g,plats,NOM,meta,now,note))]
     if len(G)<15: raise RuntimeError(f'{len(G)} films seulement')
     print('ciné à la maison :',len(G),'films ; pas encore visibles :',pre[:30])
     return {'movie/cine-maison':f(G),'movie/cine-maison-recents':f(sorted(G,key=lambda g:(-g['de'].toordinal(),g['r']))[:40])},{'movie/cine-maison':'Les plus regardés','movie/cine-maison-recents':'Derniers arrivés'}

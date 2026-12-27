@@ -22,7 +22,7 @@ def plus(out,plats,NOM,N):
         C[k]=list(V.values())
     X=kids.lots(list({f['id']:f for L in C.values() for f in L}.values())); ok=lambda f:f['id'] in X and kids.visible(X[f['id']]) and not est_anime(f['id'],X[f['id']]['content'],N)
     print('cases enfants, titres en plus :',{k:f'{sum(map(ok,L))} sur {len(L)}' for k,L in C.items()}); return {k:[kids.fiche_case(f,X[f['id']],plats,NOM) for f in L if ok(f)] for k,L in C.items()}
-def run(w,out,man,listes,plats=None,NOM=None,habiller=lambda L,s=None:0):
+def run(w,out,man,listes,plats=None,NOM=None,habiller=lambda L,s=None:0,note=lambda *a:None):
     N=connus(out); A=lambda m: AMAIN.get(m['id'],bool(m.get('_a')) or m['id'] in N); ote=set(); G={}
     if len(N)<2000: raise RuntimeError(f'{len(N)} animés connus seulement')
     for k,L in listes.items():
@@ -38,6 +38,9 @@ def run(w,out,man,listes,plats=None,NOM=None,habiller=lambda L,s=None:0):
         for m in P.get(k.split('/da-')[1],[]):
             if not A(m): V.setdefault(m['id'],m)
         if len(V)<8: raise RuntimeError(f'{k} : {len(V)} titres')
+        for i,m in V.items():      # « N° 2 des films sur Disney+ en ce moment », comme dans Top France
+            c=note(m['type'],[i])
+            if c and '🏆' not in (m.get('description') or '') and '🔥' not in (m.get('description') or ''): V[i]={**m,'description':c[1]+'\n'+(m.get('description') or ''),'releaseInfo':c[0]+(' · '+m['releaseInfo'][:4] if m.get('releaseInfo') else '')}
         G[k]=list(V.values())
     w(DOSSIER+'/manifest.json',{**man,'description':man['description']+' Sans animés, avec des dessins animés pour enfants.','catalogs':[dict(c) for c in man['catalogs'] if not retiree(f"{c['type']}/{c['id']}")]+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':t,'showInHome':False} for k,t,_ in DESSINS]})
     for k,L in G.items(): w(f'{DOSSIER}/catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in L]})

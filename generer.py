@@ -276,7 +276,7 @@ def main():
             try: cats[k]=[m for m in json.loads(http(f'{SITE}catalog/{k}.json',essais=2))['metas'] if m['id'] not in deja]
             except Exception: cats[k]=[]
     C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
-    try: CI,CN=cinema.run(NOW,cache,plats,NOM,meta)
+    try: CI,CN=cinema.run(NOW,cache,plats,NOM,meta,rang)
     except Exception as e:      # on garde les listes en ligne ; la toute première fois, il n'y en a pas
         print('PANNE cinema',repr(e)[:200]); pannes.append('cinema'); CI,CN={},{}
         try:
@@ -300,7 +300,7 @@ def main():
     for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang,habiller)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
-    try: etat['sans_animes']=famille.run(w,OUT,man,cats|C,plats,NOM,habiller)
+    try: etat['sans_animes']=famille.run(w,OUT,man,cats|C,plats,NOM,habiller,rang)
     except Exception as e: print('PANNE sans-animes',repr(e)); etat['pannes'].append('sans-animes')
     if 'sans_animes' not in etat:      # la version en ligne est reprise ; si elle manque aussi, controle.py bloque la publication
         try: secours(w,famille.DOSSIER)
