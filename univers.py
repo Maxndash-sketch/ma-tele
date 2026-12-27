@@ -3,13 +3,14 @@ Trois sources mêlées : titres choisis à la main (donnees/univers.txt), recomm
 Un titre n'est que dans une case. Il doit être visible en France : abonnement, gratuit, location ou achat. Le serveur classe ensuite chaque case selon les goûts du profil."""
 import datetime as D,math,urllib.parse,urllib.request
 from commun import *
-import genres,nouveautes
+import cinema,genres,nouveautes
 from nouveautes import gql,jour
-CASES={'royaumes':'Dragons et royaumes','fantastique':'Fantastique tout neuf','gore':'Trash et gore','rires':'Rire et trembler','comedies':'Comédies du moment','pepites':'Pépites'}; VEUT=70
+CASES={'royaumes':'Dragons et royaumes','fantastique':'Fantastique tout neuf','gore':'Trash et gore','rires':'Rire et trembler','comedies':'Comédies du moment','pepites':'Pépites'}; VEUT=80
 WIKI={'gore':('Q909586','Q853630','Q3641550'),'rires':('Q224700','Q108466999'),'royaumes':('Q130130466','Q1999690','Q326439','Q3332709','Q1727587','Q2625243')}      # splatter, slasher, body horror ; comédie horrifique ; épée et sorcellerie, fantasy épique
 GRAINES={'royaumes':('ts222558','ts2','ts386460','ts57327','ts325752','ts36577','tm363803','tm852712'),'gore':('tm1189077','tm1350344','tm1484207','tm1465504','tm1633773','tm1150807','ts36885','tm1599882'),'rires':('tm88828','tm145203','tm96385','ts85167','tm473057','tm1536227','tm435901','ts53545')}
-F='... on MovieOrShow{id objectId objectType '+nouveautes.C.replace('"FR"','FR').replace('originalReleaseYear','originalReleaseYear originalReleaseDate',1)+' offers(country:FR,platform:WEB){monetizationType availableTo retailPrice(language:"fr") package{shortName clearName}}}'
+F='... on MovieOrShow{id objectId objectType '+nouveautes.C.replace('"FR"','FR').replace('originalReleaseYear','originalReleaseYear originalReleaseDate',1)+' offers(country:FR,platform:WEB){monetizationType dateCreated availableFromTime availableTo retailPrice(language:"fr") package{shortName clearName}}}'
 Q='query U($f:TitleFilter,$a:String){popularTitles(country:FR,first:100,after:$a,filter:$f,sortBy:POPULAR){pageInfo{endCursor hasNextPage} edges{node{'+F+'}}}}'
+PRES=OUEST|{'IS','PL','CZ','AR','MX','BR','CL','UY','ZA'}      # ailleurs : seulement l'horreur bien notée, pour ne pas remplir les cases de comédies romantiques asiatiques
 PAYE=('FLATRATE','FREE','ADS','RENT','BUY')
 def main_choix():
     """{case: [(IMDb, numéro JustWatch, phrase)]}"""
@@ -71,23 +72,25 @@ def run(now,cache,plats,NOM,meta,note=lambda *a:None):
     def genre(x): s=(IG.get(imdb(x)) or ['',''])[1]; return set(s.split(',')) if s else {JG[z['shortName']] for z in x['content'].get('genres') or [] if z['shortName'] in JG}
     T={k:[] for k in CASES}; choix={j:(k,ph,r) for k,L in M.items() for r,(_,j,ph) in enumerate(L)}; anime=lambda x:est_anime(imdb(x),x['content'])
     for j,x in X.items():
-        c=x['content']; o=[z for z in x.get('offers') or [] if z['monetizationType'] in PAYE]; a=c.get('originalReleaseYear') or 0; s=c.get('scoring') or {}; n=s.get('imdbScore') or 0; v=s.get('imdbVotes') or 0; g=genre(x); i=imdb(x); film=x['objectType']=='MOVIE'
+        c=x['content']; o=[z for z in x.get('offers') or [] if z['monetizationType'] in PAYE]; a=c.get('originalReleaseYear') or 0; s=c.get('scoring') or {}; n=s.get('imdbScore') or 0; v=s.get('imdbVotes') or 0; g=genre(x); i=imdb(x); film=x['objectType']=='MOVIE'; lieux=set(c.get('productionCountries') or []); d=c.get('originalReleaseDate')
         if not o or not c.get('posterUrl') or not c.get('shortDescription') or not (c.get('backdrops') or [{}])[0].get('backdropUrl') or a>an or g&{'Documentary','Reality-TV','Talk-Show','Game-Show','Adult'}: continue
+        if film and d and (jour(d)>auj or ((auj-jour(d)).days<450 and not any(z['monetizationType'] in('FLATRATE','FREE','ADS') for z in o) and not cinema.arrivee(x,jour(d),now))): continue      # précommande : pas encore visible
         k,ph,rg=choix.get(j,(None,'',99)); rec={q:R[q][j][1] for q in R if j in R[q]}; enfant='Family' in g or (film and 'Animation' in g)
         if ph: k='pepites'
         elif not k:
             if anime(x) or enfant or (n and n<4.8) or (v<150 and a<an): continue
-            peur='Horror' in g; rire='Comedy' in g; magie='Fantasy' in g; ro=rec.get('royaumes',0)
+            peur='Horror' in g
+            if lieux and not lieux&PRES and not (peur and 'Romance' not in g and 'IN' not in lieux and n>=6.4): continue
+            rire='Comedy' in g; magie='Fantasy' in g; ro=rec.get('royaumes',0)
             if peur and rire and (n>=5.2 or not n): k='rires'
-            elif (magie and (ro>=2 or i in W.get('royaumes',()))) or (ro>=3 and g&{'History','War'} and 'Adventure' in g): k='royaumes'
+            elif (magie and 'Sci-Fi' not in g and (ro>=2 or i in W.get('royaumes',()))) or (ro>=3 and g&{'History','War'} and 'Adventure' in g): k='royaumes'
             elif peur and (i in W.get('gore',()) or rec.get('gore',0)>=2) and (a>=an-12 or n>=6.6): k='gore'
-            elif (peur or magie) and n>=(6.7 if peur else 7.2) and 2000<=v<=60000 and a>=an-12 and pop.get(j,999)>60: k='pepites'
-            elif (magie or peur) and a>=(an-1 if film else an-2) and (n>=5.6 or not n) and 'Animation' not in g: k='fantastique'
+            elif (peur or magie) and 'Romance' not in g and n>=(6.7 if peur else 7.2) and 2000<=v<=60000 and a>=an-12 and pop.get(j,999)>60: k='pepites'
+            elif (magie or (peur and not g&{'Crime','Biography'})) and a>=(an-1 if film else an-2) and (n>=5.6 or not n) and 'Animation' not in g: k='fantastique'
             elif rire and a>=an-1 and v>=300 and n>=(5.4 if 'FR' in (c.get('productionCountries') or []) else 6) and not peur and 'Animation' not in g: k='comedies'
             else: continue
-        d=c.get('originalReleaseDate'); age=max(0,(auj-jour(d)).days if d else (an-a)*365+150); frais=math.exp(-age/600); b=(n*v+6*3000)/(v+3000)
+        age=max(0,(auj-jour(d)).days if d else (an-a)*365+150); frais=math.exp(-age/600); b=(n*v+6*3000)/(v+3000)
         p=.5*frais+.28*max(0,min(1,(b-5)/3))+.14*(1-min(pop.get(j,300),300)/300)+.08*min(1,sum(rec.values())/4)+(.25*math.exp(-rg/12) if k=='royaumes' else .1 if j in choix and k!='pepites' else 0)+(.25 if ph else 0)
-        if o and film and d and jour(d)>auj: continue
         T[k].append((p,x,ph,age))
     out={}; noms={}; vus=set()
     for k,L in T.items():
