@@ -302,10 +302,10 @@ const serveur={
     for(const code of actif?[chef]:L){ let c=await K.get('compte:'+code,'json'); if(!c||c.panne) continue; try{ c=await ouvrirSession(K,code,c) }catch(x){ console.log(String(x.message)); continue }
       if(actif){ try{ await avancer(K,code,c,q) }catch(x){ await K.put('consigne',JSON.stringify({...q,arret:true,journal:[...(q.journal||[]),'arrêt : '+x.message]})) } continue }
       if(L.length>1&&L[tour%L.length]!==code) continue;
-      try{ const kp='profils:'+code, anc=await K.get(kp), R=anc?JSON.parse(anc):null, rg=Math.floor(tour/L.length), i=R?.l?.length?rg%R.l.length:0;
+      const kp='profils:'+code, anc=await K.get(kp); try{ const R=anc?JSON.parse(anc):null, rg=Math.floor(tour/L.length), i=R?.l?.length?(rg+R.l.length-(R.dec||0)%R.l.length)%R.l.length:0;      // dec : décalage du tour après un refus de Nuvio
         if(!R?.le||(i===0&&now-R.le>36e5*6)){ await relire(K,code,c,R,now); continue }
         const x=R.l[i], f=x.a?await suivre(K,code,c,x,R.ici,env.N):''; if(f) console.log('mise à jour',x.p,f);
         await tenir(K,code,c,x,now); const y=R.l[(i+3)%R.l.length]; if(y.a&&y.s!=='n'){ try{ await suivreInvite(K,code,y.p,y.s==='e'); await calculerInvite(K,code,y.p,y.s==='e'); if(y.s==='g') await suivreEnfant(K,code,y.p) }catch(z){ console.log('section',String(z.message||z)) } }      // la section d'un proche se calcule au tour d'un autre profil, pour rester dans le temps permis
-        const t=JSON.stringify(R); if(t!==anc) await K.put(kp,t) }catch(x){ console.log('passage',String(x.message||x)) } } }
+        delete R.ech; const t=JSON.stringify(R); if(t!==anc) await K.put(kp,t) }catch(x){ console.log('passage',String(x.message||x)); const R=anc?JSON.parse(anc):null; if(R?.le&&/ 429$/.test(x.message)){ const e=(R.ech||0)+1; if(e<=2){ R.ech=e; R.dec=((R.dec||0)+1)%R.l.length }else delete R.ech; await K.put(kp,JSON.stringify(R)) } } } }      // « trop de demandes » : le même profil repasse dix minutes plus tard, deux fois au plus, et les autres suivent
 };
 export default serveur;
