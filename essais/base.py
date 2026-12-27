@@ -1,5 +1,5 @@
 # la base des conseils avec des titres inventés : drapeau « animé » (python3 essais/generer.py d'abord : il prépare /tmp/gen)
-import os,sys,json,datetime
+import os,sys,json,datetime,shutil
 os.chdir('/tmp/gen'); sys.path.insert(0,'/tmp/gen')
 import numpy as np, base
 rng=np.random.default_rng(1); base.sens=lambda T:rng.normal(size=(len(T),32)).astype(np.float32)
@@ -17,3 +17,18 @@ for x in X.values(): x['content']['credits']=[]      # ni réalisateur commun, n
 base.sens=lambda T:np.eye(200,dtype=np.float32)[np.arange(len(T))%200]
 th={f'tt{5000000+i}':[['g:drama'],[]] for i in range(1,161)}; th|={'tt5000021':[['g:drama','g:fantasy','g:high fantasy'],['Q1']],'tt5000023':[['g:drama','g:fantasy','g:high fantasy'],[]],'tt5000025':[['g:drama'],['Q1']]}
 base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{'MOVIE31':['MOVIE51','inconnu'],'MOVIE11':[]}); a,s=voisins(5000021); print('ok  ' if a[:2]==[5000023,5000025] else 'RATÉ','même thème, puis même saga, en tête',a[:4]); print('ok  ' if s.max()<=2000 and all(x>=y for x,y in zip(s,s[1:])) else 'RATÉ','forces en ordre'); print('ok  ' if voisins(5000031)[0][0]==5000051 and voisins(5000051)[0][0]==5000031 else 'RATÉ','recommandation prise en compte dans les deux sens',voisins(5000031)[0][:3],voisins(5000051)[0][:3])
+for i in (41,61): X[f'MOVIE{i}']['content']['credits']=[{'role':'DIRECTOR','name':'Seul'}]
+for i in (42,62): X[f'SHOW{i}']['content']['credits']=[{'role':'DIRECTOR','name':n} for n in ('Invité',f'A{i}',f'B{i}')]
+base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th); print('ok  ' if voisins(5000041)[0][0]==5000061 and voisins(5000042)[0][0]!=5000062 else 'RATÉ','même réalisateur : compte pour un film, pas pour une série à plusieurs réalisateurs',voisins(5000041)[0][:2],voisins(5000042)[0][:3])
+# affiches vides et autres montages : jamais conseillés ; un film familial ne mène pas à un film pour adultes
+import base as BA; appels=[]; BA.poids=lambda u,tete=False:(appels.append(u),(0 if any(i in u for i in('tt5000071','tt5000073')) else None if 'tt5000075' in u else 1) if tete else 6000 if 'tt5000071' in u else 60000)[1]
+shutil.rmtree('base-cache',ignore_errors=True); T=[(f'tt{5000000+i}','movie') for i in range(1,161)]; v=BA.affiches_vides(T,1000); a1=len(appels); BA.affiches_vides(T,1003); a2=len(appels)-a1; BA.affiches_vides(T,1010); a3=len(appels)-a1-a2
+print('ok  ' if v=={'tt5000071'} and a1==162 and a2==1 and a3==3 else 'RATÉ','affiche vide confirmée deux fois, gardée en mémoire, panne non comptée',v,a1,a2,a3)
+BA.poids=lambda u,tete=False:0 if tete else 6000; shutil.rmtree('base-cache',ignore_errors=True); print('ok  ' if BA.affiches_vides(T,1000)==set() else 'RATÉ','source en panne : rien n’est retiré')
+X['MOVIE73']['content']['title']='Un film (version longue)'; X['MOVIE81']['content']['genres'].append({'shortName':'fml','translation':'x'}); X['MOVIE83']['content']['genres'].append({'shortName':'fml','translation':'x'}); base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{},v)
+b=open('base/base.bin','rb').read(); o=32+4*n; o+=4*(n+1)+4*nt+2*n*V*2+2*nt+2*nd*2; dr=np.frombuffer(b[o:o+n],'u1'); caches={int(i) for i,d in zip(ids,dr) if not d&1}; print('ok  ' if caches=={5000071,5000073} else 'RATÉ','affiche vide et version longue écartées',caches); print('ok  ' if voisins(5000081)[0][0]==5000083 else 'RATÉ','famille avec famille',voisins(5000081)[0][:3])
+# titres similaires : tout la première fois, puis un quart par semaine et les nouveaux ; les anciens restent
+dem=[]; BA.http=lambda u,d=None,**z:(dem.append(d['query'].count('node(id')),json.dumps({'data':{f'a{i}':{'similarTitlesV2':{'edges':[{'node':{'objectId':1,'objectType':'MOVIE'}}]}} for i in range(100)}}).encode())[1]
+shutil.rmtree('base-cache',ignore_errors=True); K=[f'MOVIE{i}' for i in range(400)]; a=BA.similaires(K,1); n1=sum(dem); L=[]
+for w in (1,2,3,4): dem.clear(); b=BA.similaires(K[1:]+['MOVIE999'],w); L.append(sum(dem))
+print('ok  ' if n1==400 and len(a)==400 and L[0]<=140 and 395<=sum(L)<=405 and len(b)==400 and 'MOVIE0' not in b else 'RATÉ','recommandations relues par quart',n1,L)
