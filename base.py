@@ -128,9 +128,9 @@ def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={}):
     TS=[{pt[g]:(1. if g[:2]=='g:' else .55)*min(5.,math.log(n/dt[g])) for g in t if g in pt} for t,_ in TT]; NT=np.array([math.sqrt(sum(v*v for v in x.values())) for x in TS],np.float32); aT=NT>0
     P=collections.defaultdict(set)
     for k,z in enumerate(c):
-        a=0
+        a=0; nd=len({q['name'] for q in z.get('credits') or [] if q['role']=='DIRECTOR'}); seul=X1[k]['objectType']=='MOVIE' or nd<=2      # une série change de réalisateur à chaque épisode : ce n'est pas un point commun (Lost et House of the Dragon)
         for q in z.get('credits') or []:
-            if q['role'] in('DIRECTOR','CREATOR'): P[('d',q['name'])].add(k)
+            if q['role']=='CREATOR' or (q['role']=='DIRECTOR' and seul): P[('d',q['name'])].add(k)
             elif q['role']=='ACTOR' and a<6: a+=1; P[('a',q['name'])].add(k)
     CR=collections.defaultdict(lambda:collections.defaultdict(float))
     for (r,_),S in P.items():
@@ -144,7 +144,8 @@ def construire(now,X,dispo,GI,enfants,animes=(),TH={},SIM={}):
     q=np.clip((no-5.5)/3,-.3,1)*np.clip(np.log10(vo+1)/5,.2,1); R=np.where(ok)[0]; VO=np.zeros((n,V,2),np.uint16); EK=E[R]; GK=GM[R]; kr=kid[R]
     INV=collections.defaultdict(list)      # thème -> [(rang dans R, poids)]
     for r,k in enumerate(R):
-        for g,v in TS[k].items(): INV[g].append((r,v/NT[k]))
+        for g,v in TS[k].items():
+            if NT[k]: INV[g].append((r,v/NT[k]))
     INV={g:(np.array([r for r,_ in L1],np.int32),np.array([v for _,v in L1],np.float32)) for g,L1 in INV.items()}; aR=aT[R]; oR={L[i][0]:r for r,i in enumerate(I[k] for k in R)}; rec=collections.defaultdict(dict)
     for k,i in enumerate(I):      # recommandations de JustWatch, dans les deux sens
         for j,o in enumerate(SIM.get(L[i][0]) or []):
