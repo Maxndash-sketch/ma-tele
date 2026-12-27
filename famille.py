@@ -43,5 +43,5 @@ def run(w,out,man,listes,plats=None,NOM=None,habiller=lambda L,s=None:0,note=lam
             if c and '🏆' not in (m.get('description') or '') and '🔥' not in (m.get('description') or ''): V[i]={**m,'description':c[1]+'\n'+(m.get('description') or ''),'releaseInfo':c[0]+(' · '+m['releaseInfo'][:4] if m.get('releaseInfo') else '')}
         G[k]=list(V.values())
     w(DOSSIER+'/manifest.json',{**man,'description':man['description']+' Sans animés, avec des dessins animés pour enfants.','catalogs':[dict(c) for c in man['catalogs'] if not retiree(f"{c['type']}/{c['id']}")]+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':t,'showInHome':False} for k,t,_ in DESSINS]})
-    for k,L in G.items(): w(f'{DOSSIER}/catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in L]})
+    for k,L in G.items(): w(f'{DOSSIER}/catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in L if not m.get('_vide')]})
     print('sans animés :',len(G),'listes,',len(ote),'animés retirés'); return {'listes':len(G),'retires':len(ote)}

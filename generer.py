@@ -6,7 +6,7 @@ import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 from commun import SITE,IDENTIFIANTS,VRAIS,http,norm,ecrivain,lire,garder,secours,masquer,sombre,vrai,est_anime
-import kids,nika,classements,chaines,nouveautes,genres,famille,cinema
+import kids,nika,classements,chaines,nouveautes,genres,famille,cinema,univers
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
 FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType availableTo package{clearName}}'''
@@ -293,6 +293,13 @@ def main():
             L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if c['id'].startswith('cine-maison')]; CN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; CI={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in CN}
         except Exception as e2: print('PANNE cinema, reprise impossible',repr(e2)[:120]); CI,CN={},{}
     C|=CI; NN|=CN
+    try: CI,CN=univers.run(NOW,cache,plats,NOM,meta,rang)
+    except Exception as e:      # même principe
+        print('PANNE univers',repr(e)[:200]); pannes.append('univers'); CI,CN={},{}
+        try:
+            L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if c['id'].startswith('u-')]; CN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; CI={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in CN}
+        except Exception as e2: print('PANNE univers, reprise impossible',repr(e2)[:120]); CI,CN={},{}
+    C|=CI; NN|=CN
     try: GE,GN=genres.run(NOW,cache,jwp,plats,quitte,meta,NOM,deja|{m['id'] for c in cats.values() for m in c})
     except Exception as e:
         print('PANNE genres',repr(e)[:200]); pannes.append('genres'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.sub(r'-(films|series)$','',c['id']) in genres.GENRES]
@@ -319,7 +326,7 @@ def main():
     if not histo or (NOW.date()-D.date.fromisoformat(max(histo))).days>=7:
         histo[NOW.date().isoformat()]={t:[m['id'] for m in cats[c]] for t,c in(('movie','movie/top-france-films'),('series','series/top-france-series'))}
         garder(HIST,dict(sorted(histo.items())[-26:]))
-    for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v]})
+    for k,v in(cats|C).items(): w(f'catalog/{k}.json',{'metas':[{a:b for a,b in m.items() if a[0]!='_'} for m in v if not m.get('_vide')]})
     # titres déjà montrés : le serveur des conseils personnels ne les répète pas
     w('vogue.json',{'v':vogue(cats|C)})
     w('accueil.json',sorted(deja|{m['id'] for c in cats.values() for m in c}))

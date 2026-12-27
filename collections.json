@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27d",
+ "version": "2026-12-27e",
  "jeux": {
   "g": [
    {
@@ -1815,6 +1815,168 @@
       "focusGifEnabled": false
      }
     ]
+   }
+  ],
+  "univers": [
+   {
+    "id": "univers",
+    "title": "Mes univers préférés",
+    "folders": [
+     {
+      "id": "u-royaumes",
+      "title": "Dragons et royaumes",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-royaumes"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/royaumes.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-royaumes"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/royaumes.gif"
+     },
+     {
+      "id": "u-fantastique",
+      "title": "Fantastique tout neuf",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-fantastique"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/fantastique.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-fantastique"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/fantastique.gif"
+     },
+     {
+      "id": "u-gore",
+      "title": "Trash et gore",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-gore"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/gore.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-gore"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/gore.gif"
+     },
+     {
+      "id": "u-rires",
+      "title": "Rire et trembler",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-rires"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/rires.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-rires"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/rires.gif"
+     },
+     {
+      "id": "u-comedies",
+      "title": "Comédies du moment",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-comedies"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/comedies.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-comedies"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/comedies.gif"
+     },
+     {
+      "id": "u-pepites",
+      "title": "Pépites",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-u-pepites"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/pepites.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-u-pepites"
+       }
+      ],
+      "focusGifEnabled": true,
+      "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/univers/pepites.gif"
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
    }
   ]
  },
