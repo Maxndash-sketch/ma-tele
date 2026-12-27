@@ -158,7 +158,9 @@ async function stremio(K,cle0,r,ctx){ const S=cle0?.length===32?await K.get('str
   const ri=await calculerInvite(K,code,p,false,ctx), L=id==='reprendre'?ri?.m['invite-suite']:id==='series'||id==='films'?ri?.m.invite:ri?.m[id]; return rep({metas:(L||[]).filter(m=>m.type===ty)},200,court) }
 
 // ---------- comptes et historique ----------
-const rpc=async(f,corps,jeton,ch)=>{ let r=await nuvio('/rest/v1/rpc/'+f+(ch?'?select='+ch:''),corps||{},jeton); if(ch&&r.status===400) r=await nuvio('/rest/v1/rpc/'+f,corps||{},jeton); if(!r.ok) throw new Error(f+' '+r.status); const t=await r.text(); return t?JSON.parse(t):null };
+// « trop de demandes » (429) : Nuvio le répond une fois sur dix environ ; on réessaie deux fois avant d'abandonner, sinon le profil attend une heure de plus
+const patient=async(p,corps,jeton)=>{ for(let n=1;;n++){ const r=await nuvio(p,corps,jeton); if(r.status!==429||n>2) return r; await new Promise(z=>setTimeout(z,(globalThis.ATTENTE??900)*n)) } };
+const rpc=async(f,corps,jeton,ch)=>{ let r=await patient('/rest/v1/rpc/'+f+(ch?'?select='+ch:''),corps||{},jeton); if(ch&&r.status===400) r=await patient('/rest/v1/rpc/'+f,corps||{},jeton); if(!r.ok) throw new Error(f+' '+r.status); const t=await r.text(); return t?JSON.parse(t):null };
 async function ouvrirSession(K,code,c){                                   // seul le passage automatique renouvelle la connexion : deux renouvellements en même temps la casseraient
   if(c.jeton&&c.fin>Date.now()+15*6e4) return c;
   const r=await nuvio('/auth/v1/token?grant_type=refresh_token',{refresh_token:c.refresh}); if(!r.ok){ if(r.status===400||r.status===401) await K.put('compte:'+code,JSON.stringify({...c,panne:Date.now()})); throw new Error('connexion Nuvio '+r.status) }
