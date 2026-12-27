@@ -1,37 +1,36 @@
-import json,os,time,urllib.request,urllib.parse,concurrent.futures as cf
-from commun import http,SITE,lire
-F='https://cataloguefr.pages.dev/eyJuIjoiRmljaGVzIEZSIiwiciI6W10sImQiOjAsImMiOltdLCJzdiI6MSwic2ciOjEsInR2IjoyfQ/'
-os.makedirs('essai-base',exist_ok=True)
-def brut(u,t=60):
-    q=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}); return urllib.request.urlopen(q,timeout=t).read()
-for f in('base/base.bin','base/plus.bin','base/base.json','base/animes.json','vogue.json','accueil.json'):
-    b=brut(SITE+f); open('essai-base/'+f.split('/')[-1],'wb').write(b); print('BASE',f,len(b))
-def fiche(t,i):
-    try: m=json.loads(brut(F+f'meta/{t}/{i}.json',25)).get('meta') or {}
-    except Exception as e: return repr(e)[:80]
-    return {k:(str(m.get(k))[:110] if m.get(k) else '') for k in('id','imdb_id','name','background','poster','logo','releaseInfo')}|{'videos':len(m.get('videos') or [])}
-for t,i in(('series','tt9723346'),('series','tt31461947')): print('FICHE',i,fiche(t,i))
-for q in('Petit Ours Brun','Wallace et Gromit','Wallace & Gromit','Oggy et les Cafards','Doug','Les Dalton','Pingu'):
-    for t,c in(('series','recherche-series'),('movie','recherche-films')):
-        try: L=json.loads(brut(F+f'catalog/{t}/{c}/search={urllib.parse.quote(q)}.json',25)).get('metas') or []
-        except Exception as e: print('RECH',q,t,repr(e)[:80]); continue
-        for m in L[:6]: print('RECH',q,'|',t,m.get('id'),m.get('imdb_id'),m.get('name'),m.get('releaseInfo'),'fond' if m.get('background') else 'SANS FOND')
-C=lire('cache.json',{}); L={k[5:]:v for k,v in C.items() if k.startswith('logo|')}; print('CACHE',len(C),len(L))
-A={}
-for d in('','kids/','sans-animes/'):
-    try: man=json.loads(http(SITE+d+'manifest.json'))
-    except Exception as e: print(d,e); continue
-    for c in man['catalogs']:
-        try: M=json.loads(http(f"{SITE}{d}catalog/{c['type']}/{c['id']}.json",essais=1))['metas']
-        except Exception: continue
-        for r,m in enumerate(M): A.setdefault((m['type'],m['id']),[m['name'],set()])[1].add(d+c['id'])
-print('AFFICHES',len(A)); vide=[(k,v) for k,v in A.items() if (c:=L.get('|'.join(k))) and len(c)>2 and not c[2]]
-print('SANSFOND',len(vide)); 
-def poids(k):
-    try: b=brut(f'https://postersplus.cc/poster?stremio_id={k[1]}&type={k[0]}&label_language=fr&logo_language=fr&shape=landscape',40); return len(b),b[:4]
-    except Exception as e: return repr(e)[:70],b''
-print('TEMOIN',poids(('series','tt9723346')),poids(('series','tt31461947')),poids(('series','tt1942683')),poids(('series','tt2580046')))
-T=list(A); print('A PESER',len(T)); deb=time.time(); R={}
-with cf.ThreadPoolExecutor(8) as ex:
-    for k,p in zip(T[:0] or [x[0] for x in vide],ex.map(poids,[x[0] for x in vide])): R[k]=p
-for k,v in sorted(vide,key=lambda x:str(R.get(x[0]))): print('VIDE',k[0],k[1],v[0],R.get(k,('',))[0],sorted(v[1])[:5],L.get('|'.join(k))[3][:30] if len(L.get('|'.join(k)))>3 else '')
+import json,os,re,urllib.request,urllib.parse
+from commun import http,norm
+U='https://apis.justwatch.com/graphql'; os.makedirs('essai-sortie',exist_ok=True); O=open('essai-sortie/noms.txt','w',encoding='utf8')
+F='''id objectId objectType content(country:FR,language:"fr"){title originalTitle originalReleaseYear genres{shortName} externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes}} offers(country:FR,platform:WEB){monetizationType package{shortName}}'''
+def g(q):
+    try: return json.loads(http(U,{'query':q},essais=2))
+    except Exception as e:
+        try: return {'err':e.read().decode()[:600]}
+        except Exception: return {'err':repr(e)[:200]}
+def offre(x):
+    M={}
+    for o in x.get('offers') or []: M.setdefault(o['monetizationType'],set()).add(o['package']['shortName'])
+    return ' '.join(k+':'+','.join(sorted(v)[:6]) for k,v in M.items() if k!='CINEMA')
+sec=''; N=[]
+for l in open('noms.txt',encoding='utf8'):
+    l=l.strip()
+    if l.startswith('['): sec=l; continue
+    N+=[(sec,z.rsplit(' ',1)[0],int(z.rsplit(' ',1)[1])) for z in l.split('|') if z.strip() and not z.endswith(' 0')]
+for a in range(0,len(N),8):
+    L=N[a:a+8]; q='{'+' '.join(f'a{i}:popularTitles(country:FR,first:6,filter:{{searchQuery:{json.dumps(t,ensure_ascii=False)}}}){{edges{{node{{... on MovieOrShow{{{F}}}}}}}}}' for i,(s,t,y) in enumerate(L))+'}'; d=g(q)
+    if not d.get('data'): print('ERR',str(d)[:300]); continue
+    for i,(s,t,y) in enumerate(L):
+        E=[e['node'] for e in d['data'][f'a{i}']['edges']]; c=[x for x in E if abs((x['content'].get('originalReleaseYear') or 0)-y)<=1]
+        x=next((x for x in c if norm(x['content']['title'])==norm(t) or norm(x['content'].get('originalTitle') or '')==norm(t)),c[0] if c else None)
+        O.write(f"{s}\t{t}\t{y}\t"+('RIEN '+' / '.join(f"{z['content']['title']} {z['content']['originalReleaseYear']}" for z in E[:3]) if not x else f"{x['content']['externalIds'].get('imdbId')}\t{x['id']}\t{x['content']['title']}\t{x['content']['originalReleaseYear']}\t{(x['content'].get('scoring') or {}).get('imdbScore')}\t{(x['content'].get('scoring') or {}).get('imdbVotes')}\t{offre(x)}")+'\n')
+S=open('essai-sortie/proches.txt','w',encoding='utf8')
+for args in('country:FR,filters:{},allowSponsoredRecommendations:{country:FR,platform:WEB,appId:"3.8.2",pageType:VIEW_TITLE_DETAIL,placement:SIMILAR_TITLES,language:"fr",testingMode:false,testingModeCampaignName:null}','country:FR,filters:{}','country:FR'):
+    d=g('{node(id:"ts20945"){... on MovieOrShow{content(country:FR,language:"fr"){title} similarTitlesV2('+args+'){edges{node{... on MovieOrShow{'+F+'}}}}}}}'); S.write('ESSAI '+args[:40]+' '+json.dumps(d,ensure_ascii=False)[:1500]+'\n')
+    if (d.get('data') or {}).get('node'): break
+W='https://query.wikidata.org/sparql?format=json&query='
+q='''SELECT ?g ?gLabel ?i WHERE { VALUES ?n {"splatter film"@en "slasher film"@en "comedy horror"@en "body horror"@en "zombie film"@en "sword and sorcery film"@en "high fantasy film"@en "dark fantasy"@en "heroic fantasy"@en "medieval fantasy"@en "gore"@en "fantasy television series"@en "comedy horror film"@en "splatstick film"@en "exploitation film"@en "epic fantasy"@en "high fantasy"@en "sword and sorcery"@en} ?g rdfs:label ?n. ?f wdt:P136 ?g; wdt:P345 ?i; wdt:P577 ?d. FILTER(YEAR(?d)>=1975) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }'''
+try:
+    r=json.loads(urllib.request.urlopen(urllib.request.Request(W+urllib.parse.quote(q),headers={'User-Agent':'ma-tele/1.0 (https://github.com/Maxndash-sketch/ma-tele)'}),timeout=90).read())['results']['bindings']; D={}
+    for b in r: D.setdefault((b['g']['value'].split('/')[-1],b['gLabel']['value']),set()).add(b['i']['value'])
+    for k,v in sorted(D.items(),key=lambda z:-len(z[1])): S.write(f'WIKI {k} {len(v)} {sorted(v)[-12:]}\n')
+except Exception as e: S.write('WIKI '+repr(e)[:300]+'\n')
