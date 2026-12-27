@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27a",
+ "version": "2026-12-27b",
  "jeux": {
   "g": [
    {
@@ -49,16 +49,16 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "cine-maison"
+        "catalogId": "c-cine-maison"
        },
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "cine-maison-recents"
+        "catalogId": "c-cine-maison-recents"
        }
       ],
       "hideTitle": false,
@@ -67,13 +67,13 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "cine-maison"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-cine-maison"
        },
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "cine-maison-recents"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-cine-maison-recents"
        }
       ],
       "focusGifEnabled": false
@@ -109,9 +109,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "chaines"
+        "catalogId": "c-chaines"
        }
       ],
       "hideTitle": false,
@@ -120,8 +120,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "chaines"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-chaines"
        }
       ],
       "focusGifEnabled": false
@@ -1245,16 +1245,16 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "cine-maison"
+        "catalogId": "c-cine-maison"
        },
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "cine-maison-recents"
+        "catalogId": "c-cine-maison-recents"
        }
       ],
       "hideTitle": false,
@@ -1263,13 +1263,13 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "cine-maison"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-cine-maison"
        },
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "cine-maison-recents"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-cine-maison-recents"
        }
       ],
       "focusGifEnabled": false
@@ -1305,9 +1305,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "chaines"
+        "catalogId": "c-chaines"
        }
       ],
       "hideTitle": false,
@@ -1316,8 +1316,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "chaines"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-chaines"
        }
       ],
       "focusGifEnabled": false
@@ -1487,16 +1487,16 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-films"
+        "catalogId": "c-da-films"
        },
        {
         "type": "series",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-series"
+        "catalogId": "c-da-series"
        }
       ],
       "hideTitle": false,
@@ -1505,13 +1505,13 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-films"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-films"
        },
        {
         "type": "series",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-series"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-series"
        }
       ],
       "focusGifEnabled": false
@@ -1523,9 +1523,9 @@
        {
         "type": "series",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-petits"
+        "catalogId": "c-da-petits"
        }
       ],
       "hideTitle": false,
@@ -1534,8 +1534,8 @@
       "catalogSources": [
        {
         "type": "series",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-petits"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-petits"
        }
       ],
       "focusGifEnabled": false
@@ -1547,9 +1547,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-princesses"
+        "catalogId": "c-da-princesses"
        }
       ],
       "hideTitle": false,
@@ -1558,8 +1558,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-princesses"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-princesses"
        }
       ],
       "focusGifEnabled": false
@@ -1571,9 +1571,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-disney"
+        "catalogId": "c-da-disney"
        }
       ],
       "hideTitle": false,
@@ -1582,8 +1582,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-disney"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-disney"
        }
       ],
       "focusGifEnabled": false
@@ -1595,9 +1595,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-pixar"
+        "catalogId": "c-da-pixar"
        }
       ],
       "hideTitle": false,
@@ -1606,8 +1606,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-pixar"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-pixar"
        }
       ],
       "focusGifEnabled": false
@@ -1619,9 +1619,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-dreamworks"
+        "catalogId": "c-da-dreamworks"
        }
       ],
       "hideTitle": false,
@@ -1630,8 +1630,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-dreamworks"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-dreamworks"
        }
       ],
       "focusGifEnabled": false
@@ -1643,9 +1643,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-illumination"
+        "catalogId": "c-da-illumination"
        }
       ],
       "hideTitle": false,
@@ -1654,8 +1654,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-illumination"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-illumination"
        }
       ],
       "focusGifEnabled": false
@@ -1667,9 +1667,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-animaux"
+        "catalogId": "c-da-animaux"
        }
       ],
       "hideTitle": false,
@@ -1678,8 +1678,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-animaux"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-animaux"
        }
       ],
       "focusGifEnabled": false
@@ -1691,9 +1691,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-compagnons"
+        "catalogId": "c-da-compagnons"
        }
       ],
       "hideTitle": false,
@@ -1702,8 +1702,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-compagnons"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-compagnons"
        }
       ],
       "focusGifEnabled": false
@@ -1715,9 +1715,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-chansons"
+        "catalogId": "c-da-chansons"
        }
       ],
       "hideTitle": false,
@@ -1726,8 +1726,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-chansons"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-chansons"
        }
       ],
       "focusGifEnabled": false
@@ -1739,9 +1739,9 @@
        {
         "type": "movie",
         "genre": "",
-        "addonId": "fr.maxndash.matele",
+        "addonId": "fr.maxndash.perso",
         "provider": "addon",
-        "catalogId": "da-heros"
+        "catalogId": "c-da-heros"
        }
       ],
       "hideTitle": false,
@@ -1750,8 +1750,8 @@
       "catalogSources": [
        {
         "type": "movie",
-        "addonId": "fr.maxndash.matele",
-        "catalogId": "da-heros"
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-da-heros"
        }
       ],
       "focusGifEnabled": false
