@@ -1,5 +1,5 @@
 # la base des conseils avec des titres inventés : drapeau « animé » (python3 essais/generer.py d'abord : il prépare /tmp/gen)
-import os,sys,json,datetime
+import os,sys,json,datetime,shutil
 os.chdir('/tmp/gen'); sys.path.insert(0,'/tmp/gen')
 import numpy as np, base
 rng=np.random.default_rng(1); base.sens=lambda T:rng.normal(size=(len(T),32)).astype(np.float32)
@@ -20,3 +20,10 @@ base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{'MOVIE31':['
 for i in (41,61): X[f'MOVIE{i}']['content']['credits']=[{'role':'DIRECTOR','name':'Seul'}]
 for i in (42,62): X[f'SHOW{i}']['content']['credits']=[{'role':'DIRECTOR','name':n} for n in ('Invité',f'A{i}',f'B{i}')]
 base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th); print('ok  ' if voisins(5000041)[0][0]==5000061 and voisins(5000042)[0][0]!=5000062 else 'RATÉ','même réalisateur : compte pour un film, pas pour une série à plusieurs réalisateurs',voisins(5000041)[0][:2],voisins(5000042)[0][:3])
+# affiches vides et autres montages : jamais conseillés ; un film familial ne mène pas à un film pour adultes
+import base as BA; appels=[]; BA.poids=lambda u,tete=False:(appels.append(u),(0 if any(i in u for i in('tt5000071','tt5000073')) else None if 'tt5000075' in u else 1) if tete else 6000 if 'tt5000071' in u else 60000)[1]
+shutil.rmtree('base-cache',ignore_errors=True); T=[(f'tt{5000000+i}','movie') for i in range(1,161)]; v=BA.affiches_vides(T,1000); a1=len(appels); BA.affiches_vides(T,1003); a2=len(appels)-a1; BA.affiches_vides(T,1010); a3=len(appels)-a1-a2
+print('ok  ' if v=={'tt5000071'} and a1==162 and a2==1 and a3==3 else 'RATÉ','affiche vide confirmée deux fois, gardée en mémoire, panne non comptée',v,a1,a2,a3)
+BA.poids=lambda u,tete=False:0 if tete else 6000; shutil.rmtree('base-cache',ignore_errors=True); print('ok  ' if BA.affiches_vides(T,1000)==set() else 'RATÉ','source en panne : rien n’est retiré')
+X['MOVIE73']['content']['title']='Un film (version longue)'; X['MOVIE81']['content']['genres'].append({'shortName':'fml','translation':'x'}); X['MOVIE83']['content']['genres'].append({'shortName':'fml','translation':'x'}); base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{},v)
+b=open('base/base.bin','rb').read(); o=32+4*n; o+=4*(n+1)+4*nt+2*n*V*2+2*nt+2*nd*2; dr=np.frombuffer(b[o:o+n],'u1'); caches={int(i) for i,d in zip(ids,dr) if not d&1}; print('ok  ' if caches=={5000071,5000073} else 'RATÉ','affiche vide et version longue écartées',caches); print('ok  ' if voisins(5000081)[0][0]==5000083 else 'RATÉ','famille avec famille',voisins(5000081)[0][:3])
