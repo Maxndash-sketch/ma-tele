@@ -57,10 +57,13 @@ for c in SA:
     P+=[f"sans-animes : animé {m['name']} dans {c['id']}" for m in L if AMAIN.get(m['id'],m['id'] in AN)]
     if c['id'].startswith('da-'): P+=[f"sans-animes, hors liste Kids : {m['name']}" for m in L if m['id'] not in connus]
 # Kids : chaque case des quatre collections. Une case maigre, un titre dans deux cases d'une même collection, un titre retiré ou mal rangé : rien n'est publié.
+AG=lire(D+'/kids/ages.json',{})
+if len(AG)<1500: P.append(f'âges : {len(AG)} titres seulement')
+for k,titre,(a,b) in kids.PALIERS: P+=[f"{titre}, âge {AG.get(m['id'])} : {m['name']}" for m in (lire(f'{D}/kids/catalog/movie/{k}.json',{}) or {}).get('metas') or [] if not a<=AG.get(m['id'],0)<=b]
 K={c['id'] for c in (lire(D+'/kids/manifest.json',{}).get('catalogs') or [])}
 if 'chansons' in K:      # (absent si une panne a fait reprendre une version d'avant les collections)
     G={z[0] for L in kids.pour_les_grands().values() for z in L}
-    for nom,cases in(('Mes mondes préférés',kids.MONDES),('Mes univers',kids.UNIVERS),('Mes chaînes',kids.CHAINES),('Pour les grands',kids.PLUS_GRANDS)):
+    for nom,cases in(('Mes mondes préférés',kids.MONDES),('Mes univers',kids.UNIVERS),('Mes chaînes',kids.CHAINES),("Selon l'âge",kids.PALIERS),('Pour les grands',kids.PLUS_GRANDS)):
         ou={}
         for k,titre,*_ in cases:
             L=(lire(f'{D}/kids/catalog/movie/{k}.json',{}) or {}).get('metas') or []

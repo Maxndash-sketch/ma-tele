@@ -56,10 +56,26 @@ def jw(f,a=None,s='POPULAR',n=100):
     d=json.loads(http('https://apis.justwatch.com/graphql',{'query':Q,'variables':{'n':n,'a':a,'f':f,'s':s}}))
     if not d.get('data'): raise RuntimeError(str(d)[:200])
     noter(e['node'] for e in d['data']['popularTitles']['edges']); return d['data']['popularTitles']
+# --- âge de départ, environ : classification américaine (la seule qui sépare les tout-petits des plus grands), puis corrections de donnees/kids-ages.txt ---
+PALIERS=[('age-3','Dès 3 ans',(3,3)),('age-5','Dès 5 ans',(4,5)),('age-7','Dès 7 ans',(6,8))]      # collection « Selon l'âge »
+BASE_AGE={'TV-Y':3,'TVY':3,'TV-G':4,'G':4,'U':4,'E':4,'0':4,'6':6,'PG':6,'TV-Y7':7,'TVY7':7,'TV-Y7-FV':7,'TV-PG':8,'PG-13':10,'A10':10,'E10+':10,'TV-14':12}; AGES={}; _A={}
+def niveau(x):
+    """Âge à partir duquel un titre convient, environ. 8 et plus : trop grand pour un enfant de maternelle."""
+    if not _A: _A.update(main={l.split()[0]:int(l.split()[1]) for l in open('donnees/kids-ages.txt',encoding='utf-8') if l.startswith('tt')},grands={z[0] for L in pour_les_grands().values() for z in L},petits={z[0] for z in ecrits('donnees/enfant-plus.txt')['petits'][0]},noms={norm(t) for t in PETITS})
+    k=x['content']; i=ident(k); g=genres(k); t=norm(k['title']); us=(x.get('us') or {}).get('ageCertification') or ''; film=x['objectType']=='MOVIE'; ani='ani' in g; n=BASE_AGE.get(us)
+    if i in _A['main']: return _A['main'][i]
+    if i in _A['grands']: return 8
+    if (i in _A['petits'] or any(t==p or t.startswith(p+' ') for p in _A['noms'])) and n in(None,3,4,6): return 4 if us=='PG' else 3
+    if n is None: n=(6 if g&{'act','scf'} else 5) if ani else 7
+    if us=='PG': n=5 if ani else 7
+    if g&{'hrr','trl','war'} and n<7: n=min(n+2,7)
+    if not ani and n<7: n=5 if film and us in('G','U') else 7
+    if not film and n<5 and g&{'act','scf'}: n=5
+    return n+1 if film and (k.get('runtime') or 0)>108 else n
 NUM={}      # identifiant IMDb -> numéro JustWatch : permet de relire soixante fiches en une seule requête
 def noter(L):
     for x in L:
-        if x.get('id') and ident(x['content']): NUM[ident(x['content'])]=x['id']
+        if x.get('id') and ident(x['content']): NUM[ident(x['content'])]=x['id']; AGES[ident(x['content'])]=niveau(x)
 # JustWatch change parfois l'identifiant IMDb d'un titre pour celui d'un bonus ou d'un livre audio (vérifié auprès de Cinemeta le 26 décembre 2026) : on remet le bon
 VRAIS={'tt14055868':'tt0910970','tt32397687':'tt0295297','tt32397749':'tt0417741','tt51703851':'tt2080835','tt1761662':'tt0487849','tt23640964':'tt0168366','tt38213355':'tt0421482','tt1873992':'tt1871731','tt33338853':'tt2356791'}
 def ident(k): i=k['externalIds']; j=i.get('imdbId'); return VRAIS.get(j,j) or (f"tmdb:{i['tmdbId']}" if i.get('tmdbId') else None)
@@ -266,6 +282,12 @@ def mondes(I,auj,vogue=()):
             ok={i for a in((k,'classiques') if k=='disney' else (k,)) for i in W.get(a) or[]}-non[k]-pris; pris|=ok; S[k]+=[f for f in I if f['id'] in ok]; S[k].sort(key=lambda f:(V.get(f['id'],999),-f['p'],f['id']))
         out|=S
     return out
+def par_age(I):
+    """{palier: titres} : les plus connus d'abord, un film puis une série. Un titre sans âge connu n'y est pas."""
+    out={}
+    for k,_,(a,b) in PALIERS:
+        L=[f for f in I if a<=AGES.get(f['id'],0)<=b]; out[k]=[f for z in itertools.zip_longest(*([f for f in L if f['type']==t][:70] for t in('movie','series'))) for f in z if f]
+    return out
 QN='fragment F on MovieOrShow{id '+QO[QO.index('objectType'):-5]+'}'
 def lots(L):
     """Fiches complètes de ces titres, soixante par requête. Un lot en panne est seulement sauté."""
@@ -319,13 +341,13 @@ def chaines(I,plats,NODE):
     print('chaînes, titres trouvés :',{k:len(L) for k,L in C.items()}); return out
 def collections_kids(I,G,vogue,NODE,plats,NOM,auj):
     """Toutes les cases, avec leurs fiches complètes. I : sans les titres « Pour les grands », G : {case des grands: titres}."""
-    t=time.time(); C=chaines(I,plats,NODE); M=mondes(I,auj,vogue); T=M|G|C
+    t=time.time(); C=chaines(I,plats,NODE); M=mondes(I,auj,vogue); T=M|G|C|par_age(I)
     besoin={f['id']:f for L in T.values() for f in L if f['id'] not in NODE}; X=NODE|lots(list(besoin.values())); vieux={}; out={}
     if any(i not in X for i in besoin): vieux={m['id']:m for k in T for m in publiee(k)}      # fiches manquantes : celles de la version en ligne
-    theme={z[0] for z in MONDES}; ici={z[0]:z[2] for z in CHAINES}      # dans la case d'une chaîne, cette chaîne est citée la première
+    theme={z[0] for z in MONDES}; age={z[0] for z in PALIERS}; ici={z[0]:z[2] for z in CHAINES}      # dans la case d'une chaîne, cette chaîne est citée la première
     for k,L in T.items():
         R=[(fiche_case(f,X[f['id']],plats,NOM,ici.get(k)) if f['id'] in X else vieux.get(f['id']) or mini(f),f['id'] not in X or visible(X[f['id']])) for f in L]
-        if k in theme: R=[z for z in R if z[1]][:PLAFOND]      # un thème ne montre que ce qui se trouve en France ; un studio le met à la fin
+        if k in theme or k in age: R=[z for z in R if z[1]][:PLAFOND if k in theme else 80]      # un thème ne montre que ce qui se trouve en France ; un studio le met à la fin
         out[k]=[m for m,v in(R if k in G else sorted(R,key=lambda z:not z[1]))]
     print('collections Kids :',round(time.time()-t),'s,',len(besoin),'fiches demandées,',sum(i not in X for i in besoin),'manquantes'); return out
 def run(w,now,plats,NOM,note,habiller=lambda L,s=None:0):
@@ -335,10 +357,12 @@ def run(w,now,plats,NOM,note,habiller=lambda L,s=None:0):
         if B['maj']>garde: A={'maj':B['maj'],'titres':[ample(x) for x in B['titres']]}
     except Exception as e: print('liste publiée absente',repr(e)[:80])
     NUM.update(lire(NUMEROS,{}))
+    try: AGES.update(json.loads(http(SITE+'kids/ages.json',essais=2)))
+    except Exception as e: print('âges publiés absents',repr(e)[:80])
     try: NUM.update(json.loads(http(SITE+'kids/numeros.json',essais=2)))
     except Exception as e: print('numéros publiés absents',repr(e)[:80])
     age=(now.date()-now.date().fromisoformat(A.get('maj') or garde)).days
-    if age>=1 or len(A.get('titres') or [])<2400:
+    if age>=1 or len(A.get('titres') or [])<2400 or len(AGES)<1500:
         try:
             I=construire(now.year)
             if len(I)<2000: raise RuntimeError(f'index trop court : {len(I)}')
@@ -357,7 +381,8 @@ def run(w,now,plats,NOM,note,habiller=lambda L,s=None:0):
     n_logos=habiller([m for L in K.values() for m in L]); n_logos+=habiller([m for r in range(max(map(len,U.values()))) for L in U.values() for m in L[r:r+1]],45)      # quarante-cinq secondes de logos nouveaux au plus par calcul, le haut des cases d'abord : le reste vient aux calculs suivants
     for k,L in U.items(): w(f'kids/catalog/movie/{k}.json',{'metas':L})
     w('kids/manifest.json',{'id':'fr.maxndash.kids','version':'1.6.0','name':'Accueil Kids','description':'Films et dessins animés pour enfants.','resources':['catalog'],'types':['movie','series'],'idPrefixes':['tt','tmdb:'],
-      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in MONDES+UNIVERS+CHAINES+PLUS_GRANDS+ANCIENNES]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
+      'catalogs':[{'type':'movie','id':'films','name':'Films pour enfants','showInHome':True},{'type':'series','id':'dessins-animes','name':'Dessins animés','showInHome':True},{'type':'series','id':'petits','name':'Pour les petits','showInHome':True}]+[{'type':'movie','id':z[0],'name':z[1],'showInHome':False} for z in MONDES+UNIVERS+CHAINES+PALIERS+PLUS_GRANDS+ANCIENNES]+[{'type':'movie','id':'recherche','name':'Films et dessins animés','showInHome':False,'extra':[{'name':'search','isRequired':True}]}]*FIXE})
+    print('âges connus :',sum(f['id'] in AGES for f in I),'sur',len(I),dict(sorted(collections.Counter(AGES.get(f['id'],0) for f in I).items()))); w('kids/ages.json',{f['id']:AGES[f['id']] for f in I if f['id'] in AGES})
     T=[compact(f) for f in I]; w('kids/index.json',{'maj':A['maj'],'titres':T}); w('kids/numeros.json',{f['id']:NUM[f['id']] for f in I if f['id'] in NUM})
     try: w('kids/recherche.bin',preparer(T))
     except Exception as e: print('PANNE recherche préparée : le serveur lira index.json',repr(e)[:120])

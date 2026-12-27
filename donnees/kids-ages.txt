@@ -1,0 +1,62 @@
+# Âge de départ corrigé à la main, quand la règle automatique (kids.py, niveau) se trompe. Une ligne = « identifiant âge titre ».
+tt0120913 8 Titan A.E.
+tt18259538 8 Avatar Aang: Le dernier maître de l'air
+tt0245429 8 Le Voyage de Chihiro
+tt0347149 8 Le Château ambulant
+tt3398268 8 Souvenirs de Marnie
+tt0983213 8 5 centimètres par seconde
+tt1798188 8 La colline aux coquelicots
+tt0113824 8 Si tu tends l'oreille
+tt0808506 8 La Traversée du temps
+tt2576852 8 Le Conte de la princesse Kaguya
+tt3566834 7 Minecraft, le film
+tt3040964 7 Le Livre de la jungle
+tt1192628 7 Rango
+tt0453556 7 TMNT: les tortues ninja
+tt8864596 7 Transformers : Le Commencement
+tt1067106 7 Le Drôle de Noël de Scrooge
+tt1757912 7 Titeuf, le film
+tt0129167 7 Le Géant de fer
+tt15339456 7 Marcel le coquillage (avec ses chaussures)
+tt0092067 7 Le Château dans le ciel
+tt0116583 6 Le Bossu de Notre-Dame
+tt0892782 6 Monstres contre Aliens
+tt2262227 6 La Légende de Manolo
+tt0133240 6 La Planète au Trésor : Un nouvel univers
+tt0230011 6 Atlantide, l'empire perdu
+tt14205554 6 Les guerrières de la K-pop
+tt10298810 6 Buzz l'Éclair
+tt0367594 6 Charlie et la Chocolaterie
+tt0032138 6 Le Magicien d'Oz
+tt0940656 6 Arthur 3 : La guerre des deux mondes
+tt0120794 6 Le Prince d'Égypte
+tt4772188 6 Flow, le chat qui n'avait plus peur de l'eau
+tt1323594 6 Moi, moche et méchant
+tt1690953 6 Moi, moche et méchant 2
+tt3469046 6 Moi, moche et méchant 3
+tt1264904 6 Le Petit Nicolas
+tt2948356 5 Zootopie
+tt2293640 5 Les Minions
+tt5113044 5 Les Minions 2 : Il était une fois Gru
+tt0397892 5 Volt, star malgré lui
+tt1109624 5 Paddington
+tt4468740 5 Paddington 2
+tt5822536 5 Paddington au Pérou
+tt50817777 7 Mortelle Adèle
+tt0281498 7 Titeuf
+tt0086817 7 Transformers
+tt0278866 7 Kim Possible
+tt0852863 7 Phinéas et Ferb
+tt1887491 7 Phinéas et ferb, le show
+tt12363714 6 Les Sisters
+tt0313099 6 Marsupilami
+tt0175863 6 Lucky Luke
+tt0493093 6 Hannah Montana Forever
+tt2046005 5 Zig et Sharko
+tt0092345 5 La bande à Picsou
+tt0085033 5 Inspecteur Gadget
+tt0053502 5 Les Pierrafeu
+tt0856155 5 Yakari
+tt10477558 8 Violet Evergarden: Eternité et la poupée de souvenirs automatiques
+tt0816671 7 Teen Titans : Panique à Tokyo
+tt2911342 7 Dragon Nest : Le réveil du dragon

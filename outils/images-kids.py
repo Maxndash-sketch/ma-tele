@@ -292,6 +292,16 @@ def petits(t):
     s+=e(338,234,15,8,'#ff8a1f')+e(384,234,15,8,'#ff8a1f')+e(362,184,64,52,'#ffd43a')+g(e(0,0,20,30,'#f5b800'),306,180,28)+g(e(0,0,20,30,'#f5b800'),418,180,-28)+c(362,104,50,'#ffd43a')+l('M362 56 C358 42 346 40 344 30 M364 55 C366 42 376 40 380 32','#f5b800',7)
     return s+oeil(342,98,10)+oeil(382,98,10)+c(326,116,7,'#ffa94d')+c(398,116,7,'#ffa94d')+p('M346 112 Q362 102 378 112 Q362 132 346 112Z','#ff8a1f',stroke='#ff8a1f',stroke_width=4,stroke_linejoin='round')+titre(['Pour','les petits'],fond='#0c4a63')
 FAMILLE={'da-esprit':esprit,'da-mieux':mieux,'da-une':une,'da-petits':petits}
+# --- « Selon l'âge » : un gâteau et autant de bougies que d'années, lisible sans savoir lire ---
+def gateau(n,fond,halo,sol,pate,creme,encre):
+    s=FOND(fond)+c(356,120,122,halo)+e(356,278,214,48,sol)
+    for x,y,q,f in((50,48,8,'#ffd84d'),(96,92,6,'#fff'),(150,38,7,'#ff8fb8'),(206,78,6,'#ffd84d'),(238,34,5,'#fff')): s+=c(x,y,q,f)
+    pas=min(30,164/max(1,n-1)); x0=356-pas*(n-1)/2
+    for i in range(n):
+        x=x0+pas*i; s+=r(x-5,58,10,42,4,('#ff5fa2','#4f8df5','#ffd84d','#39c08f')[i%4])+p(f'M{x:.1f} 30 C{x+11:.1f} 44 {x+8:.1f} 56 {x:.1f} 56 C{x-8:.1f} 56 {x-11:.1f} 44 {x:.1f} 30Z','#ffb03a')+e(x,49,3.4,5.5,'#fff3b0')
+    s+=e(356,226,124,15,'#ffffff',opacity='.55')+r(260,98,192,124,26,pate)+p('M260 124 Q260 96 288 96 H424 Q452 96 452 124 V132 Q440 154 428 134 Q414 160 398 136 Q382 166 364 136 Q346 160 332 136 Q316 158 302 134 Q286 154 272 136 Q262 146 260 132Z',creme)
+    return s+visage(356,172,1.1)+titre([f'Dès {n} ans'],fond=encre)
+AGES={'age-3':lambda t:gateau(3,'#ff8fb8','#ffb3cf','#e56a99','#ffb77a','#fff6e6','#6b1238'),'age-5':lambda t:gateau(5,'#2bb8a8','#5fd0c3','#178a7d','#ff9f6b','#ffe27a','#06423f'),'age-7':lambda t:gateau(7,'#4a5de0','#7485f0','#3243b8','#8a5a3c','#ff9fce','#101a5e')}
 # --- rendu ---
 def rendre(svg):      # dessiné en double taille puis réduit : contours nets
     b=subprocess.run(['rsvg-convert','-z','2'],input=page(svg).encode(),capture_output=True,check=True).stdout; return Image.open(io.BytesIO(b)).convert('RGB').resize((480,270),Image.LANCZOS)
@@ -313,6 +323,6 @@ def animation(L,k):
     open(os.path.join(ICI,k+'.gif'),'wb').write(b.getvalue()); return b.tell(),n
 if __name__=='__main__':
     os.makedirs(ICI,exist_ok=True); seuls=set(sys.argv[1:])
-    for k,f in(MONDES|GRANDS|UNIVERS|CHAINES|FAMILLE).items():
+    for k,f in(MONDES|GRANDS|UNIVERS|CHAINES|FAMILLE|AGES).items():
         if seuls and k not in seuls: continue
         im=rendre(f(0)); w=couverture(im,k); a=animation([im]+[rendre(f(i/N)) for i in range(1,N)],k) if k in MONDES else ''; print(k,w,a,flush=True)

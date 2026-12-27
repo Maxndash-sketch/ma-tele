@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27b",
+ "version": "2026-12-27c",
  "jeux": {
   "g": [
    {
@@ -583,6 +583,88 @@
       ],
       "focusGifEnabled": true,
       "focusGifUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/chansons.gif"
+     }
+    ],
+    "pinToTop": true,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": false,
+    "focusGlowEnabled": true
+   },
+   {
+    "id": "kids-ages",
+    "title": "Selon l'âge",
+    "folders": [
+     {
+      "id": "k-age-3",
+      "title": "Dès 3 ans",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-age-3"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/age-3.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-age-3"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-age-5",
+      "title": "Dès 5 ans",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-age-5"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/age-5.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-age-5"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
+      "id": "k-age-7",
+      "title": "Dès 7 ans",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.perso",
+        "provider": "addon",
+        "catalogId": "c-age-7"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/kids/age-7.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.perso",
+        "catalogId": "c-age-7"
+       }
+      ],
+      "focusGifEnabled": false
      }
     ],
     "pinToTop": true,
