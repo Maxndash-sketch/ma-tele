@@ -6,14 +6,17 @@ permissions: {contents: write}
 jobs:
   sonde:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
       - uses: actions/cache/restore@v4
         with: {path: cache.json, key: films-x, restore-keys: films-}
-      - run: python sonde.py
+      - uses: actions/cache/restore@v5
+        with: {path: base-cache, key: base-travail-x, restore-keys: base-travail-}
+      - run: pip install -q numpy onnxruntime "tokenizers<0.23"
+      - run: python -u sonde.py
       - run: |
           git config user.name sonde; git config user.email sonde@users.noreply.github.com
-          git add -f essai-sortie && git commit -qm "Sortie de la sonde [skip ci]" && git push -q origin HEAD:essai-langues
+          git add -f essai-sortie essai-base && git commit -qm "Sortie de la sonde [skip ci]" && git push -q origin HEAD:essai-langues
