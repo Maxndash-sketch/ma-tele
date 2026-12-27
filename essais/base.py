@@ -10,3 +10,10 @@ now=datetime.datetime.now(datetime.timezone.utc); base.construire(now,X,set(X),{
 b=open('base/base.bin','rb').read(); h=np.frombuffer(b[:32],'<u4'); n,V,nt,nd=int(h[2]),int(h[3]),int(h[4]),int(h[5]); o=32+4*n; off=np.frombuffer(b[o:o+4*(n+1)],'<u4'); o+=4*(n+1)+4*nt+2*n*V*2+2*nt+2*nd*2; dr=np.frombuffer(b[o:o+n],'u1'); ids=np.frombuffer(b[32:32+4*n],'<u4')
 A=set(json.load(open('base/animes.json'))); att={f'tt{5000000+i}' for i in range(8,161,8)}|{'tt5000013'}
 print('ok  ' if A==att else 'RATÉ','liste des animés',len(A)); print('ok  ' if {f'tt{int(i):07d}' for i,d in zip(ids,dr) if d&8}==att else 'RATÉ','drapeau dans la base'); print('ok  ' if all((d&4>0)==(int(i)%2==1) for i,d in zip(ids,dr)) and all(d&1 for d in dr) else 'RATÉ','autres drapeaux intacts')
+# thèmes, sagas et recommandations : ils rapprochent, sans changer le format du fichier
+def voisins(i):
+    b=open('base/base.bin','rb').read(); n,V,nt=(int(x) for x in np.frombuffer(b[8:20],'<u4')); ids=np.frombuffer(b[32:32+4*n],'<u4'); o=32+4*n+4*(n+1)+4*nt; vo=np.frombuffer(b[o:o+n*V*4],'<u2').reshape(n,V,2); k=int(np.where(ids==i)[0][0]); return [int(ids[a-1]) for a,_ in vo[k] if a],vo[k][:,1]
+for x in X.values(): x['content']['credits']=[]      # ni réalisateur commun, ni résumé parlant : seuls les thèmes départagent
+base.sens=lambda T:np.eye(200,dtype=np.float32)[np.arange(len(T))%200]
+th={f'tt{5000000+i}':[['g:drama'],[]] for i in range(1,161)}; th|={'tt5000021':[['g:drama','g:fantasy','g:high fantasy'],['Q1']],'tt5000023':[['g:drama','g:fantasy','g:high fantasy'],[]],'tt5000025':[['g:drama'],['Q1']]}
+base.construire(now,X,set(X),{},{5000004,5000012},{'tt5000013'},th,{'MOVIE31':['MOVIE51','inconnu'],'MOVIE11':[]}); a,s=voisins(5000021); print('ok  ' if a[:2]==[5000023,5000025] else 'RATÉ','même thème, puis même saga, en tête',a[:4]); print('ok  ' if s.max()<=2000 and all(x>=y for x,y in zip(s,s[1:])) else 'RATÉ','forces en ordre'); print('ok  ' if voisins(5000031)[0][0]==5000051 and voisins(5000051)[0][0]==5000031 else 'RATÉ','recommandation prise en compte dans les deux sens',voisins(5000031)[0][:3],voisins(5000051)[0][:3])

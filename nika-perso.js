@@ -108,7 +108,7 @@ async function etape(n,K){
   const [pt,S]=await Promise.all([K.get('cat:pour-toi','json'),listes(GENRES.map(g=>'genre-'+g))]), pp=new Set((pt?.metas||[]).map(m=>m.id)); await Promise.all(GENRES.map((g,i)=>S[i]&&publier(K,'cat:genre-'+g,trier(S[i],L,'autre').filter(m=>!pp.has(m.id)),L))); await K.put('etat',JSON.stringify({ok:!an?.quoi,quoi:an?.quoi,le:Date.now(),z:L.z,ep:L.ep,vl:L.vl,m:L.m})); return {genres:S.filter(Boolean).length} }
 
 const CACHE_TOUT={extra:[{name:'genre',isRequired:true,options:['Tout']}]};      // réservé aux cases : voir masquer() dans commun.py
-const manifeste=()=>({id:'fr.maxndash.nika',version:'2.2.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series'],idPrefixes:['tt','tmdb:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h,...(h?{}:CACHE_TOUT)})),...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false,...CACHE_TOUT}))]});
+const manifeste=()=>({id:'fr.maxndash.nika',version:'2.2.0',name:'Accueil Nika',description:"Animés triés d'après ce que tu as regardé : pertinence d'abord, puis date.",resources:['catalog'],types:['series','anime'],idPrefixes:['tt','tmdb:','fk:'],catalogs:[...LIGNES.map(([id,name,h])=>({type:'series',id,name,showInHome:!!h,...(h?{}:CACHE_TOUT)})),{type:'anime',id:'fankai',name:'Fankai · derniers ajouts',showInHome:true},...GENRES.map(g=>({type:'series',id:'genre-'+g,name:'Genre : '+g,showInHome:false,...CACHE_TOUT}))]});
 const egal=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&[...a].reduce((s,c,i)=>s|(c.charCodeAt(0)^b.charCodeAt(i)),0)===0;
 const serveur={
   async fetch(q,env){ const K=env.K, u=new URL(q.url), [ ,c,...r]=u.pathname.split('/');
@@ -122,6 +122,7 @@ const serveur={
     if(r[0]==='manifest.json') return jsonR(manifeste(),200,{'cache-control':'max-age=600'});
     if(r[0]==='etape'&&q.method==='POST'){ try{ return jsonR(await etape(+r[1],K)) }catch(e){ return jsonR({erreur:String(e.message||e)},500) } }
     if(r[0]==='etat') return jsonR(await K.get('etat')||'{}');
+    if(r[0]==='catalog'&&r[1]==='anime'&&r[2]==='fankai.json'){ const g=await fetch(GH+'catalog/anime/fankai.json',{cf:{cacheTtl:600}}); return g.ok?jsonR(await g.text(),200,{'cache-control':'max-age=600'}):jsonR({metas:[]}) }      // mêmes identifiants (fk:N) que l'addon FKStream, qui garde la fiche et la lecture ; seules les images changent
     if(r[0]==='catalog'&&r[1]==='series'){ const id=decodeURIComponent(r[2]||'').replace(/\.json$/,''); if(!LIGNES.some(l=>l[0]===id)&&!GENRES.includes(id.replace(/^genre-/,''))) return jsonR({metas:[]}); const dv=id==='deja-vus', [a,v]=await Promise.all([K.getWithMetadata('cat:'+id),dv?null:K.get('vus','json')]), t=a.value; if(t){ const X=dv?new Set():await marques(s,a.metadata?.cu); if(v&&Date.now()-v.le<9e6) for(const i in v.t) X.add(i); return jsonR([...X].some(i=>t.includes(`"${i}"`))?{metas:JSON.parse(t).metas.filter(m=>!X.has(m.id))}:t,200,{'cache-control':'max-age=15'}) }      // une série marquée « vue » dans Nuvio, ou cochée sur la page, disparaît tout de suite, sans attendre le calcul
      
       const g=await fetch(GH+`catalog/series/${id}.json`); return g.ok?jsonR(await g.text()):jsonR({metas:[]}) }
