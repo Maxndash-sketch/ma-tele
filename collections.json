@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26b",
+ "version": "2026-12-27a",
  "jeux": {
   "g": [
    {
@@ -43,6 +43,42 @@
       "focusGifEnabled": false
      },
      {
+      "id": "cine-maison",
+      "title": "Ciné à la maison",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "cine-maison"
+       },
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "cine-maison-recents"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/cine-maison.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "cine-maison"
+       },
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "cine-maison-recents"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
       "id": "a-la-tele",
       "title": "À la télé cette semaine",
       "sources": [
@@ -68,7 +104,7 @@
      },
      {
       "id": "gratuit",
-      "title": "Gratuit",
+      "title": "Replay des chaînes",
       "sources": [
        {
         "type": "movie",
@@ -80,7 +116,7 @@
       ],
       "hideTitle": false,
       "tileShape": "LANDSCAPE",
-      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/gratuit.webp",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/replay.webp",
       "catalogSources": [
        {
         "type": "movie",
@@ -1203,6 +1239,42 @@
       "focusGifEnabled": false
      },
      {
+      "id": "cine-maison",
+      "title": "Ciné à la maison",
+      "sources": [
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "cine-maison"
+       },
+       {
+        "type": "movie",
+        "genre": "",
+        "addonId": "fr.maxndash.matele",
+        "provider": "addon",
+        "catalogId": "cine-maison-recents"
+       }
+      ],
+      "hideTitle": false,
+      "tileShape": "LANDSCAPE",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/cine-maison.webp",
+      "catalogSources": [
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "cine-maison"
+       },
+       {
+        "type": "movie",
+        "addonId": "fr.maxndash.matele",
+        "catalogId": "cine-maison-recents"
+       }
+      ],
+      "focusGifEnabled": false
+     },
+     {
       "id": "a-la-tele",
       "title": "À la télé cette semaine",
       "sources": [
@@ -1228,7 +1300,7 @@
      },
      {
       "id": "gratuit",
-      "title": "Gratuit",
+      "title": "Replay des chaînes",
       "sources": [
        {
         "type": "movie",
@@ -1240,7 +1312,7 @@
       ],
       "hideTitle": false,
       "tileShape": "LANDSCAPE",
-      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/gratuit.webp",
+      "coverImageUrl": "https://maxndash-sketch.github.io/ma-tele/images/replay.webp",
       "catalogSources": [
        {
         "type": "movie",

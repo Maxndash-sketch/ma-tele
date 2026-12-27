@@ -6,7 +6,7 @@ import base64,json,os,re,sys,time,datetime as D,xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 from commun import SITE,IDENTIFIANTS,VRAIS,http,norm,ecrivain,lire,garder,secours,masquer,sombre,vrai,est_anime
-import kids,nika,classements,chaines,nouveautes,genres,famille
+import kids,nika,classements,chaines,nouveautes,genres,famille,cinema
 PARIS=ZoneInfo('Europe/Paris'); NOW=D.datetime.now(PARIS); OUT=sys.argv[1] if len(sys.argv)>1 else 'public'
 CACHE='cache.json'; cache=lire(CACHE,{}); HIST='donnees/historique.json'; histo=lire(HIST,{})
 FR='''objectId objectType content(country:"FR",language:"fr"){title originalTitle originalReleaseYear originalReleaseDate runtime shortDescription genres{shortName translation(language:"fr")} productionCountries externalIds{tmdbId imdbId} scoring{imdbScore imdbVotes tmdbScore} posterUrl(profile:S332,format:WEBP) backdrops(profile:S1440,format:WEBP){backdropUrl} credits(role:DIRECTOR){name}} offers(country:"FR",platform:WEB){monetizationType availableTo package{clearName}}'''
@@ -276,6 +276,13 @@ def main():
             try: cats[k]=[m for m in json.loads(http(f'{SITE}catalog/{k}.json',essais=2))['metas'] if m['id'] not in deja]
             except Exception: cats[k]=[]
     C|={k:v for k,v in NV.items() if k!='movie/nouveau'}
+    try: CI,CN=cinema.run(NOW,cache,plats,NOM,meta)
+    except Exception as e:      # on garde les listes en ligne ; la toute première fois, il n'y en a pas
+        print('PANNE cinema',repr(e)[:200]); pannes.append('cinema'); CI,CN={},{}
+        try:
+            L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if c['id'].startswith('cine-maison')]; CN={f"{c['type']}/{c['id']}":c['name'] for c in L0}; CI={k:json.loads(http(f'{SITE}catalog/{k}.json'))['metas'] for k in CN}
+        except Exception as e2: print('PANNE cinema, reprise impossible',repr(e2)[:120]); CI,CN={},{}
+    C|=CI; NN|=CN
     try: GE,GN=genres.run(NOW,cache,jwp,plats,quitte,meta,NOM,deja|{m['id'] for c in cats.values() for m in c})
     except Exception as e:
         print('PANNE genres',repr(e)[:200]); pannes.append('genres'); L0=[c for c in json.loads(http(SITE+'manifest.json'))['catalogs'] if re.sub(r'-(films|series)$','',c['id']) in genres.GENRES]
@@ -289,7 +296,7 @@ def main():
       'catalogs':[{'type':'movie','id':'top-france-films','name':'Top France · Films','showInHome':True},{'type':'series','id':'top-france-series','name':'Top France · Séries','showInHome':True},]+[{'type':'movie','id':'nouveau','name':'Nouveau sur tes plateformes','showInHome':False}]*bool(cats['movie/nouveau'])+[{'type':'movie','id':'tele-semaine','name':'À la télé cette semaine','showInHome':False}]+[{'type':'movie','id':'chaines','name':'Sur TF1+, M6+, france.tv et Arte','showInHome':False}]*(len(cats['movie/chaines'])>=8)+[{'type':'series','id':'animes-moment','name':'Animés du moment','showInHome':False}]*bool(cats['series/animes-moment'])+[{'type':'movie','id':'pepites','name':'Pépites du jour','showInHome':False}]*bool(cats['movie/pepites'])+[{'type':k.split('/')[0],'id':k.split('/')[1],'name':NN.get(k) or NOM[next(s for s,c in chaines.CASES.items() if k.split('/')[1].startswith(c+'-'))]+(' · Films' if k[0]=='m' else ' · Séries'),'showInHome':False} for k in C]}
     w=ecrivain(OUT)
     w('manifest.json',man)
-    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'nouveautes':len(cats['movie/nouveau']),'animes':len(cats['series/animes-moment']),'pepites':len(cats['movie/pepites']),'departs':len(C.get('movie/derniere-chance') or []),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':pannes}
+    etat={'maj':NOW.isoformat(timespec='minutes'),'top_films':len(cats['movie/top-france-films']),'top_series':len(cats['series/top-france-series']),'tele':len(row),'chaines':len(cats['movie/chaines']),'nouveautes':len(cats['movie/nouveau']),'animes':len(cats['series/animes-moment']),'pepites':len(cats['movie/pepites']),'departs':len(C.get('movie/derniere-chance') or []),'cinema':len(C.get('movie/cine-maison') or []),'logos':logos,'commentaires':sum(bool(m['_c']) for c in('movie/top-france-films','series/top-france-series') for m in cats[c]),'netflix_semaine':rang.netflix,'pannes':pannes}
     for nom,f in(('kids',lambda:kids.run(w,NOW,plats,NOM,rang,habiller)),('nika',lambda:nika.run(w,NOW,cache))):
         try: etat[nom]=f()
         except Exception as e: print('PANNE',nom,repr(e)); secours(w,nom); etat['pannes'].append(nom)
