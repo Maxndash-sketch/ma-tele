@@ -12774,7 +12774,7 @@
 ]
 ],
 "1164":[
-5600,
+5700,
 2001,
 "TV",
 "F",
@@ -14147,7 +14147,7 @@
 ]
 ],
 "1292":[
-90000,
+91000,
 2007,
 "TV",
 "F",
@@ -36354,7 +36354,7 @@
 ]
 ],
 "4811":[
-7700,
+7800,
 2009,
 "OVA",
 "F",
@@ -49641,7 +49641,7 @@
 ]
 ],
 "10199":[
-450,
+460,
 1999,
 "MOVIE",
 "F",
@@ -58296,7 +58296,7 @@
 ]
 ],
 "17895":[
-270000,
+280000,
 2013,
 "TV",
 "F",
@@ -59373,7 +59373,7 @@
 ]
 ],
 "19279":[
-620,
+630,
 1986,
 "SPECIAL",
 "F",
@@ -96090,7 +96090,7 @@
 ]
 ],
 "154459":[
-91000,
+92000,
 2023,
 "TV",
 "F",
@@ -101540,7 +101540,7 @@
 ]
 ],
 "174653":[
-40000,
+41000,
 2024,
 "TV",
 "F",
@@ -102879,7 +102879,7 @@
 ]
 ],
 "178312":[
-8400,
+8500,
 2025,
 "TV",
 "F",
@@ -108342,7 +108342,7 @@
 28000,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@bx204011-j45RZoqYbdZK.jpg",
 [
@@ -108429,14 +108429,15 @@
 ],
 "204738":[
 13000,
-0,
+2027,
 "TV",
 "N",
 0,
-"@bx204738-KeWrOGnjUuk1.png",
+"@bx204738-1XTZMgqStFXc.jpg",
 [
 "",
-"Ruri Dragon"
+"Ruri Dragon",
+"RuriDragon"
 ]
 ],
 "204949":[
@@ -111438,7 +111439,7 @@
 ]
 ],
 "219548":[
-9400,
+11000,
 2026,
 "TV",
 "R",
@@ -112447,7 +112448,7 @@
 "/poster/188564337/s332/le-voyage-de-chihiro.webp"
 ],
 "mtt0851578":[
-4977,
+1058508,
 "Paprika",
 "パプリカ",
 2006,
@@ -118698,7 +118699,7 @@
 "/poster/19530374/s332/jojos-bizarre-adventure-1993.webp"
 ],
 "stt14986406":[
-340620,
+336301,
 "Bleach: Thousand-Year Blood War",
 "Bleach: Sennen Kessen-hen",
 2022,
@@ -133900,6 +133901,209 @@
 "빈 방",
 2016,
 "/poster/320427057/s332/la-chambre-vide.webp"
+],
+"stt0796142":[
+21788,
+"Peace Maker Kurogane",
+"PEACE MAKER鐵",
+2003,
+"/poster/302050355/s332/peace-maker-kurogane.webp"
+],
+"stt0440987":[
+42836,
+"Soukyuu no Fafner",
+"蒼穹のファフナー Dead Aggressor",
+2004,
+"/poster/330925548/s332/soukyuu-no-fafner.webp"
+],
+"stt2321187":[
+37561,
+"Zaion: I Wish You Were Here",
+"あなたがここにいてほしい",
+2001,
+"/poster/354989447/s332/zaion-i-wish-you-were-here.webp"
+],
+"stt0479783":[
+46350,
+"Yakitate!! Ja-pan",
+"焼きたて!!ジャぱん",
+2004,
+"/poster/224824329/s332/yakitate-ja-pan.webp"
+],
+"stmdb:35868":[
+35868,
+"Black Jack TV",
+"ブラック・ジャック",
+2004,
+"/poster/326175821/s332/black-jack-tv.webp"
+],
+"stt0425686":[
+12333,
+"Gravion",
+"超重神グラヴィオン",
+2002,
+"/poster/320252065/s332/gravion.webp"
+],
+"stt0463281":[
+34698,
+"Air Master",
+"エアマスター",
+2003,
+"/poster/320586508/s332/air-master.webp"
+],
+"stt0377210":[
+9319,
+"Kiddy Grade",
+"キディ・グレイド",
+2002,
+"/poster/654355/s332/kiddy-grade.webp"
+],
+"stt0413600":[
+35876,
+"Ring ni Kakero",
+"リングにかけろ",
+2004,
+"/poster/320636301/s332/ring-ni-kakero.webp"
+],
+"stt0429414":[
+42930,
+"Pretear",
+"新白雪姫伝説プリーティア",
+2001,
+"/poster/290748932/s332/pretear.webp"
+],
+"stt0297536":[
+25708,
+"Cosmowarrior Zero : La Jeunesse d'Albator",
+"コスモウォーリアー零",
+2001,
+"/poster/85833938/s332/cosmowarrior-zero-la-jeunesse-dalbator.webp"
+],
+"stt15202816":[
+130765,
+"Love All Play",
+"ラブオールプレー",
+2022,
+"/poster/272299402/s332/love-all-play.webp"
+],
+"stt16088380":[
+131681,
+"Fanfare of Adolescence",
+"群青のファンファーレ",
+2022,
+"/poster/340642429/s332/fanfare-of-adolescence.webp"
+],
+"stt12105800":[
+156218,
+"Lucifer and the Biscuit Hammer",
+"惑星のさみだれ",
+2022,
+"/poster/322459447/s332/lucifer-and-the-biscuit-hammer.webp"
+],
+"stmdb:158131":[
+158131,
+"YUREI DECO",
+"ユーレイデコ",
+2022,
+"/poster/290211968/s332/yurei-deco.webp"
+],
+"stt14489130":[
+123818,
+"Deaimon : Recipe for Happiness",
+"であいもん",
+2022,
+"/poster/339923920/s332/deaimon.webp"
+],
+"stt15744206":[
+136841,
+"Salaryman’s Club",
+"リーマンズクラブ",
+2022,
+"/poster/261735215/s332/salarymans-club.webp"
+],
+"stt15391190":[
+122826,
+"Dance Dance Danseur",
+"ダンス・ダンス・ダンスール",
+2022,
+"/poster/269928570/s332/dance-dance-danseur.webp"
+],
+"stmdb:138180":[
+138180,
+"In the Heart of Kunoichi Tsubaki",
+"くノ一ツバキの胸の内",
+2022,
+"/poster/270031148/s332/in-the-heart-of-kunoichi-tsubaki.webp"
+],
+"stt13398930":[
+112463,
+"CUE!",
+"Cue!",
+2022,
+"/poster/311709727/s332/cue.webp"
+],
+"stt15978968":[
+127327,
+"Miss Shachiku and the Little Baby Ghost",
+"社畜さんは幼女幽霊に癒されたい。",
+2022,
+"/poster/272857139/s332/shachiku-san-veut-etre-gueri-par-un-petit-fantome.webp"
+],
+"stt21345894":[
+196369,
+"The Little Lies We All Tell",
+"4人はそれぞれウソをつく",
+2022,
+"/poster/301263773/s332/the-little-lies-we-all-tell.webp"
+],
+"stmdb:138882":[
+138882,
+"Shoot! Goal to the Future",
+"シュート！Goal to the Future",
+2022,
+"/poster/323318049/s332/shoot-goal-to-the-future.webp"
+],
+"stt21345930":[
+130456,
+"My Master Has No Tail",
+"うちの師匠はしっぽがない",
+2022,
+"/poster/301083960/s332/my-master-has-no-tail.webp"
+],
+"stmdb:128237":[
+128237,
+"Legend of Mana -The Teardrop Crystal-",
+"聖剣伝説 Legend of Mana -The Teardrop Crystal-",
+2022,
+"/poster/301083907/s332/legend-of-mana-the-teardrop-crystal.webp"
+],
+"stt37854502":[
+155241,
+"Mahjong Soul Pon",
+"じゃんたま PONG☆",
+2022,
+"/poster/270393466/s332/mahjong-soul-pon.webp"
+],
+"stt15582924":[
+128826,
+"Miss Kuroitsu From the Monster Development Department",
+"怪人開発部の黒井津さん",
+2022,
+"/poster/322606174/s332/kaijin-kaihatsubu-no-kuroitsu-san.webp"
+],
+"stt15529826":[
+131083,
+"Rusted Armors",
+"錆色のアーマ-黎明-",
+2022,
+"/poster/263732993/s332/rusted-armors.webp"
+],
+"mtt27121876":[
+75629,
+"Evangelion : 3.0 You Can (Not) Redo",
+"ヱヴァンゲリヲン新劇場版:Q",
+2012,
+"/poster/254580432/s332/evangelion-3-0-you-can-not-redo.webp"
 ]
 },
 "liens":{
@@ -136362,6 +136566,10 @@
 "mtt5752468":[
 0,
 739978
+],
+"mtt27121876":[
+3785,
+739979
 ]
 },
 "fr":{
@@ -136472,15 +136680,13 @@
 "Tenki no Ko"
 ],
 "tt0247902":[
-"Yu-Gi-Oh!",
-"Yu-gi-oh"
+"Yu-Gi-Oh!"
 ],
 "tt1033796":[
 "Dennō coil",
 "Denno coil",
-"Denno Coil",
 "Dennô coil",
-"Dennô Coil"
+"Dennou coil"
 ],
 "tt0098492":[
 "Gunbuster",
@@ -136546,9 +136752,7 @@
 ],
 "tt0426719":[
 "Hunter x Hunter",
-"Hunter × Hunter",
-"Hunter×Hunter",
-"HunterxHunter"
+"Hunter × Hunter"
 ],
 "tt5567348":[
 "Hai-Furi",
@@ -136624,8 +136828,7 @@
 ],
 "tt0193253":[
 "Jin-Roh, la brigade des loups",
-"Jin Roh",
-"Jin-roh"
+"Jin Roh"
 ],
 "tt1639109":[
 "Angel Beats!"
@@ -136639,7 +136842,6 @@
 ],
 "tt6900448":[
 "Miraï, ma petite sœur",
-"Miraï ma petite sœur",
 "Mirai no Mirai"
 ],
 "tt6587046":[
@@ -136659,7 +136861,6 @@
 ],
 "tt1347975":[
 "Phantom: Requiem for the Phantom",
-"Phantom ~Requiem for the Phantom~",
 "Requiem for the Phantom"
 ],
 "tt6112556":[
@@ -136713,8 +136914,7 @@
 "Robotech: The Macross Saga"
 ],
 "tt1738419":[
-"Bakuman",
-"Bakuman."
+"Bakuman"
 ],
 "tt5311514":[
 "Your Name.",
@@ -136931,7 +137131,7 @@
 "Shūmatsu Torein Doko e Iku?"
 ],
 "tt0962740":[
-"saison 1 de La Fille des enfers",
+"La Fille des enfers",
 "Hell Girl",
 "Jigoku Shojo",
 "Jigoku shôjo",
@@ -138146,8 +138346,7 @@
 "The Super Dimension Fortress Macross II: Lovers, Again",
 "Chôjikû yôsai Macross II Lovers",
 "Macross II: Lovers Again",
-"Super Dimension Fortress Macross II: Lovers",
-"The Super Dimension Fortress Macross II: Lovers Again"
+"Super Dimension Fortress Macross II: Lovers"
 ],
 "tt0056739":[
 "Astro, le petit robot",
@@ -138238,8 +138437,7 @@
 "Tōken Ranbu: Hanamaru"
 ],
 "tt0246734":[
-"Domination nakite",
-"Domination Nakite"
+"Domination nakite"
 ],
 "tt0084881":[
 "Albator 84 : L'Atlantis de ma jeunesse",
@@ -138308,9 +138506,7 @@
 ],
 "tt0824043":[
 "Mai-HiME",
-"Mai hime",
-"My hime",
-"My-Hime"
+"My hime"
 ],
 "tt0989771":[
 "Les Supers Nanas Zeta",
@@ -138332,7 +138528,6 @@
 "tt0278926":[
 "Blue Submarine N°6",
 "Blue submarine 6",
-"Blue submarine n°6",
 "Blue Submarine No.6"
 ],
 "tt1020870":[
@@ -138340,7 +138535,7 @@
 "Boku wa imoto ni koi o suru",
 "Boku wa imôto ni koi o suru",
 "Boku wa imōto ni koi o suru",
-"Boku wa Imōto ni Koi o Suru"
+"Boku wa imoto ni koi wo suru"
 ],
 "tt0115263":[
 "Martian Successor Nadesico",
@@ -138444,7 +138639,6 @@
 ],
 "tt12441478":[
 "Aya et la sorcière",
-"Aya et la Sorcière",
 "Âya to majo",
 "Āya to majo"
 ],
@@ -138474,7 +138668,6 @@
 "tt0088863":[
 "Bubblegum Crisis",
 "Baburugamu kuraishisu",
-"Bubblegum crisis",
 "Bubblegum Crisis (univers de fiction)"
 ],
 "tt0175385":[
@@ -138500,8 +138693,7 @@
 "Ōyukiumi no Kaina"
 ],
 "tt15582422":[
-"Black Rock Shooter : Dawn Fall",
-"Black★★Rock Shooter DAWN FALL"
+"Black Rock Shooter : Dawn Fall"
 ],
 "tt9648078":[
 "Les Mondes parallèles",
@@ -138540,8 +138732,7 @@
 "Tonari no Youkai-san"
 ],
 "tt30608459":[
-"Wonderful Precure!",
-"WonderfulPrecure!"
+"Wonderful Precure!"
 ],
 "tt31788773":[
 "Mon oni à moi",
@@ -139526,8 +139717,7 @@
 "Scarlet et l'éternité"
 ],
 "tt0472252":[
-"Transformers: Cybertron",
-"Transformers : Cybertron"
+"Transformers: Cybertron"
 ],
 "tt0065021":[
 "Le Vaisseau fantôme volant",
@@ -139575,9 +139765,7 @@
 "Tibet Inu Monogatari"
 ],
 "tt0189254":[
-"Cutey Honey Flash",
-"Cutey honey flash (film)",
-"Cutey Honey Flash (Film)"
+"Cutey Honey Flash"
 ],
 "tt0099435":[
 "Dan et Danny : Flight 005 Conspiracy"
@@ -139656,8 +139844,7 @@
 "Ibara-hime Mata wa Nemuri-hime"
 ],
 "tt1133486":[
-"Xenosaga: The Animation",
-"Xenosaga : The Animation"
+"Xenosaga: The Animation"
 ],
 "tt0121655":[
 "Princesse Saphir",
@@ -139672,8 +139859,7 @@
 "A Tree of Palme"
 ],
 "tt0971215":[
-"Shenmue: The Movie",
-"Shenmue the movie"
+"Shenmue: The Movie"
 ],
 "tt0061077":[
 "Tableaux d'une exposition",
@@ -139723,9 +139909,7 @@
 ],
 "tt0756260":[
 "À la recherche d'une maison",
-"A la recherche d'une maison",
-"A la recherche d’une maison",
-"À la recherche d’une maison"
+"A la recherche d'une maison"
 ],
 "tt0079293":[
 "Phénix, l'oiseau de feu",
@@ -141432,9 +141616,236 @@
 ],
 "tt8108230":[
 "Pokémon, le film : Le pouvoir est en nous"
+],
+"tt0080772":[
+"Galaxy Express 999"
+],
+"tt0087660":[
+"Macross, le film",
+"DYRL",
+"Macross - Do You Remember Love?",
+"Super Dimension Fortress Macross: Do You Remember Love?",
+"The Super Dimension Fortress Macross: Do you remember love"
+],
+"tt0089943":[
+"Edgar de la Cambriole : L'Or de Babylone"
+],
+"tt0093896":[
+"Edgar de la Cambriole : Le Complot du clan Fuma"
+],
+"tt0095262":[
+"Mobile Suit Gundam : Char contre-attaque",
+"Mobile Suit Gundam: Char's Counterattack"
+],
+"tt0142233":[
+"Dragon Ball Z : Le Combat fratricide",
+"Dragon Ball Z - film 3",
+"Dragon Ball Z 03 - Le combat fratricide",
+"Dragon ball Z 3 - Le combat fratricide"
+],
+"tt0142237":[
+"Dragon Ball Z : Cent mille guerriers de métal",
+"Dragon Ball Z - film 6",
+"Dragon Ball Z : Cent mille guerriers de metal",
+"Dragon Ball Z 06 - Cent mille guerriers de métal",
+"Dragon ball Z 6 - Cent mille guerriers de métal"
+],
+"tt0142241":[
+"Dragon Ball Z : L'Offensive des cyborgs"
+],
+"tt0142245":[
+"Dragon Ball Z : Le Père de Son Goku"
+],
+"tt0142250":[
+"Dragon Ball : L'Armée du Ruban Rouge"
+],
+"tt0144069":[
+"Street Fighter 2 V"
+],
+"tt0159356":[
+"The Super Dimension Fortress Macross: Flash Back 2012"
+],
+"tt0163494":[
+"Cobra, le film"
+],
+"tt0169858":[
+"The End of Evangelion"
+],
+"tt0170181":[
+"Adieu, Nostradamus !"
+],
+"tt0184881":[
+"Adieu Galaxy Express 999"
+],
+"tt0189974":[
+"In Memory of the Walther P38"
+],
+"tt0204365":[
+"Le Loup blanc"
+],
+"tt0237400":[
+"La Légende de Crystania",
+"Légende de Crystania"
+],
+"tt0318819":[
+"Patlabor 3: WXIII"
+],
+"tt0347791":[
+"Les Héros Pokémon",
+"Héros Pokémon"
+],
+"tt0400690":[
+"Ninja Scroll: la serie"
+],
+"tt0406197":[
+"Scoopers"
+],
+"tt0435202":[
+"New Translation Zeta Gundam: Heirs to the Stars"
+],
+"tt0449641":[
+"Le Trésor d'Harimao",
+"Trésor d'Harimao"
+],
+"tt0450493":[
+"Le Dragon maudit",
+"Dragon maudit"
+],
+"tt0456980":[
+"Hokuto no Ken 1 : L'Ère de Raoh"
+],
+"tt0466405":[
+"xxxHolic: A Midsummer Night's Dream"
+],
+"tt0495900":[
+"Street Fighter Alpha: Generations",
+"Street Fighter Alpha Generation"
+],
+"tt0810832":[
+"Digimon Frontier: Kodai Digimon Fukkatsu!!"
+],
+"tt0834582":[
+"Hemingway Papers"
+],
+"tt0875609":[
+"Pokémon : Lucario et le Mystère de Mew"
+],
+"tt0988982":[
+"Naruto Shippuden : Un funeste présage",
+"La Mort de Naruto",
+"Naruto Shippūden - Film 1",
+"Naruto Shippuden : La Disparition de Naruto",
+"Naruto Shippūden : La Disparition de Naruto"
+],
+"tt1000095":[
+"Pokémon Ranger et le Temple des mers"
+],
+"tt1068773":[
+"Détective Conan : Mémoire assassine",
+"Détective Conan : Capturé dans ses yeux"
+],
+"tt1119171":[
+"Yu Yu Hakusho: le film",
+"Yū Yū Hakusho",
+"Yū Yū Hakusho: le film"
+],
+"tt1147509":[
+"Doraemon: Nobita and the Castle of the Undersea Devil"
+],
+"tt1147513":[
+"Doraemon I L'Imperi Maia"
+],
+"tt1147517":[
+"Doraemon: Nobita's Dinosaur"
+],
+"tt1147521":[
+"Doraemon: Nobita to Buriki no Labyrinth"
+],
+"tt1147525":[
+"Doraemon: Nobita no Parallel Saiyūki"
+],
+"tt1155696":[
+"Détective Conan : La Mélodie de la peur"
+],
+"tt1160525":[
+"Pokémon : Giratina et le Gardien du ciel",
+"Giratina et le Gardien du Ciel"
+],
+"tt1226251":[
+"Pokémon : L'Ascension de Darkrai"
+],
+"tt1286785":[
+"Dragon Ball Z : Le Plan d'éradication des Super Saïyens",
+"Dr Egui",
+"Dragon Ball Z : Dr Egui",
+"Dragon Ball Z : La Revanche Du Dr Egui",
+"Dragon Ball Z : Le Plan d'anéantissement des Saiyens"
+],
+"tt1415872":[
+"Digimon X-Evolution",
+"Digital Monster X-Evolution"
+],
+"tt1516229":[
+"Genji monogatari sennenki"
+],
+"tt1690470":[
+"Pokémon : Zoroark, le maître des illusions",
+"Pokemon : Le Maître de l'illusion Zoroark"
+],
+"tt1703048":[
+"Naruto Shippuden: The Lost Tower",
+"Naruto Shippuden : La Tour perdue",
+"Naruto Shippūden 4 : La Tour Perdue",
+"Naruto Shippūden, le film 4"
+],
+"tt1726286":[
+"Gundam 00: A Wakening of the Trailblazer"
+],
+"tt1796619":[
+"Slayers Gorgeous"
+],
+"tt2049430":[
+"Digimon Adventure"
+],
+"tt2180443":[
+"Crayon Shin-chan: arashi o yobu appare! Sengoku dai kassen"
+],
+"tt2290828":[
+"Naruto Shippuden: Road to Ninja"
+],
+"tt3303446":[
+"Détective Conan : Un détective privé en mer lointaine"
+],
+"tt3638012":[
+"Appleseed Alpha"
+],
+"tt3819668":[
+"Dragon Ball Z : La Résurrection de ‘F’",
+"Dragon Ball Z: Fukkatsu no F"
+],
+"tt4168024":[
+"Yo-kai Watch: Enma Daiō to Itsutsu no Monogatari da Nyan!"
+],
+"tt4273562":[
+"Yu-Gi-Oh! The Dark Side of Dimensions"
+],
+"tt4926606":[
+"Jetter Mars"
+],
+"tt4954660":[
+"Détective Conan : Le Pire Cauchemar"
+],
+"tt6534564":[
+"Space station No. 9"
+],
+"tt8929446":[
+"Yo-kai Watch Shadowside: Oni-ō no Fukkatsu"
+],
+"tt9501310":[
+"Détective Conan : Le Poing de saphir bleu"
 ]
 },
-"maj":"2026-12-28",
+"maj":"2026-12-29",
 "tmdb":{
 "tmdb:1000040":[
 0,
