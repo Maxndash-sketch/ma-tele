@@ -1419,7 +1419,7 @@
 ]
 ],
 "130":[
-6600,
+6700,
 2003,
 "TV",
 "F",
@@ -9749,7 +9749,7 @@
 ]
 ],
 "887":[
-910,
+920,
 2002,
 "OVA",
 "F",
@@ -11660,7 +11660,7 @@
 ]
 ],
 "1067":[
-6400,
+6500,
 2006,
 "TV",
 "F",
@@ -17299,7 +17299,7 @@
 ]
 ],
 "1604":[
-99000,
+100000,
 2006,
 "TV",
 "F",
@@ -18148,7 +18148,7 @@
 ]
 ],
 "1695":[
-9700,
+9800,
 2007,
 "TV",
 "F",
@@ -20330,7 +20330,7 @@
 ]
 ],
 "1932":[
-7400,
+7500,
 2007,
 "TV",
 "F",
@@ -20873,7 +20873,7 @@
 ]
 ],
 "1985":[
-4500,
+4600,
 1975,
 "TV",
 "F",
@@ -26421,7 +26421,7 @@
 ]
 ],
 "2649":[
-1600,
+1700,
 2000,
 "MOVIE",
 "F",
@@ -35236,7 +35236,7 @@
 ]
 ],
 "4411":[
-960,
+970,
 1979,
 "TV",
 "F",
@@ -37724,7 +37724,7 @@
 ]
 ],
 "5272":[
-450,
+460,
 1979,
 "MOVIE",
 "F",
@@ -41060,7 +41060,7 @@
 ]
 ],
 "6518":[
-410,
+420,
 2007,
 "MOVIE",
 "F",
@@ -42177,7 +42177,7 @@
 ]
 ],
 "6847":[
-560,
+570,
 1950,
 "MOVIE",
 "F",
@@ -44384,7 +44384,7 @@
 ]
 ],
 "7729":[
-310,
+320,
 1979,
 "MOVIE",
 "F",
@@ -59592,7 +59592,7 @@
 ]
 ],
 "19627":[
-450,
+460,
 1994,
 "OVA",
 "F",
@@ -61513,7 +61513,7 @@
 ]
 ],
 "20598":[
-8100,
+8200,
 2014,
 "OVA",
 "F",
@@ -62071,7 +62071,7 @@
 ]
 ],
 "20649":[
-6600,
+6700,
 2014,
 "TV",
 "F",
@@ -74628,7 +74628,7 @@
 ]
 ],
 "99693":[
-80000,
+81000,
 2018,
 "TV",
 "F",
@@ -75967,7 +75967,7 @@
 ]
 ],
 "100714":[
-46000,
+47000,
 2018,
 "TV",
 "F",
@@ -92831,7 +92831,7 @@
 ]
 ],
 "141882":[
-4200,
+4300,
 2022,
 "ONA",
 "F",
@@ -95607,7 +95607,7 @@
 29000,
 2026,
 "TV",
-"R",
+"F",
 0,
 "@bx152677-gtJbgjE94lCN.png",
 [
@@ -96309,7 +96309,7 @@
 ]
 ],
 "154969":[
-5100,
+5200,
 2023,
 "TV",
 "F",
@@ -100928,7 +100928,7 @@
 ]
 ],
 "171400":[
-8700,
+8800,
 2024,
 "TV",
 "F",
@@ -102243,7 +102243,7 @@
 ]
 ],
 "177126":[
-77,
+78,
 1917,
 "MOVIE",
 "F",
@@ -102627,7 +102627,7 @@
 ]
 ],
 "177699":[
-59000,
+60000,
 2026,
 "TV",
 "F",
@@ -102841,7 +102841,7 @@
 ]
 ],
 "178083":[
-45000,
+46000,
 2026,
 "TV",
 "F",
@@ -103625,7 +103625,7 @@
 ]
 ],
 "180136":[
-85000,
+86000,
 2026,
 "TV",
 "F",
@@ -103892,7 +103892,7 @@
 ]
 ],
 "180894":[
-26000,
+27000,
 2026,
 "ONA",
 "F",
@@ -105419,7 +105419,7 @@
 ]
 ],
 "186057":[
-2600,
+2700,
 2027,
 "TV",
 "N",
@@ -105522,7 +105522,7 @@
 ]
 ],
 "186541":[
-39000,
+40000,
 2026,
 "TV",
 "F",
@@ -105583,7 +105583,8 @@
 "@bx186741-jfAFI71jie1x.jpg",
 [
 "The Kept Man of the Princess Knight",
-"Himekishi-sama no Himo"
+"Himekishi-sama no Himo",
+"Himehimo"
 ]
 ],
 "186742":[
@@ -105637,7 +105638,7 @@
 ]
 ],
 "186822":[
-49000,
+50000,
 2027,
 "TV",
 "N",
@@ -105779,7 +105780,7 @@
 ]
 ],
 "187303":[
-5300,
+5400,
 2027,
 "TV",
 "N",
@@ -106350,7 +106351,7 @@
 ]
 ],
 "190327":[
-91000,
+92000,
 2026,
 "ONA",
 "F",
@@ -106378,7 +106379,7 @@
 ]
 ],
 "190704":[
-53000,
+54000,
 2026,
 "TV",
 "F",
@@ -106658,7 +106659,7 @@
 ]
 ],
 "194030":[
-5100,
+5200,
 2027,
 "TV",
 "N",
@@ -106710,7 +106711,7 @@
 ]
 ],
 "194318":[
-4700,
+4800,
 2026,
 "TV",
 "F",
@@ -106953,7 +106954,7 @@
 ]
 ],
 "195571":[
-22000,
+23000,
 2026,
 "TV",
 "F",
@@ -107249,7 +107250,7 @@
 ]
 ],
 "197619":[
-9800,
+9900,
 2027,
 "TV",
 "N",
@@ -107261,7 +107262,7 @@
 ]
 ],
 "197620":[
-29000,
+30000,
 2027,
 "TV",
 "N",
@@ -107508,7 +107509,7 @@
 ]
 ],
 "198728":[
-4900,
+5000,
 2027,
 "TV",
 "N",
@@ -107794,7 +107795,7 @@
 ]
 ],
 "199590":[
-4600,
+4700,
 2027,
 "TV",
 "N",
@@ -107907,7 +107908,7 @@
 ]
 ],
 "200578":[
-8700,
+8800,
 2027,
 "TV",
 "N",
@@ -108133,10 +108134,10 @@
 ]
 ],
 "202503":[
-7400,
+7600,
 2026,
 "ONA",
-"N",
+"R",
 0,
 "@bx202503-JaapiDgTKFy8.png",
 [
@@ -108262,7 +108263,7 @@
 ]
 ],
 "203275":[
-16000,
+17000,
 2026,
 "ONA",
 "R",
@@ -108302,7 +108303,7 @@
 ]
 ],
 "203651":[
-4600,
+4700,
 2027,
 "",
 "N",
@@ -108456,7 +108457,7 @@
 ]
 ],
 "205430":[
-3900,
+4000,
 2027,
 "ONA",
 "N",
@@ -108544,7 +108545,7 @@
 ]
 ],
 "206523":[
-900,
+910,
 2026,
 "TV",
 "R",
@@ -108556,7 +108557,7 @@
 ]
 ],
 "206798":[
-5400,
+5600,
 2027,
 "TV",
 "N",
@@ -108676,7 +108677,7 @@
 ]
 ],
 "207251":[
-8100,
+8200,
 2027,
 "TV",
 "N",
@@ -108700,7 +108701,7 @@
 ]
 ],
 "207328":[
-3000,
+3100,
 2027,
 "TV",
 "N",
@@ -108752,7 +108753,7 @@
 ]
 ],
 "207782":[
-6000,
+6100,
 2027,
 "TV",
 "N",
@@ -108904,7 +108905,7 @@
 ]
 ],
 "209499":[
-11000,
+12000,
 2026,
 "TV",
 "F",
@@ -109127,7 +109128,7 @@
 ]
 ],
 "211258":[
-3800,
+3900,
 2027,
 "TV",
 "N",
@@ -109139,7 +109140,7 @@
 ]
 ],
 "211304":[
-9600,
+9700,
 2027,
 "TV",
 "N",
@@ -109153,7 +109154,7 @@
 ]
 ],
 "211496":[
-41000,
+42000,
 2027,
 "TV",
 "N",
@@ -109203,7 +109204,7 @@
 ]
 ],
 "212456":[
-550,
+560,
 2027,
 "TV",
 "N",
@@ -109284,7 +109285,7 @@
 ]
 ],
 "213052":[
-6100,
+6200,
 2027,
 "TV",
 "N",
@@ -109335,7 +109336,7 @@
 ]
 ],
 "213360":[
-9800,
+9900,
 2027,
 "TV",
 "N",
@@ -111440,7 +111441,7 @@
 ]
 ],
 "219548":[
-12000,
+13000,
 2026,
 "TV",
 "R",
@@ -112445,7 +112446,7 @@
 ]
 ],
 "169579":[
-37000,
+38000,
 2027,
 "TV",
 "N",
@@ -112458,7 +112459,7 @@
 ]
 ],
 "181951":[
-21000,
+22000,
 2027,
 "TV",
 "N",
@@ -112534,7 +112535,7 @@
 ]
 ],
 "209661":[
-7300,
+7500,
 2027,
 "TV",
 "N",
@@ -112574,7 +112575,7 @@
 ]
 ],
 "213497":[
-6000,
+6100,
 2026,
 "ONA",
 "N",
@@ -112598,7 +112599,7 @@
 ]
 ],
 "213877":[
-7300,
+7500,
 2027,
 "TV",
 "N",
@@ -112661,6 +112662,44 @@
 "I.CINNAMOROLL Animation",
 "I.CINNAMOROLL Animation",
 "I CINNAMOROLL Animation"
+]
+],
+"16774":[
+35000,
+2012,
+"ONA",
+"F",
+0,
+"@bx16774-g0jMpCk2DX9N.png",
+[
+"",
+"Inferno Cop"
+]
+],
+"18755":[
+1700,
+2013,
+"SPECIAL",
+"F",
+0,
+"@18755.jpg",
+[
+"Donyatsu",
+"Donyatsu"
+]
+],
+"180747":[
+1200,
+2024,
+"ONA",
+"F",
+1,
+"@bx180747-lZQkFwah0k8b.png",
+[
+"Taisho Era Contract Marriage: The Substitute Bride and a Soldier's Fierce Love",
+"Taishou Itsuwari Bridal: Migawari Hanayome to Gunpuku no Mouai",
+"Taishô False Bride - Mariée de substitution",
+"Taisho Marriage Blanc"
 ]
 ]
 },
@@ -134770,6 +134809,342 @@
 "Rick and Morty: The Great Yokai Battle of Akihabara",
 2021,
 "/poster/317986444/s332/rick-et-morty-guerre-des-yokai-a-akihabara.webp"
+],
+"stt34869012":[
+56559,
+"Yamishibai - Histoire de fantômes japonais",
+"闇芝居",
+2013,
+"/poster/348320418/s332/yamishibai-japanese-ghost-stories.webp"
+],
+"stt1847445":[
+36243,
+"The Tatami Galaxy",
+"四畳半神話大系",
+2010,
+"/poster/322121540/s332/the-tatami-galaxy.webp"
+],
+"stt0419356":[
+62798,
+"Blade: the animation",
+"ブレイド",
+2011,
+"/poster/306878199/s332/blade-the-animation.webp"
+],
+"stt34748512":[
+46095,
+"Uta No Prince-Sama",
+"うたの☆プリンスさまっ♪",
+2011,
+"/poster/320299291/s332/uta-noprince-sama.webp"
+],
+"stt5340982":[
+37851,
+"Digimon : Fusion",
+"デジモンクロスウォーズ",
+2010,
+"/poster/719998/s332/digimon-fusion.webp"
+],
+"stt15660128":[
+126323,
+"The New Prince of Tennis",
+"新テニスの王子様",
+2012,
+"/poster/356201264/s332/the-new-prince-of-tennis.webp"
+],
+"stt20836332":[
+39659,
+"Tiger & Bunny",
+"TIGER & BUNNY",
+2011,
+"/poster/346890337/s332/tiger-and-bunny.webp"
+],
+"stt3498252":[
+46798,
+"Inferno Cop",
+"インフェルノコップ",
+2012,
+"/poster/320753446/s332/inferno-cop.webp"
+],
+"stt3303944":[
+0,
+"Zero no tsukaima F",
+"Zero no tsukaima F",
+2012,
+"/poster/320323105/s332/zero-no-tsukaima-f.webp"
+],
+"stt2309934":[
+63712,
+"Place to Place",
+"あっちこっち",
+2012,
+"/poster/340587087/s332/acchi-kocchi.webp"
+],
+"stt2293974":[
+46435,
+"Robotics;Notes",
+"Robotics;Notes",
+2012,
+"/poster/311710112/s332/robotics-notes.webp"
+],
+"stt2391164":[
+46227,
+"Aoi Sekai no Chuushin de",
+"蒼い世界の中心で",
+2012,
+"/poster/192088937/s332/aoi-sekai-no-chuushin-de.webp"
+],
+"stmdb:55065":[
+55065,
+"Zettai Karen Children: The Unlimited - Hyōbu Kyōsuke",
+"THE UNLIMITED 兵部京介",
+2013,
+"/poster/298031065/s332/zettai-karen-children-the-unlimited-hyobu-kyosuke.webp"
+],
+"stt3198678":[
+57008,
+"Galilei Donna",
+"ガリレイドンナ",
+2013,
+"/poster/176510355/s332/galilei-donna.webp"
+],
+"stt2255264":[
+45190,
+"Upotte!!",
+"うぽって!!",
+2012,
+"/poster/312159109/s332/upotte.webp"
+],
+"stt2904686":[
+65602,
+"Love Lab",
+"恋愛ラボ",
+2013,
+"/poster/320585003/s332/love-lab.webp"
+],
+"stt1909586":[
+42419,
+"Sket Dance",
+"SKET DANCE",
+2011,
+"/poster/317671247/s332/sket-dance.webp"
+],
+"stt17422266":[
+44038,
+"Ginga e Kickoff",
+"銀河へキックオフ!!",
+2012,
+"/poster/306955657/s332/ginga-e-kickoff.webp"
+],
+"stt1909462":[
+38270,
+"Fractale",
+"フラクタル",
+2011,
+"/poster/261244803/s332/fractale.webp"
+],
+"stt2904596":[
+75986,
+"Servant X Service",
+"サーバント×サービス",
+2013,
+"/poster/123514789/s332/servant-x-service.webp"
+],
+"stt2904420":[
+77260,
+"Makai Ouji Devils and Realist",
+"魔界王子 devils and realist",
+2013,
+"/poster/306921053/s332/makai-ouji-devils-and-realist.webp"
+],
+"stt2959370":[
+61527,
+"Gatchaman Crowds",
+"ガッチャマン クラウズ",
+2013,
+"/poster/356204944/s332/gatchaman-crowds.webp"
+],
+"stt2575728":[
+50071,
+"Ai Mai Mi",
+"あいまいみー",
+2013,
+"/poster/246488947/s332/ai-mai-mi.webp"
+],
+"stt2781848":[
+53809,
+"Mushibugyō",
+"ムシブギョー",
+2013,
+"/poster/184147402/s332/mushibugyo.webp"
+],
+"stt3029762":[
+37555,
+"Omamori Himari",
+"おまもりひまり",
+2010,
+"/poster/253937958/s332/omamori-himari.webp"
+],
+"stt2131768":[
+42506,
+"The Mystic Archives of Dantalian",
+"ダンタリアンの書架",
+2011,
+"/poster/306400987/s332/the-mystic-archives-of-dantalian.webp"
+],
+"stt2250100":[
+45853,
+"Oda Nobuna no Yabô",
+"織田信奈の野望",
+2012,
+"/poster/158601615/s332/oda-nobuna-no-yabo.webp"
+],
+"stt2781830":[
+50076,
+"Aiura",
+"あいうら",
+2013,
+"/poster/139182080/s332/aiura.webp"
+],
+"stt2623042":[
+56081,
+"Photokano",
+"フォトカノ",
+2013,
+"/poster/305625295/s332/huotokano.webp"
+],
+"stt6163962":[
+90325,
+"Donyatsu",
+"Donyatsu",
+2013,
+"/poster/141862663/s332/donyatsu.webp"
+],
+"stt5791166":[
+66854,
+"Saiyuki Gaiden",
+"最遊記外伝",
+2011,
+"/poster/309265731/s332/saiyuki-gaiden.webp"
+],
+"stt2142293":[
+79630,
+"Last exile - Fam aux ailes d'argent",
+"ラストエグザイル-銀翼のファム-",
+2011,
+"/poster/300646867/s332/last-exile-fam-aux-ailes-dargent.webp"
+],
+"stt2341806":[
+69210,
+"To Love-Ru Darkness 2nd",
+"To Love-Ru - Darkness",
+2012,
+"/poster/139152508/s332/to-love-ru-darkness.webp"
+],
+"stt2922300":[
+73848,
+"Monogatari Series Second Season",
+"Monogatari Series: Second Season",
+2013,
+"/poster/291362848/s332/monogatari-series-second-season.webp"
+],
+"stt31309480":[
+234176,
+"Pon no Michi",
+"ぽんのみち",
+2024,
+"/poster/311162104/s332/pon-no-michi.webp"
+],
+"stt31543920":[
+248086,
+"THE iDOLM@STER SHINY COLORS",
+"Aidoru Masutâ Shainî Karâzu",
+2024,
+"/poster/320716233/s332/the-idolmarobasester-shiny-colors.webp"
+],
+"stmdb:271026":[
+271026,
+"Taishô False Bride - Mariée de substitution",
+"大正偽りブラヰダル～身代わり花嫁と軍服の猛愛",
+2024,
+"/poster/355183765/s332/taisho-false-bride-mariee-de-substitution.webp"
+],
+"stt32986702":[
+215429,
+"Acro Trip",
+"アクロトリップ",
+2024,
+"/poster/321846201/s332/acro-trip.webp"
+],
+"stt32160126":[
+245884,
+"Shinkalion: Change the World",
+"シンカリオン チェンジ ザ ワールド",
+2024,
+"/poster/324745560/s332/shinkalion-change-the-world.webp"
+],
+"stt32044229":[
+196287,
+"Tonari no Yokai-san",
+"となりの妖怪さん",
+2024,
+"/poster/316892771/s332/tonari-no-youkai-san.webp"
+],
+"stt30495035":[
+99787,
+"Meiji Gekken: 1874",
+"明治撃剣－1874－",
+2024,
+"/poster/320658632/s332/meiji-gekken-1874.webp"
+],
+"stt30494894":[
+236142,
+"Delusional Monthly Magazine",
+"月刊モー想科学",
+2024,
+"/poster/311255791/s332/delusional-monthly-magazine.webp"
+],
+"stt29474142":[
+236930,
+"Snack Basue",
+"スナックバス江",
+2024,
+"/poster/312658782/s332/snack-basue.webp"
+],
+"stt30971467":[
+322162,
+"Monogatari: Off & Monster Season",
+"Monogatari: Off & Monster Season",
+2024,
+"/poster/311324986/s332/monogatari-series-off-et-monster-season.webp"
+],
+"stt31957487":[
+240399,
+"Rinkai!",
+"リンカイ！",
+2024,
+"/poster/356311030/s332/rinkai.webp"
+],
+"stt28634577":[
+0,
+"Jiisan Baasan Wakagaeru",
+"Jiisan Baasan Wakagaeru",
+2024,
+"/poster/309541756/s332/jiisan-baasan-wakagaeru.webp"
+],
+"stmdb:342075":[
+342075,
+"Disney Twisted-Wonderland : La série d'animation - La Maison Savanaclaw",
+"ディズニー ツイステッドワンダーランド ザ アニメーション ～エピソード オブ サバナクロー～",
+2026,
+"/poster/357208774/s332/disney-twisted-wonderland-la-serie-danimation-la-maison-savanaclaw.webp"
+],
+"stmdb:337733":[
+337733,
+"The Fledgling Demon Lord's Starter Shop",
+"すだちの魔王城",
+2027,
+"/poster/355335752/s332/the-fledgling-demon-lords-starter-shop.webp"
 ]
 },
 "liens":{
@@ -137260,6 +137635,46 @@
 "mtt15758280":[
 0,
 739980
+],
+"stt3498252":[
+16774,
+739981
+],
+"stt3303944":[
+11319,
+739981
+],
+"stt6163962":[
+18755,
+739981
+],
+"stt5791166":[
+9088,
+739981
+],
+"stt2142293":[
+10336,
+739981
+],
+"stt2341806":[
+20995,
+739981
+],
+"stt2922300":[
+17074,
+739981
+],
+"stmdb:271026":[
+180747,
+739981
+],
+"stt30971467":[
+0,
+739981
+],
+"stmdb:342075":[
+0,
+739981
 ]
 },
 "fr":{
@@ -137594,8 +138009,8 @@
 ],
 "tt1114855":[
 "Bakugan Battle Brawlers",
-"Bakugan: New Vestroia",
-"Bakugan"
+"Bakugan",
+"Bakugan: New Vestroia"
 ],
 "tt0142183":[
 "The Super Dimension Fortress Macross",
@@ -140667,10 +141082,10 @@
 ],
 "tt0185070":[
 "Goldorak",
-"Mizar",
 "camp de la Lune noire",
 "Fulguro-poing",
-"Golgoths"
+"Golgoths",
+"Grendizer"
 ],
 "tt0260622":[
 "Le Tour du monde de Lydie",
@@ -140858,9 +141273,9 @@
 ],
 "tt0278855":[
 "Vic le Viking",
-"Vic le Vicking",
 "Vickie le Vicking",
-"Vicky le Viking"
+"Vicky le Viking",
+"Vic le Vicking"
 ],
 "tt0156204":[
 "Southern Cross",
@@ -142536,9 +142951,12 @@
 ],
 "tt12675742":[
 "Umayon"
+],
+"tt36592916":[
+"ChaO"
 ]
 },
-"maj":"2026-12-30",
+"maj":"2026-12-31",
 "tmdb":{
 "tmdb:1000040":[
 0,
